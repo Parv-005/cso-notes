@@ -33,6 +33,18 @@ data bus for the CPU to use in the interrupt cycle.</li>
 <li>A device with PI = 0 always outputs PO = 0, telling the devices below that the acknowledge is blocked.</li>
 <li>So the requesting device <b>physically closest to the CPU</b> wins. The farther a device is from the first position, the lower its priority.</li>
 </ul>
+<p class="small"><b>Common (wired) request line:</b> each device can only <b>pull the line low</b>; the line stays high only if no device pulls it. So
+“line low” means “at least one device is requesting”, an OR done by the wiring itself (negative-logic OR). The CPU learns <b>that</b> someone wants service
+from this line, and <b>who</b> from the VAD.</p>
+<div class="box ex"><div class="box-t">Walk-through — devices 2 and 3 request together</div>
+<ol>
+<li>Device 1 is idle (RF = 0); devices 2 and 3 set RF = 1. The common line goes active and the CPU sees INT.</li>
+<li>At the end of its instruction the CPU raises INTACK → device 1: PI = 1, RF = 0 → <b>PO = 1</b> (passes it on).</li>
+<li>Device 2: PI = 1, RF = 1 → <b>PO = 0</b>, Enable = 1 → <b>VAD 2</b> goes on the data bus. Device 2 is serviced.</li>
+<li>Device 3: PI = 0 → PO = 0, its VAD stays off; it keeps requesting.</li>
+<li>After device 2 is serviced its RF is reset. Device 3 is still pulling the request line, so the CPU is interrupted again, and this time the acknowledge
+passes devices 1 and 2 and reaches device 3.</li>
+</ol></div>
 {{fig:F14|Fig. 7.2 — Internal logic of one stage of the daisy chain.|Mano Fig. 11-13 · Ch11 slides, slide 20}}
 <div class="side">
 <div class="tbl-wrap"><table class="tbl reg small">
@@ -85,11 +97,24 @@ I0 has the highest priority.</p>
 <p class="small">× = don't care. When all inputs are 0, IST = 0 and the VAD is not sent, so x and y do not matter.</p></div>
 </div>
 <p class="muted small">Source: Mano Table 11-2 · Ch11 slides, slide 22</p>
+<div class="box key"><div class="box-t">Deriving the equations (in case the question says “design the encoder”)</div>
+<ul>
+<li><b>x = 1</b> in the I2 row and the I3 row: x = I0′I1′I2 + I0′I1′I2′I3 = I0′I1′(I2 + I2′I3). The all-zero row is a don't-care, so we may also
+include I0′I1′I2′I3′; then the bracket covers every case and <b>x = I0′I1′</b>.</li>
+<li><b>y = 1</b> in the I1 row and the I3 row: y = I0′I1 + I0′I1′I2′I3. Adding the don't-care I0′I1′I2′I3′ gives I0′I1 + I0′I1′I2′ =
+I0′(I1 + I1′I2′) = I0′(I1 + I2′), so <b>y = I0′I1 + I0′I2′</b>.</li>
+<li><b>IST = 1</b> whenever any input is 1: <b>IST = I0 + I1 + I2 + I3</b>.</li>
+</ul>
+<p class="small">Same method for 3 inputs (section 7.9): x = 1 only in the I2 row → x = I0′I1′I2, and with the don't-care x = I0′I1′; y = 1 only in the I1 row
+→ y = I0′I1.</p></div>
 <p><b>Vector address:</b> the encoder output forms part of the VAD; the other bits can be anything. Appending six 0s gives <b>VAD = 000000xy</b>, so the four
 devices get vectors 0, 1, 2, 3. An 8-input encoder gives a 3-bit code.</p>
 <div class="box ex"><div class="box-t">Check</div>
 <p>Printer and keyboard request together, both unmasked: I0I1I2I3 = 0101 → x = 1·0 = 0, y = 1·1 + 1·0 = 1 → xy = 01, the printer (higher priority) is
-serviced; VAD = 00000001.</p></div>
+serviced; VAD = 00000001.</p>
+<p><b>With the mask:</b> while the printer routine runs, it has cleared mask bits 1, 2, 3 (mask = 1000). Now the disk and the keyboard request: interrupt
+register = 1001, ANDed with the mask → I0I1I2I3 = 1000 → xy = 00, IST = 1 → the <b>disk interrupts the printer routine</b>. The keyboard's request stays in
+the interrupt register (masked) and is serviced later, after the printer routine's final sequence sets the lower mask bits again.</p></div>
 
 <h3 id="s7-6">7.6 Interrupt cycle</h3>
 <p>At the end of each instruction cycle the CPU checks <b>IEN and IST</b>. If either is 0 it fetches the next instruction. If <b>both are 1</b> it performs the
@@ -139,8 +164,19 @@ So every service routine starts and ends with these housekeeping steps:</p>
 <li>Restore the return address into PC and set IEN.</li>
 </ol></div>
 </div>
-<p class="small">IEN is cleared during steps 2–5 of the final sequence so that no interrupt can arrive half-way and lose the return address. These overhead
-operations can be done by software, or some (like saving registers) by hardware to cut the interrupt response time.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Step</th><th>Why it is needed</th></tr>
+<tr><td>Initial 1: clear lower mask bits</td><td>So this device and every lower-priority device cannot interrupt this routine.</td></tr>
+<tr><td>Initial 2: IST ← 0</td><td>So IST can be set again by a new, higher-priority request.</td></tr>
+<tr><td>Initial 3: save registers</td><td>The routine will use them; the interrupted program needs its values back.</td></tr>
+<tr><td>Initial 4: IEN ← 1</td><td>Only now is it safe to let a higher-priority device interrupt (nesting).</td></tr>
+<tr><td>Final 1: IEN ← 0</td><td>No interrupt may arrive while registers and the return address are being restored, or they could be lost.</td></tr>
+<tr><td>Final 3: clear own interrupt bit</td><td>Otherwise the same, already-serviced request would interrupt again at once.</td></tr>
+<tr><td>Final 4: set lower mask bits</td><td>Lower-priority devices that were waiting may now be serviced.</td></tr>
+<tr><td>Final 5: restore PC, IEN ← 1</td><td>Return to the interrupted program with interrupts enabled again, in one step.</td></tr>
+</table></div>
+<p class="small">These overhead (housekeeping) operations can be done by software, or some (like saving registers) by hardware to cut the interrupt response
+time.</p>
 
 <h3 id="s7-9">7.9 Worked design — priority interrupt for three devices</h3>
 <p>This is the 2025 and 2026 question. Use the parallel method with a 3-input priority encoder (device 1 = highest).</p>

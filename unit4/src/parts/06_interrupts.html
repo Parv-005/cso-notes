@@ -26,6 +26,18 @@ stack, gets the branch address of the service routine, loads it into PC (and loa
 <li>The <b>interrupt service routine (ISR)</b> runs. Its last instruction is <b>return from interrupt</b>, which pops the old PSW and the return address, so
 the interrupted program continues as if nothing had happened.</li>
 </ol>
+<div class="box tip"><div class="box-t">Why these rules?</div>
+<ul>
+<li><b>Why only at the end of an instruction?</b> In the middle of an instruction, half-finished results sit in internal registers that are not part of the
+saved state (e.g. an effective address being computed). At the end, the whole state is just PC + registers + PSW, which can be saved and restored exactly.</li>
+<li><b>Why clear IEN in the interrupt cycle?</b> If a second interrupt were accepted at once, before the service routine has saved the registers and set up
+the mask, the saved information could be overwritten or mixed up. The routine sets IEN again only when it is safe (section <a href="#s7-8">7.8</a>). That is
+what allows a higher-priority interrupt to <b>nest</b> inside a lower one.</li>
+<li><b>Why save the PSW?</b> The service routine's own instructions change the flags (carry, zero, sign…). The interrupted program may have been between a
+compare and the branch that tests its result, so the flags must come back unchanged.</li>
+<li><b>Why a stack?</b> With nested interrupts the return addresses come back in reverse order (last interrupted, first resumed), which is exactly what a
+stack gives.</li>
+</ul></div>
 
 <h3 id="s6-3">6.3 Types of interrupts</h3>
 <div class="tbl-wrap"><table class="tbl small">

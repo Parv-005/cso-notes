@@ -14,6 +14,10 @@ destination empties it quickly. A fast source that sends in bursts fills it, and
 <li>An AND gate per stage generates the clock for Ri: clock(R1) = Insert · F1′, clock(Ri) = F(i−1) · Fi′ for i = 2, 3, and clock(R4) = F3 · F4′ · Delete′.</li>
 <li><b>Master clear</b> resets all flip-flops to 0 (FIFO empty).</li>
 </ul>
+<p><b>Why these gate inputs?</b> Gate i fires only when the register <b>behind</b> has data (F(i−1) = 1) <b>and</b> Ri is empty (Fi′ = 1). So data never
+overwrites a full register and never moves out of an empty one. Gate 1 has no register behind it, so its “there is data” input is the <b>Insert</b> line
+from the source. Gate 4 also needs <b>Delete′</b>: while the destination is still holding Delete = 1 (finishing with the word in R4), R3 must not be copied
+into R4 yet. The same gate output that loads Ri also sets Fi and resets F(i−1), so the “full” flag travels with the data.</p>
 
 <h3 id="s4-2">4.2 Working</h3>
 <ol>
@@ -31,4 +35,6 @@ and input ready stays 0.</li>
 <b>Output ready + Delete</b> form a <b>source-initiated</b> handshake pair (the FIFO says data is valid, then the destination deletes).</p></div>
 <div class="box ex"><div class="box-t">Example — one word into an empty FIFO</div>
 <p>F1F2F3F4 = 0000. Insert word W: R1 ← W, F = 1000. Since F1 = 1 and F2 = 0: R2 ← W, F = 0100 (input ready is 1 again). Then F = 0010, then 0001: W
-sits in R4 and output ready = 1. A second word inserted now ripples only to R3 (F = 0011), because F4 = 1 blocks it.</p></div>
+sits in R4 and output ready = 1. A second word inserted now ripples only to R3 (F = 0011), because F4 = 1 blocks it.</p>
+<p><b>Then a delete:</b> the destination reads W from R4 and raises Delete → F4 reset, F = 0010 (output ready = 0). When Delete returns to 0, gate 4 sees
+F3 = 1, F4′ = 1, Delete′ = 1 → the second word moves into R4, F = 0001, output ready = 1 again. The words come out in the order they went in.</p></div>

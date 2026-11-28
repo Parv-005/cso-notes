@@ -12,6 +12,12 @@ I/O device and memory</b>. During the DMA transfer the CPU is idle with respect 
 <li><b>BG (bus grant)</b>: output from the CPU telling the DMA controller that the buses are free. The DMA can now do memory transfers without the processor.</li>
 <li>When the DMA finishes, it drops BR; the CPU drops BG, takes back the buses, and continues.</li>
 </ul>
+<div class="box tip"><div class="box-t">Why high impedance? Who is the “bus master”?</div>
+<p>Only one unit at a time may drive the bus lines. If the CPU put a 1 and the DMA a 0 on the same line, the line would be shorted. The unit currently driving
+the address and control lines is called the <b>bus master</b>. Normally it is the CPU. The CPU's bus outputs are tri-state: in the <b>high-impedance</b>
+state they are electrically disconnected, as if the wires were cut, so the DMA can become bus master. BR and BG are the handshake that hands over
+mastership: the CPU first completes the memory access it is in the middle of, so nothing is cut off half-way. While it has no buses the CPU can still do
+internal work that needs no memory, but it must wait as soon as it needs memory.</p></div>
 
 <h3 id="s8-2">8.2 Burst transfer and cycle stealing</h3>
 <div class="tbl-wrap"><table class="tbl small">
@@ -20,6 +26,8 @@ I/O device and memory</b>. During the DMA transfer the CPU is idle with respect 
 <tr><td>Effect on CPU</td><td>CPU waits for the whole block</td><td>CPU just delays its operation by <b>one memory cycle</b> (the cycle is “stolen”)</td></tr>
 <tr><td>Used for</td><td>Fast devices like disks, where the data stream cannot be stopped mid-block</td><td>Slower devices; CPU and DMA share memory interleaved</td></tr>
 </table></div>
+<p class="small"><b>Think of the memory bus as a one-lane road.</b> Burst mode closes the road to the CPU until the whole DMA convoy has passed. Cycle
+stealing lets one DMA car through at a time; the CPU waits for just one memory cycle each time and then carries on.</p>
 <p class="small">Cycle stealing (slide 27): CPU and DMA both want memory, so a <b>memory bus controller</b> arbitrates, giving the DMA <b>top priority</b>. The CPU
 normally uses most memory cycles; for the stolen cycles it is idle. A slow CPU may lose most of its cycles to the DMA.</p>
 

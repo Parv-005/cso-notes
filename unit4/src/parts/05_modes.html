@@ -42,6 +42,18 @@ the transfer, and then returns to the interrupted program.</p></div>
 service routine, or the address of a memory word that holds that first address (section <a href="#s7">7</a>).</li>
 </ul></li>
 </ul>
+<div class="box ex"><div class="box-t">Example — one key press with interrupt-initiated I/O</div>
+<ol>
+<li>The CPU is running some program P, with interrupts enabled (IEN = 1).</li>
+<li>A key is pressed. The keyboard interface loads the character into its data register, sets its flag F, and raises the interrupt request.</li>
+<li>The CPU finishes its current instruction, sees the request, pushes PC (the return address) onto the stack, clears IEN and jumps to the keyboard service
+routine.</li>
+<li>The routine saves the registers it will use, reads the interface's data register (which clears F), stores the character in a memory buffer, and restores
+the registers.</li>
+<li>Return from interrupt: PC is popped, interrupts are enabled again, and P continues exactly where it stopped.</li>
+</ol>
+<p>Keys arrive hundreds of milliseconds apart; with programmed I/O the CPU would loop on the flag all that time. Here it spends only the few microseconds of
+steps 3–5 per key.</p></div>
 
 <h3 id="s5-3">5.3 Direct memory access (in one paragraph)</h3>
 <p>For fast devices (disks), the CPU gives the DMA controller the <b>starting address</b> and the <b>number of words</b>, then continues with other work. The

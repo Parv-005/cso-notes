@@ -484,6 +484,15 @@ recognises its own address connects the bus to its device. All others stay disab
 <tr><td>Flexibility</td><td>Fewer instructions can operate on I/O</td><td>Considerable flexibility: every memory instruction is also an I/O instruction</td></tr>
 <tr><td>Example</td><td>Intel x86 IN/OUT ports</td><td>Most microcontrollers and RISC processors</td></tr>
 </table></div>
+<div class="box ex"><div class="box-t">Example — the same address, two meanings</div>
+<p>Take a 16-bit address bus (addresses 0000–FFFF).</p>
+<ul>
+<li><b>Isolated I/O:</b> memory gets all of 0000–FFFF, and I/O has its own small space, say ports 00–FF. A load instruction for address 0005 enables
+<i>memory read</i> and reads memory word 5. An input instruction <code>IN 05</code> puts the same 05 on the address lines but enables <i>I/O read</i>, so
+interface register 5 answers instead. The control line, not the address, tells memory and I/O apart.</li>
+<li><b>Memory-mapped I/O:</b> say FF00–FFFF is reserved for interface registers. Memory is now only 0000–FEFF. A load from FF05 reads interface register
+5. Because it is “just memory”, an add from FF05 or an increment of FF05 also works on the I/O register; no special instruction is needed.</li>
+</ul></div>
 
 <h3 id="s1-5">1.5 Example of an I/O interface unit</h3>
 <figure class="fig"><svg class="fig-svg" viewBox="0 0 660 300" style="max-width:660px" role="img" aria-label="Example of an I/O interface unit with two ports, control and status registers"><defs><marker id="m3-ink" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-ink"/></marker><marker id="m3-bad" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-bad"/></marker><marker id="m3-acc" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-acc"/></marker><marker id="m3-good" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-good"/></marker><marker id="m3-mut" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-mut"/></marker><marker id="m3-warn" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-warn"/></marker><marker id="m3-pur" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-pur"/></marker></defs><polyline class="wire" points="20,52 140,52" marker-end="url(#m3-ink)" marker-start="url(#m3-ink)"/><text x="20" y="40" text-anchor="start" class="tx">Bidirectional data bus</text><rect x="140.0" y="30.0" width="90" height="44" rx="4" class="fx"/><text x="185.0" y="48.5" text-anchor="middle" class="t tm">Bus</text><text x="185.0" y="63.5" text-anchor="middle" class="t tm">buffers</text><polyline class="wire" points="230,52 290,52" marker-end="url(#m3-ink)" marker-start="url(#m3-ink)"/><polyline class="wire" points="290,30 290,280"/><text x="298" y="290" text-anchor="start" class="tx">Internal bus</text><rect x="140.0" y="145.0" width="90" height="115" rx="4" class="fx"/><text x="185.0" y="191.5" text-anchor="middle" class="t tm">Timing</text><text x="185.0" y="206.5" text-anchor="middle" class="t tm">and</text><text x="185.0" y="221.5" text-anchor="middle" class="t tm">control</text><polyline class="wire" points="20,162 140,162" marker-end="url(#m3-ink)"/><text x="22" y="158" text-anchor="start" class="tx tsm">Chip select</text><text x="110" y="158" text-anchor="middle" class="tx">CS</text><polyline class="wire" points="20,182 140,182" marker-end="url(#m3-ink)"/><text x="22" y="178" text-anchor="start" class="tx tsm">Register select</text><text x="110" y="178" text-anchor="middle" class="tx">RS1</text><polyline class="wire" points="20,202 140,202" marker-end="url(#m3-ink)"/><text x="22" y="198" text-anchor="start" class="tx tsm">Register select</text><text x="110" y="198" text-anchor="middle" class="tx">RS0</text><polyline class="wire" points="20,222 140,222" marker-end="url(#m3-ink)"/><text x="22" y="218" text-anchor="start" class="tx tsm">I/O read</text><text x="110" y="218" text-anchor="middle" class="tx">RD</text><polyline class="wire" points="20,242 140,242" marker-end="url(#m3-ink)"/><text x="22" y="238" text-anchor="start" class="tx tsm">I/O write</text><text x="110" y="238" text-anchor="middle" class="tx">WR</text><polyline class="wire" points="230,202 290,202" marker-end="url(#m3-ink)" marker-start="url(#m3-ink)"/><polyline class="wire" points="290,52 340,52" marker-end="url(#m3-ink)" marker-start="url(#m3-ink)"/><rect x="340.0" y="35.0" width="130" height="34" rx="4" class="fx"/><text x="405.0" y="56.0" text-anchor="middle" class="t tm">Port A register</text><polyline class="wire" points="470,52 570,52" marker-end="url(#m3-ink)" marker-start="url(#m3-ink)"/><text x="520" y="46" text-anchor="middle" class="tx">I/O data</text><polyline class="wire" points="290,107 340,107" marker-end="url(#m3-ink)" marker-start="url(#m3-ink)"/><rect x="340.0" y="90.0" width="130" height="34" rx="4" class="fx"/><text x="405.0" y="111.0" text-anchor="middle" class="t tm">Port B register</text><polyline class="wire" points="470,107 570,107" marker-end="url(#m3-ink)" marker-start="url(#m3-ink)"/><text x="520" y="101" text-anchor="middle" class="tx">I/O data</text><polyline class="wire" points="290,177 340,177" marker-end="url(#m3-ink)" marker-start="url(#m3-ink)"/><rect x="340.0" y="160.0" width="130" height="34" rx="4" class="fx"/><text x="405.0" y="181.0" text-anchor="middle" class="t tm">Control register</text><polyline class="wire" points="470,177 570,177" marker-end="url(#m3-ink)"/><text x="520" y="171" text-anchor="middle" class="tx">Control</text><polyline class="wire" points="290,242 340,242" marker-end="url(#m3-ink)" marker-start="url(#m3-ink)"/><rect x="340.0" y="225.0" width="130" height="34" rx="4" class="fx"/><text x="405.0" y="246.0" text-anchor="middle" class="t tm">Status register</text><polyline class="wire" points="570,242 470,242" marker-end="url(#m3-ink)"/><text x="520" y="236" text-anchor="middle" class="tx">Status</text><text x="615" y="136.5" text-anchor="middle" class="tx">To I/O</text><text x="615" y="151.5" text-anchor="middle" class="tx">device</text><text x="60" y="290" text-anchor="middle" class="tx">To CPU</text></svg><figcaption>Fig. 1.3 — An I/O interface unit with two data ports, a control register and a status register.<span class="src">Source: Mano Fig. 11-2 · Ch11 slides, slide 8</span></figcaption></figure>
@@ -520,6 +529,14 @@ An asynchronous transfer therefore needs <b>control signals</b> sent between the
 </ol>
 <p>The unit sending the data is the <b>source</b> and the unit receiving it is the <b>destination</b>; either may start (initiate) the transfer. The CPU is the source
 for an output or write, and the destination for an input or read. Transfers are described by a <b>timing diagram</b>.</p>
+<div class="box tip"><div class="box-t">How to read the timing diagrams</div>
+<ul>
+<li>Time runs <b>left to right</b>. The diagram shows the <b>order</b> of events, not exact times.</li>
+<li>A control line drawn <b>high</b> is active (1); <b>low</b> is inactive (0). A rising edge = the signal is enabled; a falling edge = disabled.</li>
+<li>On the <b>data bus</b>, the hexagon shape is the period when <b>valid data</b> is on the bus. A single line in the middle means there is no valid data
+(the bus holds nothing useful). The bus has many lines, so it is drawn as a band instead of a single high/low wave.</li>
+<li>The dashed vertical lines and ①②③④ mark the events in order; the steps in the text use the same numbers.</li>
+</ul></div>
 
 <h3 id="s2-1">2.1 Strobe control</h3>
 <p>A <b>single control line (the strobe)</b> times each transfer. It can be activated by the source or by the destination.</p>
@@ -545,6 +562,8 @@ for an output or write, and the destination for an input or read. Transfers are 
 </ol>
 <p class="small">Example: a <b>memory read</b>. The CPU (destination) raises read, and memory (source) puts the word on the bus.</p></div>
 </div>
+<p class="small"><b>Why the falling edge?</b> By the time the strobe goes back down, the data has been on the bus and stable for the whole pulse, so the
+destination is sure to load a settled value, not one that is still changing.</p>
 <div class="box warn"><div class="box-t">Disadvantage of the strobe method</div>
 <p>There is no reply. In a source-initiated transfer the source <b>cannot know whether the destination actually received the data</b>. In a
 destination-initiated transfer the destination <b>cannot know whether the source actually put the data on the bus</b>. Handshaking fixes this.</p></div>
@@ -564,6 +583,16 @@ destination-initiated transfer the destination <b>cannot know whether the source
 <tr><td>④</td><td></td><td>Disable data accepted. Ready to accept data (initial state).</td></tr>
 </table></div>
 <p>The source does not send the next item until the destination drops <i>data accepted</i>, i.e. shows it is ready again.</p>
+<div class="box tip"><div class="box-t">Why four steps? Each step answers the previous one</div>
+<ul>
+<li>① “Data is on the bus” → the destination may now read it.</li>
+<li>② “I have taken it” → the source may now remove the data.</li>
+<li>③ “I saw your reply, the data is gone” → the destination may now reset its reply.</li>
+<li>④ “I am ready for the next item” → the source may start the next transfer.</li>
+</ul>
+<p>Neither unit ever <b>assumes</b> how long the other needs; it always <b>waits for a signal</b>. That is why a slow unit simply slows the transfer down
+instead of losing data. If step ④ were skipped, <i>data accepted</i> would still be 1 when the next item arrived, and the source could not tell whether the
+<b>new</b> item had been accepted.</p></div>
 
 <figure class="fig"><svg class="fig-svg" viewBox="0 0 480 290" style="max-width:480px" role="img" aria-label="Destination-initiated transfer using handshaking: block and timing diagrams"><defs><marker id="m7-ink" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-ink"/></marker><marker id="m7-bad" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-bad"/></marker><marker id="m7-acc" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-acc"/></marker><marker id="m7-good" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-good"/></marker><marker id="m7-mut" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-mut"/></marker><marker id="m7-warn" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-warn"/></marker><marker id="m7-pur" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-pur"/></marker></defs><rect x="30.0" y="18.0" width="110" height="70" rx="4" class="fx"/><text x="85.0" y="49.5" text-anchor="middle" class="t tm">Source</text><text x="85.0" y="64.5" text-anchor="middle" class="t tm">unit</text><rect x="330.0" y="18.0" width="120" height="70" rx="4" class="fx"/><text x="390.0" y="49.5" text-anchor="middle" class="t tm">Destination</text><text x="390.0" y="64.5" text-anchor="middle" class="t tm">unit</text><polyline class="wire" points="140,32 330,32" marker-end="url(#m7-ink)"/><text x="235" y="27" text-anchor="middle" class="tx">Data bus</text><polyline class="wire" points="140,56 330,56" marker-end="url(#m7-ink)"/><text x="235" y="51" text-anchor="middle" class="tx">Data valid</text><polyline class="wire" points="330,80 140,80" marker-end="url(#m7-ink)"/><text x="235" y="75" text-anchor="middle" class="tx">Ready for data</text><text x="20" y="118" text-anchor="start" class="t tb ts tacc">(b) Timing</text><text x="120" y="153.0" text-anchor="end" class="t tm">Ready for data</text><polyline class="wave" points="130,160 170,160 170,138 330,138 330,160 460,160"/><text x="170" y="132" text-anchor="middle" class="tw">①</text><text x="330" y="132" text-anchor="middle" class="tw">③</text><text x="120" y="208.0" text-anchor="end" class="t tm">Data valid</text><polyline class="wave" points="130,215 240,215 240,193 400,193 400,215 460,215"/><text x="240" y="187" text-anchor="middle" class="tw">②</text><text x="400" y="187" text-anchor="middle" class="tw">④</text><text x="120" y="263.0" text-anchor="end" class="t tm">Data bus</text><line class="busi" x1="130" y1="259.0" x2="225" y2="259.0"/><line class="busi" x1="410" y1="259.0" x2="460" y2="259.0"/><polygon class="busv" points="225,259.0 231,248 404,248 410,259.0 404,270 231,270"/><text x="317.5" y="263.0" text-anchor="middle" class="tw">Valid data</text><line class="grid-l" x1="170" y1="130" x2="170" y2="275"/><line class="grid-l" x1="240" y1="130" x2="240" y2="275"/><line class="grid-l" x1="330" y1="130" x2="330" y2="275"/><line class="grid-l" x1="400" y1="130" x2="400" y2="275"/></svg><figcaption>Fig. 2.4 — Destination-initiated transfer using handshaking.<span class="src">Source: Mano Fig. 11-6 · Ch11 slides, slide 13 · Darshan slide 7</span></figcaption></figure>
 <div class="tbl-wrap"><table class="tbl small seq">
@@ -620,6 +649,10 @@ four rules:</p>
 </ol>
 <p>The receiver knows in advance the bit rate and the number of character bits, so its clock samples the line at the right bit times. The stop time lets both
 ends resynchronize before the next character.</p>
+<p><b>How the receiver samples (in practice):</b> it watches for the 1 → 0 edge of the start bit, waits <b>half a bit time</b> to reach the middle of the start
+bit, and checks the line is still 0 (so a noise spike is not taken as a start bit). From there it samples <b>once every bit time</b>, which lands near the
+<b>middle</b> of each bit, where the value is most stable. Because the receiver re-locks onto every start bit, the two separate clocks only need to agree
+for one character (about 10 bits), not forever. This is why no common clock is needed.</p>
 <div class="box ex"><div class="box-t">Example — baud rate</div>
 <p>A terminal sends <b>10 characters/s</b>, each with 1 start bit + 8 character bits + 2 stop bits = <b>11 bits</b>. One character takes 0.1 s, so the
 bit time = 0.1 / 11 = <b>9.09 ms</b>. The <b>baud rate</b> (rate of serial transmission, = bits per second here) is 10 × 11 = <b>110 baud</b>.</p></div>
@@ -669,6 +702,10 @@ destination empties it quickly. A fast source that sends in bursts fills it, and
 <li>An AND gate per stage generates the clock for Ri: clock(R1) = Insert · F1′, clock(Ri) = F(i−1) · Fi′ for i = 2, 3, and clock(R4) = F3 · F4′ · Delete′.</li>
 <li><b>Master clear</b> resets all flip-flops to 0 (FIFO empty).</li>
 </ul>
+<p><b>Why these gate inputs?</b> Gate i fires only when the register <b>behind</b> has data (F(i−1) = 1) <b>and</b> Ri is empty (Fi′ = 1). So data never
+overwrites a full register and never moves out of an empty one. Gate 1 has no register behind it, so its “there is data” input is the <b>Insert</b> line
+from the source. Gate 4 also needs <b>Delete′</b>: while the destination is still holding Delete = 1 (finishing with the word in R4), R3 must not be copied
+into R4 yet. The same gate output that loads Ri also sets Fi and resets F(i−1), so the “full” flag travels with the data.</p>
 
 <h3 id="s4-2">4.2 Working</h3>
 <ol>
@@ -686,7 +723,9 @@ and input ready stays 0.</li>
 <b>Output ready + Delete</b> form a <b>source-initiated</b> handshake pair (the FIFO says data is valid, then the destination deletes).</p></div>
 <div class="box ex"><div class="box-t">Example — one word into an empty FIFO</div>
 <p>F1F2F3F4 = 0000. Insert word W: R1 ← W, F = 1000. Since F1 = 1 and F2 = 0: R2 ← W, F = 0100 (input ready is 1 again). Then F = 0010, then 0001: W
-sits in R4 and output ready = 1. A second word inserted now ripples only to R3 (F = 0011), because F4 = 1 blocks it.</p></div>
+sits in R4 and output ready = 1. A second word inserted now ripples only to R3 (F = 0011), because F4 = 1 blocks it.</p>
+<p><b>Then a delete:</b> the destination reads W from R4 and raises Delete → F4 reset, F = 0010 (output ready = 0). When Delete returns to 0, gate 4 sees
+F3 = 1, F4′ = 1, Delete′ = 1 → the second word moves into R4, F = 0001, output ready = 1 again. The words come out in the order they went in.</p></div>
 
 <h2 id="s5"><span class="num">5</span>Modes of transfer</h2>
 <p>Data read from a device usually ends up in <b>memory</b>, and data sent to a device starts in memory; the CPU only executes the I/O instructions. Some modes
@@ -732,6 +771,18 @@ the transfer, and then returns to the interrupted program.</p></div>
 service routine, or the address of a memory word that holds that first address (section <a href="#s7">7</a>).</li>
 </ul></li>
 </ul>
+<div class="box ex"><div class="box-t">Example — one key press with interrupt-initiated I/O</div>
+<ol>
+<li>The CPU is running some program P, with interrupts enabled (IEN = 1).</li>
+<li>A key is pressed. The keyboard interface loads the character into its data register, sets its flag F, and raises the interrupt request.</li>
+<li>The CPU finishes its current instruction, sees the request, pushes PC (the return address) onto the stack, clears IEN and jumps to the keyboard service
+routine.</li>
+<li>The routine saves the registers it will use, reads the interface's data register (which clears F), stores the character in a memory buffer, and restores
+the registers.</li>
+<li>Return from interrupt: PC is popped, interrupts are enabled again, and P continues exactly where it stopped.</li>
+</ol>
+<p>Keys arrive hundreds of milliseconds apart; with programmed I/O the CPU would loop on the flag all that time. Here it spends only the few microseconds of
+steps 3–5 per key.</p></div>
 
 <h3 id="s5-3">5.3 Direct memory access (in one paragraph)</h3>
 <p>For fast devices (disks), the CPU gives the DMA controller the <b>starting address</b> and the <b>number of words</b>, then continues with other work. The
@@ -785,6 +836,18 @@ stack, gets the branch address of the service routine, loads it into PC (and loa
 <li>The <b>interrupt service routine (ISR)</b> runs. Its last instruction is <b>return from interrupt</b>, which pops the old PSW and the return address, so
 the interrupted program continues as if nothing had happened.</li>
 </ol>
+<div class="box tip"><div class="box-t">Why these rules?</div>
+<ul>
+<li><b>Why only at the end of an instruction?</b> In the middle of an instruction, half-finished results sit in internal registers that are not part of the
+saved state (e.g. an effective address being computed). At the end, the whole state is just PC + registers + PSW, which can be saved and restored exactly.</li>
+<li><b>Why clear IEN in the interrupt cycle?</b> If a second interrupt were accepted at once, before the service routine has saved the registers and set up
+the mask, the saved information could be overwritten or mixed up. The routine sets IEN again only when it is safe (section <a href="#s7-8">7.8</a>). That is
+what allows a higher-priority interrupt to <b>nest</b> inside a lower one.</li>
+<li><b>Why save the PSW?</b> The service routine's own instructions change the flags (carry, zero, sign…). The interrupted program may have been between a
+compare and the branch that tests its result, so the flags must come back unchanged.</li>
+<li><b>Why a stack?</b> With nested interrupts the return addresses come back in reverse order (last interrupted, first resumed), which is exactly what a
+stack gives.</li>
+</ul></div>
 
 <h3 id="s6-3">6.3 Types of interrupts</h3>
 <div class="tbl-wrap"><table class="tbl small">
@@ -837,6 +900,18 @@ data bus for the CPU to use in the interrupt cycle.</li>
 <li>A device with PI = 0 always outputs PO = 0, telling the devices below that the acknowledge is blocked.</li>
 <li>So the requesting device <b>physically closest to the CPU</b> wins. The farther a device is from the first position, the lower its priority.</li>
 </ul>
+<p class="small"><b>Common (wired) request line:</b> each device can only <b>pull the line low</b>; the line stays high only if no device pulls it. So
+“line low” means “at least one device is requesting”, an OR done by the wiring itself (negative-logic OR). The CPU learns <b>that</b> someone wants service
+from this line, and <b>who</b> from the VAD.</p>
+<div class="box ex"><div class="box-t">Walk-through — devices 2 and 3 request together</div>
+<ol>
+<li>Device 1 is idle (RF = 0); devices 2 and 3 set RF = 1. The common line goes active and the CPU sees INT.</li>
+<li>At the end of its instruction the CPU raises INTACK → device 1: PI = 1, RF = 0 → <b>PO = 1</b> (passes it on).</li>
+<li>Device 2: PI = 1, RF = 1 → <b>PO = 0</b>, Enable = 1 → <b>VAD 2</b> goes on the data bus. Device 2 is serviced.</li>
+<li>Device 3: PI = 0 → PO = 0, its VAD stays off; it keeps requesting.</li>
+<li>After device 2 is serviced its RF is reset. Device 3 is still pulling the request line, so the CPU is interrupted again, and this time the acknowledge
+passes devices 1 and 2 and reaches device 3.</li>
+</ol></div>
 <figure class="fig"><svg class="fig-svg" viewBox="0 0 600 320" style="max-width:600px" role="img" aria-label="One stage of the daisy-chain priority arrangement"><defs><marker id="m15-ink" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-ink"/></marker><marker id="m15-bad" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-bad"/></marker><marker id="m15-acc" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-acc"/></marker><marker id="m15-good" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-good"/></marker><marker id="m15-mut" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-mut"/></marker><marker id="m15-warn" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-warn"/></marker><marker id="m15-pur" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-pur"/></marker></defs><polyline class="wire" points="20,40 290,40 290,142 320,142" marker-end="url(#m15-ink)"/><text x="22" y="33" text-anchor="start" class="tx">PI (priority in)</text><circle class="jn" cx="290" cy="62" r="2.6"/><polyline class="wire" points="290,62 320,62" marker-end="url(#m15-ink)"/><rect x="150.0" y="95.0" width="70" height="80" rx="4" class="fx"/><text x="185.0" y="139.0" text-anchor="middle" class="tx">RF</text><text x="156" y="119.0" text-anchor="start" class="tx">S</text><text x="156" y="159.0" text-anchor="start" class="tx">R</text><text x="214" y="119.0" text-anchor="end" class="tx">Q</text><text x="214" y="159.0" text-anchor="end" class="tx">Q&#x27;</text><polyline class="wire" points="20,115 150,115" marker-end="url(#m15-ink)"/><text x="22" y="100" text-anchor="start" class="tx">Interrupt request</text><text x="22" y="112" text-anchor="start" class="tx tsm">from device</text><polyline class="wire" points="220,115 260,115 260,78 320,78" marker-end="url(#m15-ink)"/><circle class="jn" cx="240" cy="115" r="2.6"/><polyline class="wire" points="220,155 320,155" marker-end="url(#m15-ink)"/><path class="fx" d="M320,56.0 H342.0 A14.0,14.0 0 0 1 342.0,84.0 H320 Z"/><path class="fx" d="M320,134.0 H342.0 A14.0,14.0 0 0 1 342.0,162.0 H320 Z"/><polyline class="wire" points="356,70 440,70" marker-end="url(#m15-ink)"/><text x="400" y="64" text-anchor="middle" class="tx">Enable</text><rect x="440.0" y="48.0" width="110" height="44" rx="4" class="fx"/><text x="495.0" y="66.5" text-anchor="middle" class="t tm">Vector</text><text x="495.0" y="81.5" text-anchor="middle" class="t tm">address</text><polyline class="wire" points="495,48 495,15" marker-end="url(#m15-ink)"/><text x="502" y="22" text-anchor="start" class="tx tsm">VAD to data bus</text><polyline class="wire" points="356,148 560,148" marker-end="url(#m15-ink)"/><text x="460" y="142" text-anchor="middle" class="tx">PO (priority out)</text><circle class="jn" cx="410" cy="70" r="2.6"/><polyline class="wire" points="410,70 410,220 380,220" marker-end="url(#m15-ink)"/><rect x="310.0" y="205.0" width="70" height="30" rx="4" class="fx"/><text x="345.0" y="224.0" text-anchor="middle" class="t tm">Delay</text><polyline class="wire" points="310,220 125,220 125,155 150,155" marker-end="url(#m15-ink)"/><polyline class="wire" points="240,115 240,248"/><polygon class="fx" points="230,248 250,248 240,265"/><circle class="fx" cx="240" cy="268.5" r="3.5"/><polyline class="wire" points="240,272 240,300" marker-end="url(#m15-ink)"/><text x="250" y="290" text-anchor="start" class="tx">Interrupt request to CPU (open-collector inverter)</text></svg><figcaption>Fig. 7.2 — Internal logic of one stage of the daisy chain.<span class="src">Source: Mano Fig. 11-13 · Ch11 slides, slide 20</span></figcaption></figure>
 <div class="side">
 <div class="tbl-wrap"><table class="tbl reg small">
@@ -889,11 +964,24 @@ I0 has the highest priority.</p>
 <p class="small">× = don't care. When all inputs are 0, IST = 0 and the VAD is not sent, so x and y do not matter.</p></div>
 </div>
 <p class="muted small">Source: Mano Table 11-2 · Ch11 slides, slide 22</p>
+<div class="box key"><div class="box-t">Deriving the equations (in case the question says “design the encoder”)</div>
+<ul>
+<li><b>x = 1</b> in the I2 row and the I3 row: x = I0′I1′I2 + I0′I1′I2′I3 = I0′I1′(I2 + I2′I3). The all-zero row is a don't-care, so we may also
+include I0′I1′I2′I3′; then the bracket covers every case and <b>x = I0′I1′</b>.</li>
+<li><b>y = 1</b> in the I1 row and the I3 row: y = I0′I1 + I0′I1′I2′I3. Adding the don't-care I0′I1′I2′I3′ gives I0′I1 + I0′I1′I2′ =
+I0′(I1 + I1′I2′) = I0′(I1 + I2′), so <b>y = I0′I1 + I0′I2′</b>.</li>
+<li><b>IST = 1</b> whenever any input is 1: <b>IST = I0 + I1 + I2 + I3</b>.</li>
+</ul>
+<p class="small">Same method for 3 inputs (section 7.9): x = 1 only in the I2 row → x = I0′I1′I2, and with the don't-care x = I0′I1′; y = 1 only in the I1 row
+→ y = I0′I1.</p></div>
 <p><b>Vector address:</b> the encoder output forms part of the VAD; the other bits can be anything. Appending six 0s gives <b>VAD = 000000xy</b>, so the four
 devices get vectors 0, 1, 2, 3. An 8-input encoder gives a 3-bit code.</p>
 <div class="box ex"><div class="box-t">Check</div>
 <p>Printer and keyboard request together, both unmasked: I0I1I2I3 = 0101 → x = 1·0 = 0, y = 1·1 + 1·0 = 1 → xy = 01, the printer (higher priority) is
-serviced; VAD = 00000001.</p></div>
+serviced; VAD = 00000001.</p>
+<p><b>With the mask:</b> while the printer routine runs, it has cleared mask bits 1, 2, 3 (mask = 1000). Now the disk and the keyboard request: interrupt
+register = 1001, ANDed with the mask → I0I1I2I3 = 1000 → xy = 00, IST = 1 → the <b>disk interrupts the printer routine</b>. The keyboard's request stays in
+the interrupt register (masked) and is serviced later, after the printer routine's final sequence sets the lower mask bits again.</p></div>
 
 <h3 id="s7-6">7.6 Interrupt cycle</h3>
 <p>At the end of each instruction cycle the CPU checks <b>IEN and IST</b>. If either is 0 it fetches the next instruction. If <b>both are 1</b> it performs the
@@ -943,8 +1031,19 @@ So every service routine starts and ends with these housekeeping steps:</p>
 <li>Restore the return address into PC and set IEN.</li>
 </ol></div>
 </div>
-<p class="small">IEN is cleared during steps 2–5 of the final sequence so that no interrupt can arrive half-way and lose the return address. These overhead
-operations can be done by software, or some (like saving registers) by hardware to cut the interrupt response time.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Step</th><th>Why it is needed</th></tr>
+<tr><td>Initial 1: clear lower mask bits</td><td>So this device and every lower-priority device cannot interrupt this routine.</td></tr>
+<tr><td>Initial 2: IST ← 0</td><td>So IST can be set again by a new, higher-priority request.</td></tr>
+<tr><td>Initial 3: save registers</td><td>The routine will use them; the interrupted program needs its values back.</td></tr>
+<tr><td>Initial 4: IEN ← 1</td><td>Only now is it safe to let a higher-priority device interrupt (nesting).</td></tr>
+<tr><td>Final 1: IEN ← 0</td><td>No interrupt may arrive while registers and the return address are being restored, or they could be lost.</td></tr>
+<tr><td>Final 3: clear own interrupt bit</td><td>Otherwise the same, already-serviced request would interrupt again at once.</td></tr>
+<tr><td>Final 4: set lower mask bits</td><td>Lower-priority devices that were waiting may now be serviced.</td></tr>
+<tr><td>Final 5: restore PC, IEN ← 1</td><td>Return to the interrupted program with interrupts enabled again, in one step.</td></tr>
+</table></div>
+<p class="small">These overhead (housekeeping) operations can be done by software, or some (like saving registers) by hardware to cut the interrupt response
+time.</p>
 
 <h3 id="s7-9">7.9 Worked design — priority interrupt for three devices</h3>
 <p>This is the 2025 and 2026 question. Use the parallel method with a 3-input priority encoder (device 1 = highest).</p>
@@ -989,6 +1088,12 @@ I/O device and memory</b>. During the DMA transfer the CPU is idle with respect 
 <li><b>BG (bus grant)</b>: output from the CPU telling the DMA controller that the buses are free. The DMA can now do memory transfers without the processor.</li>
 <li>When the DMA finishes, it drops BR; the CPU drops BG, takes back the buses, and continues.</li>
 </ul>
+<div class="box tip"><div class="box-t">Why high impedance? Who is the “bus master”?</div>
+<p>Only one unit at a time may drive the bus lines. If the CPU put a 1 and the DMA a 0 on the same line, the line would be shorted. The unit currently driving
+the address and control lines is called the <b>bus master</b>. Normally it is the CPU. The CPU's bus outputs are tri-state: in the <b>high-impedance</b>
+state they are electrically disconnected, as if the wires were cut, so the DMA can become bus master. BR and BG are the handshake that hands over
+mastership: the CPU first completes the memory access it is in the middle of, so nothing is cut off half-way. While it has no buses the CPU can still do
+internal work that needs no memory, but it must wait as soon as it needs memory.</p></div>
 
 <h3 id="s8-2">8.2 Burst transfer and cycle stealing</h3>
 <div class="tbl-wrap"><table class="tbl small">
@@ -997,6 +1102,8 @@ I/O device and memory</b>. During the DMA transfer the CPU is idle with respect 
 <tr><td>Effect on CPU</td><td>CPU waits for the whole block</td><td>CPU just delays its operation by <b>one memory cycle</b> (the cycle is “stolen”)</td></tr>
 <tr><td>Used for</td><td>Fast devices like disks, where the data stream cannot be stopped mid-block</td><td>Slower devices; CPU and DMA share memory interleaved</td></tr>
 </table></div>
+<p class="small"><b>Think of the memory bus as a one-lane road.</b> Burst mode closes the road to the CPU until the whole DMA convoy has passed. Cycle
+stealing lets one DMA car through at a time; the CPU waits for just one memory cycle each time and then carries on.</p>
 <p class="small">Cycle stealing (slide 27): CPU and DMA both want memory, so a <b>memory bus controller</b> arbitrates, giving the DMA <b>top priority</b>. The CPU
 normally uses most memory cycles; for the stolen cycles it is idle. A slow CPU may lose most of its cycles to the DMA.</p>
 

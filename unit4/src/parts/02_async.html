@@ -10,6 +10,14 @@ An asynchronous transfer therefore needs <b>control signals</b> sent between the
 </ol>
 <p>The unit sending the data is the <b>source</b> and the unit receiving it is the <b>destination</b>; either may start (initiate) the transfer. The CPU is the source
 for an output or write, and the destination for an input or read. Transfers are described by a <b>timing diagram</b>.</p>
+<div class="box tip"><div class="box-t">How to read the timing diagrams</div>
+<ul>
+<li>Time runs <b>left to right</b>. The diagram shows the <b>order</b> of events, not exact times.</li>
+<li>A control line drawn <b>high</b> is active (1); <b>low</b> is inactive (0). A rising edge = the signal is enabled; a falling edge = disabled.</li>
+<li>On the <b>data bus</b>, the hexagon shape is the period when <b>valid data</b> is on the bus. A single line in the middle means there is no valid data
+(the bus holds nothing useful). The bus has many lines, so it is drawn as a band instead of a single high/low wave.</li>
+<li>The dashed vertical lines and ①②③④ mark the events in order; the steps in the text use the same numbers.</li>
+</ul></div>
 
 <h3 id="s2-1">2.1 Strobe control</h3>
 <p>A <b>single control line (the strobe)</b> times each transfer. It can be activated by the source or by the destination.</p>
@@ -35,6 +43,8 @@ for an output or write, and the destination for an input or read. Transfers are 
 </ol>
 <p class="small">Example: a <b>memory read</b>. The CPU (destination) raises read, and memory (source) puts the word on the bus.</p></div>
 </div>
+<p class="small"><b>Why the falling edge?</b> By the time the strobe goes back down, the data has been on the bus and stable for the whole pulse, so the
+destination is sure to load a settled value, not one that is still changing.</p>
 <div class="box warn"><div class="box-t">Disadvantage of the strobe method</div>
 <p>There is no reply. In a source-initiated transfer the source <b>cannot know whether the destination actually received the data</b>. In a
 destination-initiated transfer the destination <b>cannot know whether the source actually put the data on the bus</b>. Handshaking fixes this.</p></div>
@@ -54,6 +64,16 @@ destination-initiated transfer the destination <b>cannot know whether the source
 <tr><td>④</td><td></td><td>Disable data accepted. Ready to accept data (initial state).</td></tr>
 </table></div>
 <p>The source does not send the next item until the destination drops <i>data accepted</i>, i.e. shows it is ready again.</p>
+<div class="box tip"><div class="box-t">Why four steps? Each step answers the previous one</div>
+<ul>
+<li>① “Data is on the bus” → the destination may now read it.</li>
+<li>② “I have taken it” → the source may now remove the data.</li>
+<li>③ “I saw your reply, the data is gone” → the destination may now reset its reply.</li>
+<li>④ “I am ready for the next item” → the source may start the next transfer.</li>
+</ul>
+<p>Neither unit ever <b>assumes</b> how long the other needs; it always <b>waits for a signal</b>. That is why a slow unit simply slows the transfer down
+instead of losing data. If step ④ were skipped, <i>data accepted</i> would still be 1 when the next item arrived, and the source could not tell whether the
+<b>new</b> item had been accepted.</p></div>
 
 {{fig:F6|Fig. 2.4 — Destination-initiated transfer using handshaking.|Mano Fig. 11-6 · Ch11 slides, slide 13 · Darshan slide 7}}
 <div class="tbl-wrap"><table class="tbl small seq">

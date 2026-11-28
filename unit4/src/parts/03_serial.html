@@ -25,6 +25,10 @@ four rules:</p>
 </ol>
 <p>The receiver knows in advance the bit rate and the number of character bits, so its clock samples the line at the right bit times. The stop time lets both
 ends resynchronize before the next character.</p>
+<p><b>How the receiver samples (in practice):</b> it watches for the 1 → 0 edge of the start bit, waits <b>half a bit time</b> to reach the middle of the start
+bit, and checks the line is still 0 (so a noise spike is not taken as a start bit). From there it samples <b>once every bit time</b>, which lands near the
+<b>middle</b> of each bit, where the value is most stable. Because the receiver re-locks onto every start bit, the two separate clocks only need to agree
+for one character (about 10 bits), not forever. This is why no common clock is needed.</p>
 <div class="box ex"><div class="box-t">Example — baud rate</div>
 <p>A terminal sends <b>10 characters/s</b>, each with 1 start bit + 8 character bits + 2 stop bits = <b>11 bits</b>. One character takes 0.1 s, so the
 bit time = 0.1 / 11 = <b>9.09 ms</b>. The <b>baud rate</b> (rate of serial transmission, = bits per second here) is 10 × 11 = <b>110 baud</b>.</p></div>

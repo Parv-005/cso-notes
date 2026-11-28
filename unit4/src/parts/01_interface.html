@@ -53,6 +53,15 @@ recognises its own address connects the bus to its device. All others stay disab
 <tr><td>Flexibility</td><td>Fewer instructions can operate on I/O</td><td>Considerable flexibility: every memory instruction is also an I/O instruction</td></tr>
 <tr><td>Example</td><td>Intel x86 IN/OUT ports</td><td>Most microcontrollers and RISC processors</td></tr>
 </table></div>
+<div class="box ex"><div class="box-t">Example — the same address, two meanings</div>
+<p>Take a 16-bit address bus (addresses 0000–FFFF).</p>
+<ul>
+<li><b>Isolated I/O:</b> memory gets all of 0000–FFFF, and I/O has its own small space, say ports 00–FF. A load instruction for address 0005 enables
+<i>memory read</i> and reads memory word 5. An input instruction <code>IN 05</code> puts the same 05 on the address lines but enables <i>I/O read</i>, so
+interface register 5 answers instead. The control line, not the address, tells memory and I/O apart.</li>
+<li><b>Memory-mapped I/O:</b> say FF00–FFFF is reserved for interface registers. Memory is now only 0000–FEFF. A load from FF05 reads interface register
+5. Because it is “just memory”, an add from FF05 or an increment of FF05 also works on the I/O register; no special instruction is needed.</li>
+</ul></div>
 
 <h3 id="s1-5">1.5 Example of an I/O interface unit</h3>
 {{fig:F2|Fig. 1.3 — An I/O interface unit with two data ports, a control register and a status register.|Mano Fig. 11-2 · Ch11 slides, slide 8}}
