@@ -12,6 +12,10 @@ import re, os, sys
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 import figures
+sys.path.insert(0, os.path.dirname(os.path.dirname(BASE)))  # cso-notes/ for units.py
+import units
+
+UNIT = 3
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, 'out.html')
 
@@ -91,6 +95,7 @@ def main():
   <div class="side-head">
     <a class="side-home" href="../">← All units</a>
     <div class="side-title">CSO · Unit 3</div>
+    {units.switcher(UNIT)}
     <div class="side-tools">
       <button id="themeBtn" title="Toggle light / dark">◐ Theme</button>
       <button id="expandBtn" title="Show / hide all answers">▾ Answers</button>
@@ -100,6 +105,7 @@ def main():
 </aside>
 <main class="content" id="content">
 {body}
+{units.pager(UNIT)}
 </main>
 <script>{js}</script>
 </body>

@@ -7,8 +7,12 @@ Unit-wise study notes with diagrams and fully solved previous-year questions. Op
 | 3 | `unit3/` | Computer arithmetic: add/subtract, Booth, array multiplier, division, floating point, BCD |
 | 4 | `unit4/` | I/O organization: interface, asynchronous transfer, modes of transfer, interrupts, priority interrupt, DMA |
 
-Each unit is a single self-contained `index.html` generated from `unitN/src/`:
+Each unit is a single self-contained `index.html` generated from `unitN/src/`. The list of units (titles, which are written) lives in
+`units.py`; it drives the unit switcher in every sidebar, the previous/next links at the bottom of each unit, and the home-page cards.
 
 ```sh
-cd unit3/src && python3 build.py ../index.html   # same for unit4
+python3 build_all.py                              # rebuild every unit + home cards
+cd unit4/src && python3 build.py ../index.html    # rebuild one unit
 ```
+
+Adding a unit: write `unitN/src/`, set `ready=True` for it in `units.py`, run `python3 build_all.py`, commit and push.

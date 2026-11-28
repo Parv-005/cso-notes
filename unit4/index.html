@@ -355,6 +355,24 @@ pre.calc{display:inline-block;min-width:220px;vertical-align:top}
 .fx-mut{fill:var(--surface2);stroke:var(--border)}
 .tw{fill:var(--accent);font-family:var(--font);font-size:11.5px}
 .seq td{vertical-align:top}
+/* unit switcher (sidebar) + previous/next unit pager */
+.unit-nav{display:flex;gap:6px;margin-top:10px}
+.unit-nav .u{flex:1;text-align:center;font-size:.82rem;font-weight:650;padding:3px 0;border-radius:7px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--ink);text-decoration:none}
+.unit-nav a.u:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.unit-nav .u.cur{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.unit-nav .u.off{opacity:.4;cursor:not-allowed}
+.unit-pager{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin:48px 0 8px;padding-top:20px;border-top:1px solid var(--border)}
+.unit-pager .pg{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:1px solid var(--border);border-radius:12px;
+  background:var(--surface);color:var(--ink);text-decoration:none;min-width:0}
+.unit-pager a.pg:hover{border-color:var(--accent);text-decoration:none}
+.unit-pager .pg.empty{border:none;background:none}
+.unit-pager .next{text-align:right}
+.unit-pager .home{text-align:center;justify-content:center}
+.unit-pager .pg-l{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.unit-pager .pg-t{font-weight:650;color:var(--accent)}
+@media (max-width:640px){.unit-pager{grid-template-columns:1fr}.unit-pager .pg.empty{display:none}.unit-pager .next,.unit-pager .home{text-align:left}}
+@media print{.unit-pager,.unit-nav{display:none}}
 </style>
 </head>
 <body>
@@ -363,6 +381,7 @@ pre.calc{display:inline-block;min-width:220px;vertical-align:top}
   <div class="side-head">
     <a class="side-home" href="../">← All units</a>
     <div class="side-title">CSO · Unit 4</div>
+    <nav class="unit-nav" aria-label="Units"><span class="u off" title="Unit 1: Basic Computer Organization and Design (not written yet)">1</span><span class="u off" title="Unit 2: Microprogrammed Control and CPU (not written yet)">2</span><a class="u" href="../unit3/" title="Unit 3: Computer Arithmetic">3</a><span class="u cur" aria-current="page" title="Unit 4: Input-Output Organization">4</span><span class="u off" title="Unit 5: Memory Organization (not written yet)">5</span></nav>
     <div class="side-tools">
       <button id="themeBtn" title="Toggle light / dark">◐ Theme</button>
       <button id="expandBtn" title="Show / hide all answers">▾ Answers</button>
@@ -1665,6 +1684,7 @@ lets the receiver detect framing errors.</p>
 </div></details></div>
 
 
+<nav class="unit-pager" aria-label="Other units"><a class="pg prev" href="../unit3/"><span class="pg-l">← Previous unit</span><span class="pg-t">Unit 3 · Computer Arithmetic</span></a><a class="pg home" href="../"><span class="pg-l">All units</span><span class="pg-t">Home</span></a><span class="pg next empty"></span></nav>
 </main>
 <script>(function () {
   var root = document.documentElement;
