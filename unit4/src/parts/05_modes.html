@@ -1,0 +1,68 @@
+<h2 id="s5"><span class="num">5</span>Modes of transfer</h2>
+<p>Data read from a device usually ends up in <b>memory</b>, and data sent to a device starts in memory; the CPU only executes the I/O instructions. Some modes
+pass the data through the CPU, others transfer it directly to and from memory. There are three modes:</p>
+<ol>
+<li><b>Programmed I/O</b>: the CPU runs a program that checks the device and moves every item.</li>
+<li><b>Interrupt-initiated I/O</b>: the interface interrupts the CPU when the device is ready.</li>
+<li><b>Direct memory access (DMA)</b>: the interface moves a whole block straight to or from memory over the memory bus.</li>
+</ol>
+
+<h3 id="s5-1">5.1 Programmed I/O</h3>
+<div class="box def"><div class="box-t">Definition — programmed I/O</div>
+<p>Each data transfer is started by an <b>I/O instruction in the program</b>. The CPU constantly <b>monitors the interface</b> (polling a status flag) and
+stays in a loop until the device is ready, then moves the item between a CPU register and the device. Other instructions move it between the CPU and
+memory.</p></div>
+{{fig:F10|Fig. 5.1 — Data transfer from an I/O device to the CPU through an interface.|Mano Fig. 11-10 · Ch11 slides, slide 17 · Darshan slide 11}}
+<ul>
+<li>The device puts a byte on the I/O bus and raises <b>data valid</b>. The interface loads it into its <b>data register</b>, raises <b>data accepted</b>, and
+sets the <b>flag bit F</b> in its status register. This is the handshake of Fig. 2.3.</li>
+<li>The device drops data valid, but sends no new byte until the interface drops data accepted.</li>
+<li>The CPU program reads the status register and tests F. When F = 1 it reads the data register. F is then cleared (by the CPU or the interface), the
+interface drops data accepted, and the device can send the next byte.</li>
+</ul>
+{{fig:F11|Fig. 5.2 — Flowchart for the CPU program that inputs data by programmed I/O.|Mano Fig. 11-11 · Ch11 slides, slide 17 · Darshan slide 11}}
+<p>Each byte needs three instructions: <b>(1)</b> read the status register, <b>(2)</b> check the flag and branch back to (1) if it is 0, <b>(3)</b> read the data
+register. The byte is then stored in memory, and the loop repeats until the block is complete.</p>
+<div class="box warn"><div class="box-t">Why programmed I/O is inefficient</div>
+<p>Say the CPU can read the status and check the flag in 1 µs, and the device sends 100 bytes/s, i.e. one byte every 10,000 µs. The CPU checks the flag
+<b>10,000 times for each byte</b>; all that time is wasted instead of doing useful work. The CPU is slowed down to the speed of the device. Programmed I/O
+is fine only for small, low-speed systems or ones dedicated to watching one device. Its advantages: simple, and needs the least hardware.</p></div>
+
+<h3 id="s5-2">5.2 Interrupt-initiated I/O</h3>
+<div class="box def"><div class="box-t">Definition — interrupt-initiated I/O</div>
+<p>Instead of the CPU checking the flag, the <b>interface monitors the device</b> and sends an <b>interrupt request</b> to the CPU when the device is ready
+(flag set). The CPU meanwhile runs other programs. On the interrupt it momentarily stops the current program, branches to a <b>service routine</b> that does
+the transfer, and then returns to the interrupted program.</p></div>
+<ul>
+<li>The CPU stores the <b>return address</b> (PC) in a memory stack, then branches to the service routine.</li>
+<li>How the CPU finds the branch address:
+<ul>
+<li><b>Non-vectored interrupt</b>: the branch address is a <b>fixed memory location</b>; the routine there must find out which device interrupted.</li>
+<li><b>Vectored interrupt</b>: the interrupting source <b>supplies the branch information</b>, the <b>interrupt vector</b>. This is either the first address of the
+service routine, or the address of a memory word that holds that first address (section <a href="#s7">7</a>).</li>
+</ul></li>
+</ul>
+
+<h3 id="s5-3">5.3 Direct memory access (in one paragraph)</h3>
+<p>For fast devices (disks), the CPU gives the DMA controller the <b>starting address</b> and the <b>number of words</b>, then continues with other work. The
+controller requests memory cycles and transfers each word <b>directly between the device and memory</b>; the CPU only delays its own memory accesses. Full
+details in section <a href="#s8">8</a>. Many computers combine the interface and DMA logic into an <b>I/O processor</b> (section <a href="#s9">9</a>).</p>
+
+<h3 id="s5-4">5.4 Comparison</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Programmed I/O</th><th>Interrupt-initiated I/O</th><th>DMA</th></tr>
+<tr><td>Who watches the device</td><td>The CPU, by polling the flag</td><td>The interface; it interrupts the CPU</td><td>The DMA controller</td></tr>
+<tr><td>CPU involvement</td><td>Continuous: busy-waits for every item</td><td>Only while running the service routine for each item</td><td>Only to initialize, and at the end-of-block interrupt</td></tr>
+<tr><td>Data path</td><td>Device → CPU register → memory</td><td>Device → CPU register → memory</td><td>Device → memory directly</td></tr>
+<tr><td>CPU time wasted</td><td>Very high</td><td>Low (interrupt overhead per item)</td><td>Lowest (only stolen memory cycles)</td></tr>
+<tr><td>Speed of transfer</td><td>Slow</td><td>Moderate</td><td>Fast (block transfers)</td></tr>
+<tr><td>Hardware</td><td>Least</td><td>Interrupt hardware</td><td>DMA controller</td></tr>
+<tr><td>Best for</td><td>Simple, slow, dedicated systems</td><td>Slow devices that need attention at random times (keyboard)</td><td>Fast block devices (disk, display refresh)</td></tr>
+</table></div>
+<div class="box tip"><div class="box-t">Programmed vs interrupt-initiated I/O, in one line each</div>
+<p><b>CPU involvement:</b> programmed I/O keeps the CPU in a loop for the whole transfer; interrupt I/O frees the CPU until the device is actually ready.
+<b>Efficiency:</b> programmed I/O wastes almost all CPU time on a slow device (10,000 checks per byte above); interrupt I/O wastes only the save-and-return
+overhead of each interrupt. <b>Hardware:</b> programmed I/O needs none extra; interrupt I/O needs an interrupt request line, IEN, and a way to find the
+service routine.</p></div>
+<p class="small"><b>Software:</b> I/O routines that issue commands, check status and service interrupts are complex, so for standard peripherals they are
+supplied with the <b>operating system</b> and the user calls them instead of writing machine-level I/O code.</p>

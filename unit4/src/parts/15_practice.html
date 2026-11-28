@@ -1,0 +1,92 @@
+<h2 id="s15"><span class="num">15</span>Practice questions (a step harder than the PYQs)</h2>
+<p>Same topics as the papers, with small calculations or a twist. Try each one on paper before opening the answer. P6–P8 are from the GTU list in the
+Darshan slides.</p>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P1</span><span class="chip warn">3 marks</span></div>
+<div class="pyq-q"><p>A terminal sends 120 characters per second. Each character has 1 start bit, 7 data bits, 1 parity bit and 1 stop bit. Find the baud rate and
+the bit time. Draw the frame for the ASCII character 'A' (1000001) with even parity, sending the least significant bit first.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Bits per character = 1 + 7 + 1 + 1 = 10. Baud rate = 120 × 10 = <b>1200 baud</b>. Bit time = 1 / 1200 s = <b>0.833 ms</b>.</p>
+<p>'A' = 1000001 has two 1s, so even parity bit = 0. LSB first: data bits 1 0 0 0 0 0 1.</p>
+<pre>idle  start  1 0 0 0 0 0 1   parity  stop  idle
+ 1      0    (data, LSB first)   0      1     1</pre>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P2</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>A CPU checks a status flag in 2 µs. A printer accepts 500 characters per second. (a) How many flag checks are wasted per character with
+programmed I/O? (b) With interrupt-initiated I/O, each interrupt costs 20 µs in total. What fraction of CPU time is used for printing?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) One character every 1/500 s = 2000 µs. Checks per character = 2000 / 2 = <b>1000</b>, all but one wasted; the CPU spends 100 % of the time waiting.</p>
+<p>(b) 500 interrupts/s × 20 µs = 10,000 µs = 10 ms per second → <b>1 %</b> of CPU time. The other 99 % is free for other programs.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P3</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Eight devices are connected to a parallel priority interrupt unit. (a) How many bits do the encoder outputs and the interrupt and mask registers
+need? (b) If VAD is 8 bits made by appending zeros on the left, give the VAD of the device at priority level 5. (c) Devices at levels 2, 5 and 6 request
+together, and the mask register is 11011111 (bit 0 at the left). Which device is serviced?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) Encoder output = log<sub>2</sub>8 = <b>3 bits</b>; interrupt and mask registers = <b>8 bits</b> each.</p>
+<p>(b) Level 5 = 101 → VAD = <b>00000101</b>.</p>
+<p>(c) The mask bits for levels 0–7 are 1 1 0 1 1 1 1 1, so <b>level 2 is masked</b>. The unmasked requests are 5 and 6. The highest priority (lowest number)
+is <b>level 5</b>, VAD = 00000101.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P4</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>A disk transfers a 4 KB block to memory by DMA, 2 bytes per word. Memory cycle = 0.5 µs. (a) What values does the CPU load into the DMA
+registers to read the block into address 2000H? (b) In cycle-stealing mode, how much CPU time is stolen? (c) How many interrupts does the CPU get, compared
+with interrupt-initiated I/O?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) Address register = <b>2000H</b>; word count = 4096 / 2 = <b>2048</b>; control register = <b>write to memory</b> (input from the disk); then the start
+command.</p>
+<p>(b) 2048 stolen cycles × 0.5 µs = <b>1.024 ms</b>.</p>
+<p>(c) DMA: <b>1</b> interrupt (when the word count reaches 0). Interrupt-initiated I/O: one per word = <b>2048</b> interrupts, each with full save/restore
+overhead.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P5</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>In Fig. 7.4, the keyboard interrupts at location 749. While the keyboard routine executes location 255, the disk interrupts, and while the disk
+routine runs, the printer requests. Show the stack contents and the order in which the routines finish. Assume the mask settings follow the initial and final
+sequences.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<ol>
+<li>Keyboard interrupt: push <b>750</b>; PC ← 3 → JMP KBD. The KBD routine clears the mask bits of levels 3 and below (only itself) and sets IEN.</li>
+<li>Disk interrupt (level 0, higher): push <b>256</b>; stack = 256, 750 (top first). PC ← 0 → JMP DISK. The DISK routine clears mask bits of levels 0–3, so
+<b>all lower levels are masked</b>.</li>
+<li>The printer (level 1) request sets its interrupt-register bit but is <b>masked</b>, so it waits.</li>
+<li>DISK finishes: final sequence sets the lower mask bits, pops <b>256</b> → back to KBD. Now the printer's mask bit is 1 and it is higher than the keyboard,
+so it interrupts KBD at once: push the current KBD address, PC ← 1 → JMP PTR.</li>
+<li>PTR finishes → pop → KBD resumes → KBD finishes → pop <b>750</b> → main program.</li>
+</ol>
+<p class="answer-line">Order of completion: DISK, PTR, KBD, then the main program continues at 750.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P6 · GTU</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>What is the use of an IOP? Explain its communication with the CPU.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Section 9: definition (processor with DMA that runs a channel program of CCWs and frees the CPU from I/O), Fig. 9.1, then Fig. 9.2 and the three-step
+communication: test path → status word; start I/O → IOP runs, CPU continues; IOP interrupts → CPU requests and checks the status word.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P7 · GTU</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Differentiate isolated I/O and memory-mapped I/O.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>The table of section 1.4 (control lines, address space, instructions, memory range, flexibility) plus Fig. 1.2. One line of context: both use one common
+bus; the difference is whether I/O has its own read/write lines and address space.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P8 · GTU</span><span class="chip warn">3 marks</span></div>
+<div class="pyq-q"><p>What are the advantages of serial transmission of data? Why does a UART need start and stop bits?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Advantages: one pair of wires, so cheap and suited to long distances; little crosstalk or skew; works over telephone lines; easy framing and error checks.</p>
+<p>Asynchronous serial has no shared clock. The start bit (0, after an idle line at 1) tells the receiver exactly when a character begins, so it can start
+sampling at the right bit times. The stop bit returns the line to 1 for at least one bit time so that the next start bit's 1 → 0 change can be seen, and it
+lets the receiver detect framing errors.</p>
+</div></details></div>

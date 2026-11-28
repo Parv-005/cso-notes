@@ -1,0 +1,72 @@
+<h2 id="s14"><span class="num">14</span>Previous-year questions, solved</h2>
+<p>Every Unit-4 question from the papers in the folder, grouped by type and written the way they should be written in the exam (4–5 marks each).
+Where two questions overlap, the first answer has the theory in full and the later one says what to reuse and adds what is new.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Paper</th><th>Unit-4 questions (all in Q4, attempt any two)</th></tr>
+<tr><td>End-sem July 2026 (summer)</td><td>Q4(a) need of I/O interface + DMA in detail · Q4(b) programmed I/O and interrupt-initiated I/O · Q4(c) priority interrupt system, design for 3 devices</td></tr>
+<tr><td>End-sem Nov–Dec 2025</td><td>Q4(a) two ways of asynchronous transfer + programmed vs interrupt-initiated I/O · Q4(b) priority interrupt system, design for 3 devices · Q4(c) complete working of DMA with timing and block diagram; DMA busy</td></tr>
+<tr><td>End-sem Nov–Dec 2024 (ITITC07)</td><td>Q4(a) priority interrupt and priority encoder · Q4(b) DMA transfer and DMA controller with circuit diagram · Q4(c) modes of data transfer + asynchronous transfer</td></tr>
+<tr><td>End-sem Dec 2021 (ITITC07)</td><td>Q4(a) strobe control method · Q4(b) 4 × 4 FIFO buffer circuit · Q4(c) daisy-chaining priority</td></tr>
+</table></div>
+<p class="muted small">The mid-sem papers cover only Units 1–2 and have no Unit-4 questions. The 2025 Q4(b) and 2026 Q4(c) are word-for-word the same, so they share one answer.</p>
+
+<!-- ===================================================================== 14.1 -->
+<h3 id="s14-1">14.1 Asynchronous data transfer</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q4(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain strobe control method of asynchronous data transfer.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Asynchronous transfer:</b> when two units (e.g. CPU and an interface) each have their own clock, control signals must tell the receiver <b>when</b>
+valid data is on the bus. The <b>strobe control</b> method uses a <b>single control line, the strobe</b>, to time each transfer. It can be activated by the
+source or by the destination.</p>
+<p><b>(i) Source-initiated strobe</b> (draw Fig. 2.1: block diagram + timing diagram):</p>
+<ol>
+<li>The source places the data on the data bus.</li>
+<li>After a short delay for the data to settle, the source activates the strobe pulse.</li>
+<li>Data and strobe stay active long enough for the destination, which usually loads the data on the <b>falling edge</b> of the strobe.</li>
+<li>The source removes the data shortly after disabling the strobe.</li>
+</ol>
+<p>Example: memory write. The CPU puts the word on the bus and the write control signal acts as the strobe.</p>
+<p><b>(ii) Destination-initiated strobe</b> (draw Fig. 2.2):</p>
+<ol>
+<li>The destination activates the strobe to ask for data.</li>
+<li>The source places the data on the bus.</li>
+<li>The destination loads it (falling edge of the strobe) and disables the strobe; the source removes the data after a fixed time.</li>
+</ol>
+<p>Example: memory read. The CPU raises the read signal, and memory puts the word on the bus.</p>
+<p class="answer-line">Disadvantage: there is no reply. The source cannot know the destination received the data, and the destination cannot know the
+source placed it. The handshaking method solves this with a second control line.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q4(a)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Discuss any two ways to achieve asynchronous data transfer. Compare programmed I/O and interrupt-initiated I/O with respect to CPU
+involvement and efficiency.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Part 1: two ways of asynchronous transfer.</b> With no common clock, control signals must show when data is valid.</p>
+<p><b>(i) Strobe control:</b> a single strobe line. In a <b>source-initiated</b> transfer the source puts data on the bus and then pulses the strobe; the
+destination loads the data on the strobe's falling edge. In a <b>destination-initiated</b> transfer the destination raises the strobe and the source responds
+with data. Draw Fig. 2.1. Drawback: no acknowledgement.</p>
+<p><b>(ii) Handshaking:</b> two lines, <i>data valid</i> (source → destination) and <i>data accepted</i> (destination → source). Draw Fig. 2.3 (block +
+timing) and write the sequence:</p>
+<ol>
+<li>Source places data on the bus and enables data valid.</li>
+<li>Destination accepts the data and enables data accepted.</li>
+<li>Source disables data valid and invalidates the data.</li>
+<li>Destination disables data accepted; back to the initial state.</li>
+</ol>
+<p>In the destination-initiated version the destination first raises <i>ready for data</i>. Handshaking allows each unit to work at its own speed and is
+reliable; a timeout detects a faulty unit.</p>
+<p><b>Part 2: programmed vs interrupt-initiated I/O.</b></p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Programmed I/O</th><th>Interrupt-initiated I/O</th></tr>
+<tr><td>Who monitors the device</td><td>The CPU, by repeatedly reading the status flag (polling)</td><td>The interface; it sends an interrupt request when the device is ready</td></tr>
+<tr><td>CPU involvement</td><td>Continuous: stays in a loop for the whole transfer</td><td>Only while executing the service routine for each item</td></tr>
+<tr><td>Efficiency</td><td>Poor: e.g. a 1 µs flag check with a 100 bytes/s device means 10,000 wasted checks per byte</td><td>Good: CPU runs other programs; only the save/return overhead per interrupt is lost</td></tr>
+<tr><td>CPU speed</td><td>Slowed down to the speed of the device</td><td>Not tied to the device</td></tr>
+<tr><td>Hardware</td><td>Simplest, least</td><td>Needs interrupt line, IEN, vector or polling logic</td></tr>
+<tr><td>Use</td><td>Small, dedicated, low-speed systems</td><td>General-purpose systems with slow devices</td></tr>
+</table></div>
+<p class="answer-line">Interrupt-initiated I/O is far more efficient because the CPU does useful work instead of busy-waiting on the flag.</p>
+</div></details></div>

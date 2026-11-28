@@ -1,0 +1,176 @@
+<!-- ===================================================================== 14.4 -->
+<h3 id="s14-4">14.4 Priority interrupt</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q4(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Discuss the daisy-chaining method of establishing priority among all devices that request an interrupt.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>When several devices can interrupt, a <b>priority interrupt</b> system decides which one is serviced first. <b>Daisy chaining</b> is the <b>serial</b>
+hardware method: all devices that can request an interrupt are connected in series, the <b>highest-priority device first</b> (nearest the CPU) and the
+lowest last.</p>
+<p><b>Diagram:</b> draw Fig. 7.1 (three devices, common interrupt request line to INT, INTACK into PI of device 1, PO of each device to PI of the next, VAD
+of each device to the data bus).</p>
+<p><b>Working:</b></p>
+<ol>
+<li>The interrupt request line is common to all devices (wired logic): if any device requests, the CPU's INT input is enabled.</li>
+<li>The CPU responds by enabling <b>INTACK</b>, which reaches device 1 at its <b>PI</b> (priority in).</li>
+<li>If device 1 is <b>not</b> requesting, it passes the acknowledge on: PO = 1 → PI of device 2, and so on.</li>
+<li>The first device that <b>is</b> requesting and has <b>PI = 1</b> sets <b>PO = 0</b> (blocks the acknowledge for all devices below) and places its
+<b>vector address (VAD)</b> on the data bus.</li>
+<li>The CPU uses the VAD in the interrupt cycle to branch to that device's service routine.</li>
+</ol>
+<p><b>One stage</b> (draw Fig. 7.2): the device sets flip-flop <b>RF</b> to request; RF drives the request line through an open-collector inverter.
+<b>Enable (VAD) = PI · RF</b>, <b>PO = PI · RF′</b>; RF is reset after a delay once the CPU has the VAD.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>PI</th><th>RF</th><th>PO</th><th>Enable</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+</table></div>
+<p class="answer-line">Priority is fixed by position: the closer to the CPU, the higher the priority. It is simple and needs only two lines, but a frequently
+interrupting high-priority device can starve the others.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q4(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>What is a priority interrupt, and how does a priority encoder help manage multiple interrupt requests in a computer system?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Priority interrupt:</b> a system that establishes a priority over the interrupt sources to decide which request is serviced first when two or more
+arrive together, and which requests may interrupt while another is being serviced. Fast devices (disk) get high priority, slow ones (keyboard) low. Priority
+can be set by software (polling, slow) or hardware (daisy chain or parallel, fast).</p>
+<p><b>Parallel priority hardware</b> (draw Fig. 7.3): an <b>interrupt register</b> (one bit per source), a <b>mask register</b> (program-controlled; each
+request is ANDed with its mask bit), a <b>priority encoder</b>, the <b>IST</b> and <b>IEN</b> flip-flops and a bus buffer for the VAD.</p>
+<p><b>Role of the priority encoder:</b> it receives all unmasked requests I0–I3 and, if several are 1 at once, outputs the code of the <b>highest-priority</b>
+one. I0 has the highest priority.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>I0</th><th>I1</th><th>I2</th><th>I3</th><th>x</th><th>y</th><th>IST</th></tr>
+<tr><td>1</td><td>×</td><td>×</td><td>×</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>×</td><td>×</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>×</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>×</td><td>×</td><td>0</td></tr>
+</table></div>
+<p><code>x = I0′ I1′</code>, <code>y = I0′ I1 + I0′ I2′</code>, <code>IST = I0 + I1 + I2 + I3</code>.</p>
+<ul>
+<li>x y form part of the <b>vector address</b>: VAD = 000000xy, so the four sources get vectors 0–3 and the CPU jumps straight to the right routine (no polling).</li>
+<li>IST = 1 when any unmasked request exists; <b>IST · IEN</b> interrupts the CPU. At the end of the instruction the CPU pushes PC, raises <b>INTACK</b>
+(the buffer puts VAD on the bus), loads PC ← VAD and clears IEN.</li>
+</ul>
+<p class="answer-line">Example: disk and keyboard request together (I0I1I2I3 = 1001) → xy = 00, the disk is serviced first.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q4(b)</span><span class="chip pur">End-sem 2026 (summer) Q4(c)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>What is a priority interrupt system? Design a simple priority interrupt model for 3 devices and explain its working.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Priority interrupt system:</b> hardware (with supporting software) that decides which of several simultaneous interrupt requests is serviced first,
+and which requests may interrupt a service routine already running. Higher-priority requests can interrupt lower-priority service routines.</p>
+<p><b>Design for 3 devices</b> (parallel priority, device 1 = highest). Draw Fig. 7.5:</p>
+<ul>
+<li>3-bit <b>interrupt register</b>: bit i is set when device i+1 requests.</li>
+<li>3-bit <b>mask register</b> set by program; each request bit is ANDed with its mask bit → I0, I1, I2.</li>
+<li>3-input <b>priority encoder</b> → outputs x, y and IST.</li>
+<li><b>IEN</b> flip-flop (ION/IOF instructions); IST · IEN → interrupt to CPU.</li>
+<li><b>Bus buffer</b> holding VAD = 000000xy, enabled by INTACK.</li>
+</ul>
+<p><b>Encoder truth table and equations:</b></p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>I0</th><th>I1</th><th>I2</th><th>x</th><th>y</th><th>IST</th><th class="l">Device serviced (VAD)</th></tr>
+<tr><td>1</td><td>×</td><td>×</td><td>0</td><td>0</td><td>1</td><td class="l">Device 1 (0)</td></tr>
+<tr><td>0</td><td>1</td><td>×</td><td>0</td><td>1</td><td>1</td><td class="l">Device 2 (1)</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td class="l">Device 3 (2)</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>×</td><td>×</td><td>0</td><td class="l">none</td></tr>
+</table></div>
+<p><code>x = I0′ I1′</code>, <code>y = I0′ I1</code>, <code>IST = I0 + I1 + I2</code>.</p>
+<p><b>Working:</b></p>
+<ol>
+<li>A device sets its bit in the interrupt register; if its mask bit is 1 the request reaches the encoder.</li>
+<li>The encoder outputs the code xy of the highest-priority active request and sets IST.</li>
+<li>If IEN = 1, the CPU is interrupted. At the end of the current instruction it runs the interrupt cycle: SP ← SP − 1, M[SP] ← PC, INTACK ← 1,
+PC ← VAD, IEN ← 0.</li>
+<li>INTACK enables the bus buffer, so VAD = 000000xy goes to the CPU; memory location xy holds a JMP to that device's service routine.</li>
+<li>The routine clears lower-priority mask bits and IST, saves registers and sets IEN (so only a higher device can now interrupt), services the device, then
+restores everything and returns.</li>
+</ol>
+<p class="answer-line">Example: devices 2 and 3 request together → I0I1I2 = 011 → x = 0, y = 1 → VAD = 1, device 2 is serviced first; device 3 waits.
+(A daisy chain of the three devices, Fig. 7.1, is an acceptable alternative design.)</p>
+</div></details></div>
+
+<!-- ===================================================================== 14.5 -->
+<h3 id="s14-5">14.5 Direct memory access</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q4(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain Direct Memory Access (DMA) transfer and the role of the DMA controller in computer systems. Illustrate with a simple circuit diagram.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>DMA:</b> for fast devices such as disks, passing every word through the CPU is too slow. In DMA the CPU is removed from the path and a <b>DMA
+controller</b> takes over the buses to transfer data <b>directly between the I/O device and memory</b>.</p>
+<p><b>Bus control</b> (Fig. 8.1): the DMA raises <b>BR</b>; the CPU puts its address bus, data bus, RD and WR in high impedance and answers with <b>BG</b>.</p>
+<p><b>Role of the DMA controller</b> (draw Fig. 8.2):</p>
+<ul>
+<li><b>Address register</b>: memory address of the next word, incremented after each word.</li>
+<li><b>Word count register</b>: words left, decremented after each word and tested for zero.</li>
+<li><b>Control register</b>: mode (read/write).</li>
+<li>DS and RS let the CPU load these registers; RD/WR are inputs when BG = 0 and outputs to memory when BG = 1; DMA request/acknowledge form a handshake with
+the device; Interrupt tells the CPU the block is done.</li>
+</ul>
+<p><b>DMA transfer</b> (draw Fig. 8.3):</p>
+<ol>
+<li>The CPU initializes the DMA with the starting address, word count, mode and a start command.</li>
+<li>The device raises DMA request → DMA raises BR → CPU gives BG.</li>
+<li>DMA puts the address on the address bus, raises RD or WR, and sends DMA acknowledge; the device puts the word on (or takes it from) the data bus.</li>
+<li>Address register + 1, word count − 1; repeat while requests continue.</li>
+<li>Word count = 0 → DMA drops BR and interrupts the CPU.</li>
+</ol>
+<p class="answer-line">The DMA can transfer in bursts (whole block) or by cycle stealing (one word per stolen memory cycle).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q4(c)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Explain the complete working of Direct Memory Access with timing sequence and block diagram. What happens if an I/O device sends a DMA request
+but the DMA controller is already busy with another transfer?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Write the definition, the DMA controller (Fig. 8.2 with its three registers) and the initialization exactly as in the 2024 answer. Then:</p>
+<p><b>Block diagram:</b> draw Fig. 8.3 (CPU, RAM, DMA controller and I/O device on common buses; BR/BG/Interrupt between CPU and DMA; DMA request/acknowledge
+between DMA and device; address select → DS, RS).</p>
+<p><b>Timing sequence</b> (draw Fig. 8.4) for one word:</p>
+<ol>
+<li>① The device raises <b>DMA request</b>.</li>
+<li>② The DMA raises <b>BR</b>.</li>
+<li>③ The CPU completes its current bus cycle, puts its buses in high impedance and raises <b>BG</b>.</li>
+<li>④ The DMA puts its <b>address register</b> on the address bus, raises <b>RD/WR</b> and sends <b>DMA acknowledge</b>.</li>
+<li>⑤ The device places the word on the data bus (or takes it), and the word moves directly to/from memory. The device drops its request.</li>
+<li>⑥ The DMA increments the address, decrements the word count, and drops <b>BR</b> (cycle stealing) or continues with the next word (burst).</li>
+<li>⑦ The CPU drops <b>BG</b> and takes the buses back. When the word count reaches 0, the DMA <b>interrupts</b> the CPU, which reads the word count (0 = all
+words transferred).</li>
+</ol>
+<p><b>If the DMA controller is busy:</b></p>
+<ul>
+<li>The request is <b>not lost</b>. The device keeps its DMA request line active and waits, because it moves data only after DMA acknowledge (handshake).</li>
+<li>A controller with several <b>channels</b> (each with its own request/acknowledge pair, address and word count registers) uses a <b>priority among
+channels</b>. The waiting request is serviced when the current word (cycle stealing) or block (burst) finishes and it is the highest-priority request pending.</li>
+<li>A single-channel controller serves the new device only after the current block ends and the CPU re-initializes it.</li>
+<li>If the device cannot wait, its data can be lost (overrun), so fast devices are given high channel priority or a buffer.</li>
+</ul>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2026 (summer) Q4(a)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>What is the need of Input-Output Interface in a system? Discuss DMA in detail.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Need of an I/O interface.</b> Peripherals cannot be connected directly to the CPU bus because they differ from the CPU and memory in four ways:</p>
+<ol>
+<li>They are electromechanical/electromagnetic, while the CPU and memory are electronic, so signal values must be converted.</li>
+<li>They are much slower, so a synchronization mechanism is needed.</li>
+<li>Their data codes and formats differ from the CPU's word format.</li>
+<li>Their operating modes differ, and each must be controlled without disturbing the others.</li>
+</ol>
+<p>The interface resolves these: it does <b>data conversion</b>, <b>synchronization</b> and <b>device selection</b> (decodes the device address and command,
+and supervises the transfer). Draw Fig. 1.1 (processor, I/O bus, one interface per device).</p>
+<p><b>DMA in detail.</b> Write the 2024 answer (definition, BR/BG Fig. 8.1, controller Fig. 8.2 with address, word count and control registers,
+initialization, and the transfer steps with Fig. 8.3), and add:</p>
+<ul>
+<li><b>Burst transfer</b>: the whole block in one continuous burst; for disks. <b>Cycle stealing</b>: one word, then the buses go back to the CPU, which loses
+one memory cycle.</li>
+<li>Uses: disk ↔ memory transfers, display refresh from memory.</li>
+</ul>
+</div></details></div>

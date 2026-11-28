@@ -1,0 +1,32 @@
+<h2 id="s1"><span class="num">1</span>Basics: data types and notation</h2>
+<p>Unit 3 is about the <b>algorithms</b> the arithmetic unit uses for add, subtract, multiply and divide, and the <b>hardware</b> (registers, adder,
+complementer, sequence counter) that runs them. Four kinds of data are handled:</p>
+<ol>
+<li>Fixed-point binary in <b>signed-magnitude</b> representation</li>
+<li>Fixed-point binary in <b>signed-2's complement</b> representation</li>
+<li><b>Floating-point</b> binary</li>
+<li><b>Binary-coded decimal (BCD)</b></li>
+</ol>
+
+<h3 id="s1-1">1.1 Representing negative numbers</h3>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Representation</th><th>+9</th><th>−9</th><th class="l">Used for</th></tr>
+<tr><td class="l">Signed-magnitude</td><td>0 1001</td><td>1 1001</td><td class="l">mantissa of floating-point numbers</td></tr>
+<tr><td class="l">Signed-1's complement</td><td>0 1001</td><td>1 0110</td><td class="l">rarely used (two zeros)</td></tr>
+<tr><td class="l">Signed-2's complement</td><td>0 1001</td><td>1 0111</td><td class="l">integer arithmetic in almost every computer</td></tr>
+</table></div>
+<p>2's complement of a number = invert all bits, then add 1. With n bits the 2's complement range is −2<sup>n−1</sup> to +2<sup>n−1</sup> − 1
+(5 bits: −16 to +15).</p>
+
+<h3 id="s1-2">1.2 Symbols used in the flowcharts</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td><code>B̄</code></td><td>1's complement of B (every bit inverted)</td></tr>
+<tr><td><code>A + B̄ + 1</code></td><td>A plus 2's complement of B, i.e. <b>A − B</b>. All subtraction is done this way.</td></tr>
+<tr><td><code>EA ← A + B</code></td><td>add, sum into A, end carry into flip-flop <b>E</b></td></tr>
+<tr><td><code>shr EAQ</code> / <code>shl EAQ</code></td><td>logical shift right / left of E, A and Q joined as one register</td></tr>
+<tr><td><code>ashr</code></td><td><b>arithmetic</b> shift right: the sign bit is copied, so the sign is kept</td></tr>
+<tr><td><code>SC</code></td><td>sequence counter: counts the loop iterations (one per bit)</td></tr>
+<tr><td><code>As, Bs, Qs</code></td><td>sign flip-flops of registers A, B, Q</td></tr>
+<tr><td><code>AVF, DVF, V</code></td><td>add-overflow, divide-overflow and 2's complement overflow flip-flops</td></tr>
+</table></div>

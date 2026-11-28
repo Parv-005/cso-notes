@@ -1,0 +1,62 @@
+<h2 id="s12"><span class="num">12</span>One-page revision sheet</h2>
+<div class="grid2">
+<div class="box key"><div class="box-t">Add / subtract</div>
+<ul class="small">
+<li>SM add: signs alike → add mags; differ → subtract mags. SM subtract: flip B's sign, then add.</li>
+<li>Subtract mags: EA ← A + B̄ + 1. E = 1 → A ≥ B, result OK (A = 0 → As ← 0). E = 0 → A ← Ā + 1, As ← Ās.</li>
+<li>AVF ← E after adding magnitudes.</li>
+<li>2's comp: add everything, drop carry; subtract = add B̄R̄ + 1; V = C<sub>n</sub> ⊕ C<sub>n−1</sub>.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Shift-add multiply</div>
+<ul class="small">
+<li>B = multiplicand, Q = multiplier, A = 0, E = 0, sign As = Qs ⊕ Bs.</li>
+<li>Q<sub>n</sub> = 1 → EA ← A + B; always shr EAQ, SC − 1.</li>
+<li>Product in AQ after n bits. 23 × 19 = 0110110101.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Booth</div>
+<ul class="small">
+<li>Signed-2's complement; string of 1s 2<sup>k</sup>…2<sup>m</sup> = 2<sup>k+1</sup> − 2<sup>m</sup>.</li>
+<li>AC = 0, Q<sub>n+1</sub> = 0, SC = n (with sign bit).</li>
+<li>10 → AC + B̄R̄ + 1 · 01 → AC + BR · 00/11 → nothing; then <b>ashr</b> (copy sign).</li>
+<li>Product in AC QR. (−9)(−13) = 0001110101 = 117.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Array multiplier</div>
+<ul class="small">
+<li>One step, combinational; AND gates + adders.</li>
+<li>j × k → j·k ANDs, (j − 1) k-bit adders, j + k bits.</li>
+<li>2×2: 4 AND + 2 HA. c0 = a0b0, c1 = a0b1 ⊕ a1b0, c2 = a1b1 ⊕ k1, c3 = a1b1·k1.</li>
+<li>4×3: 12 AND + two 4-bit adders, 7 bits.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Division</div>
+<ul class="small">
+<li>Dividend AQ, divisor B, Qs = As ⊕ Bs, remainder sign = dividend sign.</li>
+<li>Overflow if A ≥ B (DVF ← 1); also catches ÷ 0.</li>
+<li>shl EAQ → A + B̄ + 1 → E = 1: Q<sub>n</sub> = 1 · E = 0: restore A + B, Q<sub>n</sub> = 0.</li>
+<li>Non-restoring: negative → next step adds B; 2(A − B) + B = 2A − B.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Floating point</div>
+<ul class="small">
+<li>m × r<sup>e</sup>, fraction mantissa, normalized A1 = 1, biased exponent (zero = all 0s, comparator).</li>
+<li>Registers BR (Bs B b), AC (As A1 A a), QR (Qs Q q); separate exponent adder + comparator.</li>
+<li>Add/sub: zeros → align (shift smaller right) → add/sub → normalize.</li>
+<li>Mul: zeros → a + b − bias → multiply → ≤ 1 left shift. Div: zeros → sign → align dividend → a − b + bias → divide.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">BCD</div>
+<ul class="small">
+<li>Sum 0–19; correct if C = K + Z8Z4 + Z8Z2 → add 0110, C = carry.</li>
+<li>A − B = A + 9's comp(B) + 1. 9's complementer: x1 = B1 ⊕ M, x2 = B2, x4, x8 as in 8.2.</li>
+<li>One stage = 9's complementer (M) + BCD adder; M into first C<sub>i</sub>.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Decimal operations</div>
+<ul class="small">
+<li>B̄ = 9's complement; dshr/dshl shift one digit.</li>
+<li>Add: parallel (fast) · digit-serial bit-parallel · all serial (cheap, slow).</li>
+<li>Multiply: add B Q<sub>L</sub> times, then dshr AQ. Divide: subtract until negative, count in Q<sub>L</sub>, restore, dshl.</li>
+</ul></div>
+</div>

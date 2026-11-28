@@ -1,0 +1,36 @@
+<h2 id="s5"><span class="num">5</span>Array multiplier</h2>
+<div class="box def"><div class="box-t">Definition — array multiplier</div>
+<p>An <b>array multiplier</b> is a combinational circuit that forms the product of two binary numbers in <b>one step</b>: AND gates generate all partial-product
+bits at once and an array of adders sums them. The shift-add and Booth methods need one cycle per multiplier bit; the array multiplier only needs the time for
+signals to pass through the gates — fast, but it needs a lot of hardware.</p></div>
+<div class="box key"><div class="box-t">Gate count rule</div>
+<p>A <b>j-bit multiplier</b> and a <b>k-bit multiplicand</b> need <b>j × k AND gates</b> and <b>(j − 1) k-bit adders</b>, and give a <b>(j + k)-bit</b> product.</p></div>
+
+<h3 id="s5-1">5.1 2-bit × 2-bit</h3>
+<div class="side">
+<pre class="calc">            b1     b0
+         ×  a1     a0
+        ─────────────
+           a0b1   a0b0
+    a1b1   a1b0
+  ───────────────────
+ c3  c2     c1     c0</pre>
+<pre class="calc">c0 = a0b0
+c1 = a0b1 ⊕ a1b0     k1 = a0b1 · a1b0
+c2 = a1b1 ⊕ k1
+c3 = a1b1 · k1
+
+4 AND gates + 2 half adders</pre>
+</div>
+{{fig:F8|Fig. 5.1 — 2-bit by 2-bit array multiplier. The second half adder adds a1b1 and the carry of the first.|Mano Fig. 10-9 · Ch10 slides, slide 20}}
+<div class="box ex"><div class="box-t">Check — 11 × 11</div>
+<p>c0 = 1·1 = 1; a0b1 = a1b0 = 1 → c1 = 0, k1 = 1; a1b1 = 1 → c2 = 1 ⊕ 1 = 0, c3 = 1. Product c3c2c1c0 = 1001 = 9 ✓.</p></div>
+
+<h3 id="s5-2">5.2 4-bit × 3-bit</h3>
+<p>Multiplicand b3 b2 b1 b0, multiplier a2 a1 a0: j = 3, k = 4 → <b>12 AND gates</b>, <b>two 4-bit adders</b>, <b>7-bit product</b> c6 … c0.</p>
+<ul>
+<li>Row a0 gives a0b3 … a0b0; <b>c0 = a0b0</b> goes straight out.</li>
+<li><b>Adder 1</b> adds row a1 (addend) to 0 a0b3 a0b2 a0b1 (augend). Its lowest sum bit is <b>c1</b>.</li>
+<li><b>Adder 2</b> adds row a2 to adder 1's output carry and upper three sum bits, giving <b>c2 … c6</b>.</li>
+</ul>
+{{fig:F9|Fig. 5.2 — 4-bit by 3-bit array multiplier.|Mano Fig. 10-10 · Ch10 slides, slide 21}}

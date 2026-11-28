@@ -1,0 +1,84 @@
+<!-- ===================================================================== 14.4 -->
+<h3 id="s14-4">14.4 Floating-point arithmetic</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2026 (summer) Q3(b)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Explain floating-point arithmetic operations with register configurations.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Representation.</b> A floating-point number is <b>m × r<sup>e</sup></b>; the mantissa is a signed-magnitude fraction, the exponent is <b>biased</b>
+(e + bias is stored, e.g. bias 50 maps −50…49 to 00…99, so exponents are always positive, can be compared with a magnitude comparator, and zero is all 0s).
+A number is <b>normalized</b> when the MSB of the mantissa is 1 (A1 = 1).</p>
+<p><b>Register configuration</b> (draw Fig. 7.1): BR = (Bs, B, b), AC = (As, A1 A, a), QR = (Qs, Q, q) — upper case = mantissa, lower case = exponent.
+The mantissas use the fixed-point parallel adder (carry in E); the exponents have a separate parallel adder and a comparator giving a &gt; b, a = b, a &lt; b.
+Operands are normalized, and every result is normalized.</p>
+<p><b>Addition / subtraction</b> (draw Fig. 7.2) — four parts:</p>
+<ol>
+<li>Check for zeros (BR = 0 → result AC; AC = 0 → AC ← BR, complement sign for subtract).</li>
+<li>Align mantissas: shift right the mantissa with the smaller exponent, incrementing that exponent, until a = b.</li>
+<li>Add or subtract the mantissas (signed-magnitude algorithm).</li>
+<li>Normalize: overflow (E = 1) → shr A, A1 ← E, a ← a + 1; underflow → shl A, a ← a − 1 until A1 = 1; A = 0 → AC ← 0.</li>
+</ol>
+<p>Example: .5372400×10<sup>2</sup> + .1580000×10<sup>−1</sup> → .5372400×10<sup>2</sup> + .0001580×10<sup>2</sup> = .5373980×10<sup>2</sup>.</p>
+<p><b>Multiplication</b> (Fig. 7.3) — four parts: check zeros (→ AC ← 0); add exponents a ← q + b − bias; multiply mantissas (shift-add); normalize
+(at most one left shift: shl AQ, a ← a − 1).</p>
+<p><b>Division</b> (Fig. 7.4) — five parts: check zeros (BR = 0 → divide by zero, AC = 0 → QR ← 0); initialize and evaluate sign Qs ← As ⊕ Bs;
+align dividend (if A ≥ B: shr A, a ← a + 1, so divide overflow cannot occur); subtract exponents a ← a − b + bias, q ← a; divide mantissas.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q3(c)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Explain the difference between fixed-point and floating-point arithmetic operations with examples.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Fixed point:</b> the binary point is at a fixed position (integer or fraction); negative numbers in 2's complement. <b>Floating point:</b> m × r<sup>e</sup>
+with a signed-magnitude mantissa and biased exponent; the point “floats” with the exponent.</p>
+<p>Write the comparison table of section 7.6 (representation, range, precision, add/subtract, multiply/divide, overflow, hardware, use).</p>
+<p><b>Example — fixed point (2's complement, 5 bits):</b> (+6) + (−9) = 00110 + 10111 = 11101 = −3, one microoperation, no alignment. (+12) + (+7) = 01100 +
+00111 = 10011 → carry into sign 1, out 0 → V = 1 → overflow: the fixed range (−16 … +15) is small.</p>
+<p><b>Example — floating point:</b> .5372400×10<sup>2</sup> + .1580000×10<sup>−1</sup> needs alignment (second mantissa shifted right 3 places) → .5373980×10<sup>2</sup>.
+Subtraction can underflow: .56780×10<sup>5</sup> − .56430×10<sup>5</sup> = .00350×10<sup>5</sup> → normalized .35000×10<sup>3</sup>. Multiplication:
+(.5×10<sup>3</sup>) × (.4×10<sup>2</sup>) = .20×10<sup>5</sup> → normalized .2×10<sup>5</sup> (mantissas multiplied, exponents added).</p>
+<p class="answer-line">Fixed point is simple and fast but has a small range and overflows easily; floating point covers a huge range at the cost of alignment,
+normalization and more complex hardware.</p>
+</div></details></div>
+
+<!-- ===================================================================== 14.5 -->
+<h3 id="s14-5">14.5 Signed-magnitude addition and subtraction</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q3(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Draw the flowchart for addition and subtraction with signed-magnitude data. Also show the hardware required.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Rule</b> (or write Table 10-1): for addition, if the signs are alike add the magnitudes; if they differ subtract the smaller from the larger and give the
+result the sign of the larger. For subtraction, change the sign of B and add. If A = B the result is +0.</p>
+<p><b>Hardware</b> (draw Fig. 2.1): registers A and B with sign flip-flops As and Bs; a complementer controlled by M (M = 0 passes B, M = 1 gives B̄; M also drives
+the input carry, so the adder gives A + B̄ + 1 = A − B); a parallel adder whose sum goes to A and carry to E; AVF records add overflow.</p>
+<p><b>Flowchart</b> (draw Fig. 2.2), explained:</p>
+<ol>
+<li>As ⊕ Bs decides: add → (0: add magnitudes, 1: subtract); subtract → (0: subtract magnitudes, 1: add).</li>
+<li>Add magnitudes: EA ← A + B, AVF ← E.</li>
+<li>Subtract magnitudes: EA ← A + B̄ + 1, AVF ← 0. E = 1 → A ≥ B, result correct (if A = 0, As ← 0). E = 0 → A &lt; B: A ← Ā, A ← A + 1, As ← Ās.</li>
+<li>Result in A and As.</li>
+</ol>
+<p class="answer-line">Example: (+5) − (+9): 0101 + 0110 + 1 = 0 1100 → E = 0 → A ← 0011 + 1 = 0100, As = − → −4 ✓.</p>
+</div></details></div>
+
+<!-- ===================================================================== 14.6 -->
+<h3 id="s14-6">14.6 BCD adder and subtractor</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q3(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Draw and explain the BCD adder and subtractor.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>BCD adder.</b> Two BCD digits and a carry are added in a 4-bit binary adder, giving K Z8 Z4 Z2 Z1 in the range 0–19. Sums above 9 are not valid BCD and
+must be corrected by adding 0110. From the table (write the rows 9–19 of section 8.1) the correction/carry condition is</p>
+<p class="center"><b>C = K + Z8·Z4 + Z8·Z2</b></p>
+<p>A second 4-bit adder adds 0 C C 0 to Z8 Z4 Z2 Z1 to give S8 S4 S2 S1; C is the decimal output carry. Draw Fig. 8.1. Example: 97 + 99 →
+1 0011 0000 → add 0110 0110 → 1 1001 0110 = 196.</p>
+<p><b>BCD subtractor.</b> A − B = A + (10's complement of B) = A + (9's complement of B) + 1. The 9's complement is not a bit inversion, so a <b>9's
+complementer</b> is used (write its truth table) with</p>
+<pre>x1 = B1M' + B1'M     x2 = B2
+x4 = B4M' + (B4'B2 + B4B2')M     x8 = B8M' + B8'B4'B2'M</pre>
+<p>M = 0 passes B (add), M = 1 gives its 9's complement (subtract). One stage = 9's complementer + BCD adder (draw Fig. 8.2); use one stage per digit and feed M
+into C<sub>i</sub> of the first stage for the +1.</p>
+<p class="answer-line">Example: 673 − 356 → 673 + 644 = 1317 → discard carry → 317 ✓.</p>
+</div></details></div>

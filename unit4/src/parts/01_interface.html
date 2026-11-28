@@ -1,0 +1,78 @@
+<h2 id="s1"><span class="num">1</span>Input-output interface</h2>
+<p><b>Peripherals</b> are the devices attached to the computer: input (keyboard, mouse, scanner, card/bar-code reader, touch screen), output (display,
+printer, plotter) and storage (magnetic disk, tape). They are mostly electromechanical, so they work very differently from the CPU and memory.</p>
+
+<div class="box def"><div class="box-t">Definition — I/O interface</div>
+<p>An <b>input-output interface</b> is the hardware placed between the processor bus and a peripheral that transfers information between internal storage
+(memory, CPU registers) and the external device, and <b>resolves the differences</b> between the two. Each peripheral has its own interface unit.</p></div>
+
+<h3 id="s1-1">1.1 Why an interface is needed</h3>
+<p>The interface resolves four differences between the CPU/memory and a peripheral:</p>
+<ol>
+<li><b>Signals:</b> peripherals are electromechanical or electromagnetic; the CPU and memory are electronic, so signal values must be converted.</li>
+<li><b>Speed:</b> peripherals transfer data much more slowly than the CPU, so a <b>synchronization</b> mechanism is needed.</li>
+<li><b>Data format:</b> peripherals use bytes, blocks or their own codes; the CPU and memory use words, so codes and formats must be converted.</li>
+<li><b>Operating modes:</b> every peripheral works differently and must be controlled without disturbing the others.</li>
+</ol>
+<p>The interface therefore does <b>data conversion</b> (analog ↔ digital, serial ↔ parallel), <b>synchronization</b> (matches the speeds) and <b>device
+selection</b> (responds only to its own address). Each device also has a <b>controller</b> that drives the mechanism itself, e.g. a printer controller moves
+the paper and times the printing.</p>
+
+<h3 id="s1-2">1.2 I/O bus and interface modules</h3>
+{{fig:F1|Fig. 1.1 — Connection of the I/O bus to input-output devices. Each peripheral has its own interface.|Mano Fig. 11-1 · Ch11 slides, slide 4}}
+<ul>
+<li>The <b>I/O bus</b> has data, address and control lines and is connected to every interface.</li>
+<li>To talk to a device, the processor puts the <b>device address</b> on the address lines. Each interface has an address decoder; only the interface that
+recognises its own address connects the bus to its device. All others stay disabled.</li>
+<li>At the same time the processor puts a <b>function code</b> (an <b>I/O command</b>) on the control lines. A typical I/O instruction is
+<code>| op code | device address | function code |</code> (slide 4). There are four kinds of command:
+<ul>
+<li><b>Control</b>: activates the peripheral and tells it what to do (e.g. rewind a tape).</li>
+<li><b>Status</b>: tests conditions in the interface and device (ready? error?). Errors set bits in a status register.</li>
+<li><b>Data output</b>: the interface takes data from the bus into its buffer register and sends it to the device.</li>
+<li><b>Data input</b>: the interface takes data from the device into its buffer register and puts it on the bus for the CPU.</li>
+</ul></li>
+</ul>
+
+<h3 id="s1-3">1.3 I/O bus vs memory bus</h3>
+<p>The memory bus also has data, address and read/write lines. A computer can connect memory and I/O in three ways:</p>
+<ol>
+<li><b>Two separate buses</b>, one for memory and one for I/O. Used in computers with a separate <b>I/O processor (IOP)</b>, see section <a href="#s9">9</a>.</li>
+<li><b>One common bus</b> for memory and I/O, with <b>separate control lines</b> for each → <b>isolated I/O</b>.</li>
+<li><b>One common bus</b> with <b>common control lines</b> → <b>memory-mapped I/O</b>.</li>
+</ol>
+
+<h3 id="s1-4">1.4 Isolated I/O vs memory-mapped I/O</h3>
+{{fig:F24|Fig. 1.2 — Address spaces in the two schemes.|Drawn from the description in Mano §11-2 · Ch11 slides, slide 7}}
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Isolated I/O</th><th>Memory-mapped I/O</th></tr>
+<tr><td>Control lines</td><td>Separate <b>I/O read / I/O write</b> lines as well as memory read / write</td><td>One set of read / write lines for both</td></tr>
+<tr><td>Address space</td><td>Separate (isolated) address spaces for memory and I/O</td><td>One common address space; interface registers are given memory addresses</td></tr>
+<tr><td>Instructions</td><td>Distinct <b>input / output</b> instructions (IN, OUT)</td><td>No special I/O instructions; the normal memory-reference instructions (LOAD, STORE, ADD…) work on I/O registers</td></tr>
+<tr><td>Memory range</td><td>Full address range is available for memory</td><td>Reduced: addresses given to I/O cannot be used for memory</td></tr>
+<tr><td>Flexibility</td><td>Fewer instructions can operate on I/O</td><td>Considerable flexibility: every memory instruction is also an I/O instruction</td></tr>
+<tr><td>Example</td><td>Intel x86 IN/OUT ports</td><td>Most microcontrollers and RISC processors</td></tr>
+</table></div>
+
+<h3 id="s1-5">1.5 Example of an I/O interface unit</h3>
+{{fig:F2|Fig. 1.3 — An I/O interface unit with two data ports, a control register and a status register.|Mano Fig. 11-2 · Ch11 slides, slide 8}}
+<div class="side">
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>CS</th><th>RS1</th><th>RS0</th><th class="l">Register selected</th></tr>
+<tr><td>0</td><td>×</td><td>×</td><td class="l">None: data bus in high impedance</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td class="l">Port A register</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td class="l">Port B register</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td class="l">Control register</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td class="l">Status register</td></tr>
+</table></div>
+</div>
+<ul>
+<li>Two data registers called <b>ports</b> (A and B), a <b>control register</b>, a <b>status register</b>, bus buffers, and timing and control.</li>
+<li><b>Chip select (CS)</b> comes from an external address decoder and enables the interface. <b>RS1 RS0</b> are the two lowest address lines and pick one of
+the four registers. <b>I/O read</b> moves the selected register onto the data bus; <b>I/O write</b> loads it from the data bus.</li>
+<li>The CPU writes a byte to the <b>control register</b> to set the mode, e.g. port A = input, port B = output. Because the mode can be changed by changing
+the control bits, it is called a <b>programmable interface</b>.</li>
+<li><b>Status register</b> bits are flags, e.g. “port A has new data” or “parity error”.</li>
+<li>No function-code lines are needed here: commands go to the control register, status comes from the status register, and data goes through the ports, all
+over the common data bus.</li>
+</ul>

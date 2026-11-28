@@ -1,0 +1,54 @@
+<h2 id="s10"><span class="num">10</span>How to answer each question type</h2>
+<p>Unit-3 answers are marked on the <b>diagram</b> (theory parts) and the <b>register table</b> (numericals). Use these skeletons.</p>
+
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 1 — “Explain Booth's algorithm / multiply X × Y using Booth”</div>
+<ol class="recipe">
+<li>Purpose in one line: multiplies signed-2's complement numbers; skips strings of 0s and 1s.</li>
+<li>Principle: string of 1s from 2<sup>k</sup> to 2<sup>m</sup> = 2<sup>k+1</sup> − 2<sup>m</sup>, with the 001110 example.</li>
+<li>Hardware (Fig. 4.1) and flowchart (Fig. 4.2); the Q<sub>n</sub>Q<sub>n+1</sub> rule table.</li>
+<li>Numerical: write BR, B̄R̄ + 1, QR in binary first; table with columns Q<sub>n</sub>Q<sub>n+1</sub> | operation | AC | QR | Q<sub>n+1</sub> | SC.</li>
+<li>Last line: product in AC QR, converted back to decimal to check. If asked, add the advantages.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 2 — “What is an array multiplier? Design j × k”</div>
+<ol class="recipe">
+<li>Definition: combinational, one step, AND gates for partial products + adders; fast, more hardware.</li>
+<li>Gate count: j × k AND gates, (j − 1) k-bit adders, j + k product bits.</li>
+<li>Partial-product layout (the paper multiplication with a<sub>i</sub>b<sub>j</sub> terms).</li>
+<li>Circuit (Fig. 5.1 or 5.2) and the output equations.</li>
+<li>One small check (11 × 11 = 1001).</li>
+</ol></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 3 — “Explain the division algorithm / divide X by Y (restoring)”</div>
+<ol class="recipe">
+<li>Long-hand idea in two lines; hardware = multiplication hardware, dividend in AQ, divisor in B, shift left.</li>
+<li>Signs and divide overflow (A ≥ B → DVF; also catches ÷ 0).</li>
+<li>Flowchart (Fig. 6.1) and the steps: shl EAQ → subtract → E decides Q<sub>n</sub> → restore if negative.</li>
+<li>Numerical: write B and B̄ + 1; table E | A | Q | SC; finish with quotient and remainder and a decimal check.</li>
+<li>One line each on comparison and non-restoring methods.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 4 — “Floating-point operations with register configuration”</div>
+<ol class="recipe">
+<li>m × r<sup>e</sup>, normalization, biased exponent (with the bias-50 example).</li>
+<li>Register figure (Fig. 7.1) and what each part holds.</li>
+<li>Add/subtract: 4 steps + flowchart (Fig. 7.2) + decimal alignment example.</li>
+<li>Multiply: 4 steps (Fig. 7.3). Divide: 5 steps (Fig. 7.4).</li>
+<li>Close with why there is no divide overflow and at most one shift after multiply.</li>
+</ol></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 5 — “Signed-magnitude add/subtract: flowchart and hardware”</div>
+<ol class="recipe">
+<li>Table 10-1 or the two-line rule.</li>
+<li>Hardware (Fig. 2.1): what M, E, AVF do.</li>
+<li>Flowchart (Fig. 2.2) and the steps, especially the E = 0 correction.</li>
+<li>Example (+5) − (+9) = −4.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 6 — “BCD adder and subtractor” / “fixed vs floating”</div>
+<ol class="recipe">
+<li>BCD: why correction is needed, table rows 9–19, C = K + Z8Z4 + Z8Z2, Fig. 8.1, example 97 + 99.</li>
+<li>Subtractor: 10's complement, 9's complementer table and functions, Fig. 8.2, example 673 − 356.</li>
+<li>Fixed vs floating: the table of 7.6 plus one example of each.</li>
+</ol></div>
+</div>

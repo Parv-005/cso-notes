@@ -1,0 +1,77 @@
+<!-- ===================================================================== 14.2 -->
+<h3 id="s14-2">14.2 Modes of transfer</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2026 (summer) Q4(b)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Explain programmed I/O and interrupt-initiated I/O.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Data between the CPU and peripherals is transferred in one of three modes: programmed I/O, interrupt-initiated I/O and DMA. In the first two the data
+passes through the CPU.</p>
+<p><b>Programmed I/O.</b> Each transfer is started by an I/O instruction in the program, and the CPU <b>constantly monitors</b> the interface. Draw Fig. 5.1:</p>
+<ul>
+<li>The device puts a byte on the I/O bus and raises <i>data valid</i>; the interface loads it into its data register, raises <i>data accepted</i> and sets the
+<b>flag F</b> in its status register.</li>
+<li>The CPU program (draw flowchart Fig. 5.2): <b>read status register → check flag</b> (if 0, loop back) <b>→ read data register → transfer data to memory
+→ repeat until the operation is complete.</b></li>
+<li>When the flag is cleared, the interface drops data accepted and the device can send the next byte.</li>
+</ul>
+<p>Drawback: the CPU stays in a loop. With a 1 µs check and a 100 bytes/s device, it checks the flag 10,000 times per byte, so it is slowed to the
+device's speed. Advantage: simple, least hardware; suited to small or dedicated systems.</p>
+<p><b>Interrupt-initiated I/O.</b> The <b>interface</b> monitors the device instead of the CPU. When the flag is set it sends an <b>interrupt request</b>. The
+CPU, which was running another program,</p>
+<ol>
+<li>finishes the current instruction,</li>
+<li>saves the return address (PC) on the stack,</li>
+<li>branches to the <b>interrupt service routine</b>, which does the transfer,</li>
+<li>returns to the interrupted program.</li>
+</ol>
+<p>The branch address is found in one of two ways: <b>non-vectored</b>, a fixed memory location; or <b>vectored</b>, where the interrupting source supplies
+the address (interrupt vector).</p>
+<p class="answer-line">Comparison: programmed I/O keeps the CPU busy-waiting for the whole transfer; interrupt I/O frees the CPU until the device is ready,
+at the cost of interrupt hardware and save/return overhead.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q4(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain the modes of data transfer in computer systems and briefly describe how asynchronous data transfer operates.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Modes of transfer.</b> Data from a device usually ends up in memory, and output data starts in memory. Three modes:</p>
+<ol>
+<li><b>Programmed I/O:</b> the CPU executes I/O instructions and polls the interface status flag until the device is ready, then moves each item through a CPU
+register. Simple but wastes CPU time (Fig. 5.2 flowchart).</li>
+<li><b>Interrupt-initiated I/O:</b> the interface raises an interrupt when the device is ready; the CPU saves PC, runs the service routine to do the transfer,
+and returns. No busy-waiting.</li>
+<li><b>Direct memory access (DMA):</b> the CPU gives the DMA controller the starting address and word count; the controller takes the buses (BR/BG) and moves
+the block <b>directly between the device and memory</b>, interrupting the CPU at the end. Fastest, used for disks.</li>
+</ol>
+<p><b>Asynchronous data transfer.</b> The CPU and the interface have independent clocks, so control signals must mark when data is valid. Two methods:</p>
+<ul>
+<li><b>Strobe:</b> one control line pulsed by the source (after placing data) or by the destination (to ask for data). Draw Fig. 2.1. No acknowledgement.</li>
+<li><b>Handshaking:</b> two lines, data valid and data accepted. Source places data + data valid ↑ → destination takes it + data accepted ↑ → source data
+valid ↓ → destination data accepted ↓. Draw Fig. 2.3. Each unit works at its own rate; a timeout detects a dead unit.</li>
+</ul>
+</div></details></div>
+
+<!-- ===================================================================== 14.3 -->
+<h3 id="s14-3">14.3 FIFO buffer</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q4(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Draw the circuit diagram of 4 × 4 FIFO buffer. Explain its working.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>A <b>FIFO buffer</b> stores data so that the first item in is the first out. It can take data in at one rate and give it out at another, in the same
+order, so it is used between two units that transfer asynchronously at different speeds.</p>
+<p><b>Circuit</b> (draw Fig. 4.1): four 4-bit registers <b>R1–R4</b> (four words of four bits), a control register of four flip-flops <b>F1–F4</b> (one per
+register), an AND gate per stage that clocks the register, and the lines <b>Insert, Input ready, Delete, Output ready, Master clear</b>.</p>
+<p><b>Working:</b></p>
+<ol>
+<li><b>Fi = 1</b> means Ri holds valid data; <b>Fi = 0</b> means it is empty. Master clear resets all Fi (FIFO empty).</li>
+<li><b>Ripple-through:</b> whenever <b>Fi = 1 and Fi+1 = 0</b>, a clock loads Ri+1 from Ri, sets Fi+1 and resets Fi, so data and flag move right while there is
+an empty register ahead. They stop at R4 or behind a full register.</li>
+<li><b>Input:</b> <b>Input ready = F1′</b>. When it is 1, the source puts a word on the inputs and raises Insert; R1 is loaded and F1 set (input ready = 0).
+When the word ripples to R2, F1 clears and input ready returns to 1. If the FIFO is full, input ready stays 0.</li>
+<li><b>Output:</b> <b>Output ready = F4</b>. The destination takes the word in R4 and raises Delete, which resets F4. After Delete returns to 0, the word in R3
+moves into R4.</li>
+</ol>
+<p class="answer-line">Input ready and Insert form a destination-initiated handshake pair; Output ready and Delete form a source-initiated handshake pair.</p>
+</div></details></div>

@@ -1,0 +1,95 @@
+<h2 id="s7"><span class="num">7</span>Floating-point arithmetic operations</h2>
+
+<h3 id="s7-1">7.1 Basic considerations</h3>
+<div class="box def"><div class="box-t">Definitions</div>
+<ul>
+<li>A floating-point number is <b>m × r<sup>e</sup></b>: mantissa m, radix r, exponent e. The mantissa is taken as a <b>fraction</b>; r and the position of the
+point are assumed, not stored. 537.25 → m = .53725, e = 3, i.e. .53725 × 10<sup>3</sup>.</li>
+<li><b>Normalized:</b> the most significant digit of the mantissa is non-zero (binary: <b>A1 = 1</b>), so the mantissa holds the most significant digits.
+Zero cannot be normalized: it is all 0s.</li>
+<li><b>Advantage:</b> range. 48-bit fixed point: about ±10<sup>14</sup>. 48-bit floating point (36-bit mantissa, 12-bit exponent): about 10<sup>615</sup>.</li>
+</ul></div>
+<ul>
+<li><b>Add / subtract need alignment:</b> shift the mantissa with the <b>smaller exponent to the right</b> (and increment its exponent) until the exponents
+match. Shifting right loses only low-order digits (accuracy); shifting left would lose the most significant digits (error).</li>
+<li>Mantissa <b>overflow</b> after adding → shift right once, exponent + 1. <b>Underflow</b> (leading 0s) after subtracting → shift left, exponent − 1, until normalized.</li>
+<li><b>Multiply / divide need no alignment:</b> multiply mantissas and <b>add</b> exponents; divide mantissas and <b>subtract</b> exponents.</li>
+<li>Exponent operations needed: compare and increment (align), add and subtract (multiply, divide), decrement (normalize).</li>
+</ul>
+<div class="side">
+<pre class="calc">  .5372400 × 10²
++ .1580000 × 10⁻¹   align →
+  .5372400 × 10²
++ .0001580 × 10²
+  ──────────────
+  .5373980 × 10²</pre>
+<pre class="calc">  .56780 × 10⁵
+− .56430 × 10⁵
+  ────────────
+  .00350 × 10⁵  underflow
+→ .35000 × 10³  (shift left twice)</pre>
+</div>
+
+<h3 id="s7-2">7.2 Biased exponent</h3>
+<ul>
+<li>A positive <b>bias</b> is added to every exponent so that all stored exponents are positive; there is no separate exponent sign bit.</li>
+<li>Example: exponents −50 … +49 with bias 50 are stored as <b>e + 50</b> = 00 … 99. Stored 99 … 50 are the positive exponents 49 … 0; stored 49 … 00 are −1 … −50.</li>
+<li><b>Advantages:</b> only positive numbers, so a simple <b>magnitude comparator</b> compares exponents during alignment; the smallest exponent is all 0s, so
+<b>zero is all 0s</b>.</li>
+<li>Adding two biased exponents counts the bias twice → <b>subtract the bias</b> after a multiply. Subtracting removes it → <b>add the bias</b> after a divide.</li>
+</ul>
+
+<h3 id="s7-3">7.3 Register configuration</h3>
+{{fig:F11|Fig. 7.1 — Registers for floating-point operations. Upper-case letters are mantissa parts, lower-case letters are exponent parts.|Mano Fig. 10-14 · Ch10 slides, slide 25}}
+<ul>
+<li>Three registers <b>BR, AC, QR</b>, each split into sign, mantissa and exponent: BR = (Bs, B, b), AC = (As, A, a), QR = (Qs, Q, q).</li>
+<li>Mantissa: <b>signed-magnitude fraction</b>. Exponent: <b>biased</b>. <b>A1</b>, the most significant bit of A, must be 1 for a normalized number.</li>
+<li>The mantissas use the fixed-point parallel adder (carry into E). A <b>separate parallel adder and comparator</b> handles the exponents and gives
+a &gt; b, a = b, a &lt; b. Exponent overflow is neglected.</li>
+<li>Operands coming from memory are normalized; every result is normalized before it goes back.</li>
+</ul>
+
+<h3 id="s7-4">7.4 Addition and subtraction</h3>
+<p>Four parts: <b>(1) check for zeros, (2) align the mantissas, (3) add or subtract the mantissas, (4) normalize the result.</b> Operands in AC and BR, result in AC.</p>
+{{fig:F12|Fig. 7.2 — Floating-point addition and subtraction.|Mano Fig. 10-15 · Ch10 slides, slide 28}}
+<ol>
+<li><b>Zeros:</b> BR = 0 → result is AC. AC = 0 → <code>AC ← BR</code> (complement the sign for subtract).</li>
+<li><b>Align:</b> compare a and b; shift right the mantissa with the smaller exponent and increment that exponent until <b>a = b</b>.</li>
+<li><b>Mantissas:</b> exactly the signed-magnitude algorithm of Fig. 2.2. After an add, E = 1 means mantissa overflow; after a subtract, E = 0 means take the 2's
+complement and change the sign.</li>
+<li><b>Normalize:</b> overflow → <code>shr A, A1 ← E, a ← a + 1</code>. A = 0 → clear AC. Underflow → repeat <code>shl A, a ← a − 1</code> until A1 = 1.</li>
+</ol>
+
+<h3 id="s7-5">7.5 Multiplication and division</h3>
+<p><b>Multiplication — four parts:</b> (1) check for zeros, (2) add the exponents, (3) multiply the mantissas, (4) normalize the product.</p>
+{{fig:F13|Fig. 7.3 — Floating-point multiplication.|Mano Fig. 10-16 · Ch10 slides, slide 30}}
+<ul>
+<li>Either operand 0 → <code>AC ← 0</code>.</li>
+<li>Exponents: <code>a ← q</code>, <code>a ← a + b</code>, <code>a ← a − bias</code> (the bias was counted twice).</li>
+<li>Mantissas: fixed-point shift-add multiplication (section 3).</li>
+<li>Normalize: two normalized fractions give a product ≥ 0.25, so <b>at most one left shift</b>: if A1 = 0, <code>shl AQ, a ← a − 1</code>. The mantissa can never overflow.</li>
+</ul>
+<p><b>Division — five parts:</b> (1) check for zeros, (2) initialize registers and evaluate the sign, (3) align the dividend, (4) subtract the exponents,
+(5) divide the mantissas.</p>
+{{fig:F14|Fig. 7.4 — Floating-point division.|Mano Fig. 10-17 · Ch10 slides, slide 32}}
+<ul>
+<li>BR = 0 → <b>divide by zero</b>; AC = 0 → quotient 0.</li>
+<li><code>Qs ← As ⊕ Bs, Q ← 0, SC ← n − 1</code>.</li>
+<li><b>Align the dividend:</b> if A ≥ B, shift A right and increment its exponent so that A &lt; B — so <b>divide overflow can never occur</b> in floating point.</li>
+<li>Exponents: <code>a ← a + b̄ + 1</code> (a − b), then <code>a ← a + bias</code> (bias cancelled), <code>q ← a</code>.</li>
+<li>Mantissas: fixed-point restoring division (section 6). Quotient in QR.</li>
+</ul>
+
+<h3 id="s7-6">7.6 Fixed point vs floating point arithmetic</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Basis</th><th>Fixed point</th><th>Floating point</th></tr>
+<tr><td>Representation</td><td>binary point at a fixed position (integer or fraction)</td><td>m × r<sup>e</sup>: mantissa and exponent</td></tr>
+<tr><td>Negative numbers</td><td>usually 2's complement</td><td>signed-magnitude mantissa, biased exponent</td></tr>
+<tr><td>Range</td><td>small (48 bits ≈ ±10<sup>14</sup>)</td><td>very large (48 bits ≈ 10<sup>615</sup>)</td></tr>
+<tr><td>Precision</td><td>same absolute precision everywhere</td><td>relative precision; mantissa bits = significant digits</td></tr>
+<tr><td>Add / subtract</td><td>one microoperation</td><td>check zeros → align → add → normalize</td></tr>
+<tr><td>Multiply / divide</td><td>shift-add or Booth; restoring division</td><td>mantissas multiplied/divided, exponents added/subtracted, normalize</td></tr>
+<tr><td>Overflow</td><td>common; detected by V (add) or DVF (divide)</td><td>mantissa overflow fixed by a shift; divide overflow impossible</td></tr>
+<tr><td>Hardware / speed</td><td>simple, fast</td><td>complex, slower; often a separate unit (Am9512, Intel 8231)</td></tr>
+<tr><td>Used for</td><td>integers, counters, addresses</td><td>real numbers, scientific computation</td></tr>
+</table></div>

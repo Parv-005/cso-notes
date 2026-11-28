@@ -1,0 +1,172 @@
+<h2 id="s7"><span class="num">7</span>Priority interrupt</h2>
+<div class="box def"><div class="box-t">Definition — priority interrupt</div>
+<p>A <b>priority interrupt</b> is a system that establishes a priority over the interrupt sources to decide <b>which request is serviced first when two or
+more arrive at the same time</b>. It also decides <b>which requests may interrupt the CPU while another is being serviced</b>: a higher-priority request can
+interrupt a lower-priority service routine.</p></div>
+<p>The interrupt system has two jobs: <b>identify the source</b> of the interrupt, and <b>choose one</b> when several request together. Requests that would
+cause serious trouble if delayed get high priority. Fast devices such as a <b>magnetic disk get high priority</b>; slow devices such as a <b>keyboard get
+low priority</b>. Priority can be set by software or by hardware.</p>
+
+<h3 id="s7-1">7.1 Software priority: polling</h3>
+<ul>
+<li>There is <b>one common branch address</b> for all interrupts. The program there <b>polls</b> (tests) the sources one by one, highest priority first,
+and branches to the service routine of the first source it finds requesting.</li>
+<li>The <b>order of polling sets the priority</b>.</li>
+<li>Advantages: flexible (changed by software) and cheap (very little hardware). Disadvantage: <b>slow</b>; with many sources the polling time can exceed the
+time available to service the device.</li>
+</ul>
+
+<h3 id="s7-2">7.2 Hardware priority</h3>
+<p>A <b>hardware priority-interrupt unit</b> acts as the manager: it accepts all requests, finds the highest-priority one, and interrupts the CPU. Each source
+has <b>its own interrupt vector</b>, so the CPU goes straight to the right service routine with no polling, which makes it <b>fast</b>. The priority can be
+set by a <b>serial</b> connection of the interrupt lines (<b>daisy chaining</b>) or a <b>parallel</b> connection.</p>
+
+<h3 id="s7-3">7.3 Daisy-chaining priority</h3>
+{{fig:F13|Fig. 7.1 — Daisy-chain priority interrupt.|Mano Fig. 11-12 · Ch11 slides, slide 20 · Darshan slide 14}}
+<ul>
+<li>All devices that can interrupt are connected <b>in series</b>. The <b>highest-priority device is placed first</b> (nearest the CPU) and the lowest last.</li>
+<li>The <b>interrupt request line is common</b> to all devices (a wired-OR: if any device pulls it low, the CPU's INT input is enabled).</li>
+<li>The CPU replies by raising <b>INTACK</b> (interrupt acknowledge), which enters device 1 at its <b>PI</b> (priority in) input.</li>
+<li>A device that is <b>not requesting</b> passes the acknowledge on: <b>PO = 1</b> to the next device's PI.</li>
+<li>A device that <b>is requesting</b> and gets PI = 1 <b>blocks</b> the acknowledge (<b>PO = 0</b>) and puts its own <b>vector address (VAD)</b> on the
+data bus for the CPU to use in the interrupt cycle.</li>
+<li>A device with PI = 0 always outputs PO = 0, telling the devices below that the acknowledge is blocked.</li>
+<li>So the requesting device <b>physically closest to the CPU</b> wins. The farther a device is from the first position, the lower its priority.</li>
+</ul>
+{{fig:F14|Fig. 7.2 — Internal logic of one stage of the daisy chain.|Mano Fig. 11-13 · Ch11 slides, slide 20}}
+<div class="side">
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>PI</th><th>RF</th><th>PO</th><th>Enable</th><th class="l">Meaning</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td class="l">acknowledge blocked above</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td class="l">blocked above; must wait</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td class="l">not requesting: pass it on</td></tr>
+<tr class="hl"><td>1</td><td>1</td><td>0</td><td>1</td><td class="l">this device wins: put VAD on bus</td></tr>
+</table></div>
+</div>
+<ul>
+<li>The device sets its <b>RF flip-flop</b> when it wants to interrupt. RF drives the common request line through an <b>open-collector inverter</b> (which gives
+the wired logic).</li>
+<li><b>Enable = PI · RF</b> puts the VAD on the data bus; <b>PO = PI · RF′</b>.</li>
+<li>RF is reset after a delay long enough for the CPU to have read the vector address.</li>
+</ul>
+<p><b>Advantages:</b> simple, few lines (one request + one acknowledge line), easy to add devices. <b>Disadvantages:</b> priority is fixed by position; a
+device near the CPU that interrupts often can starve those further down; a fault in one device breaks the chain for all below it; the acknowledge has to
+ripple through every device, which is slower than the parallel method.</p>
+
+<h3 id="s7-4">7.4 Parallel priority interrupt</h3>
+{{fig:F15|Fig. 7.3 — Parallel priority interrupt hardware for four sources.|Mano Fig. 11-14 · Ch11 slides, slide 21}}
+<ul>
+<li><b>Interrupt register:</b> one bit per source, set by the device's request and cleared by a program instruction. Bit position = priority level (disk
+highest at bit 0, then printer, reader, keyboard).</li>
+<li><b>Mask register:</b> same number of bits, each set or cleared by program. Each interrupt bit is ANDed with its mask bit, so a request is recognised
+<b>only if its mask bit is 1</b>. The mask lets the program disable lower-priority interrupts while a higher one is serviced, or let a higher one interrupt
+a lower one.</li>
+<li><b>Priority encoder:</b> gets the four ANDed requests I0–I3 and outputs the 2-bit code <b>x y</b> of the highest-priority one; these form part of the
+<b>VAD</b>.</li>
+<li><b>IST</b> (interrupt status flip-flop) is set by the encoder when any unmasked interrupt occurs. <b>IEN</b> (interrupt enable) is set or cleared by the
+program (ION / IOF) for overall control. <b>IST · IEN</b> gives the interrupt signal to the CPU.</li>
+<li><b>INTACK</b> from the CPU enables the bus buffer, which puts the VAD on the data bus.</li>
+</ul>
+
+<h3 id="s7-5">7.5 Priority encoder</h3>
+<p>A circuit that implements the priority function: if two or more inputs are 1 at the same time, the <b>input with the highest priority takes precedence</b>.
+I0 has the highest priority.</p>
+<div class="side">
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>I0</th><th>I1</th><th>I2</th><th>I3</th><th>x</th><th>y</th><th>IST</th></tr>
+<tr><td>1</td><td>×</td><td>×</td><td>×</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>×</td><td>×</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>×</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>×</td><td>×</td><td>0</td></tr>
+</table></div>
+<div class="box key" style="max-width:330px"><div class="box-t">Boolean functions</div>
+<p><code>x = I0′ I1′</code><br><code>y = I0′ I1 + I0′ I2′</code><br><code>IST = I0 + I1 + I2 + I3</code></p>
+<p class="small">× = don't care. When all inputs are 0, IST = 0 and the VAD is not sent, so x and y do not matter.</p></div>
+</div>
+<p class="muted small">Source: Mano Table 11-2 · Ch11 slides, slide 22</p>
+<p><b>Vector address:</b> the encoder output forms part of the VAD; the other bits can be anything. Appending six 0s gives <b>VAD = 000000xy</b>, so the four
+devices get vectors 0, 1, 2, 3. An 8-input encoder gives a 3-bit code.</p>
+<div class="box ex"><div class="box-t">Check</div>
+<p>Printer and keyboard request together, both unmasked: I0I1I2I3 = 0101 → x = 1·0 = 0, y = 1·1 + 1·0 = 1 → xy = 01, the printer (higher priority) is
+serviced; VAD = 00000001.</p></div>
+
+<h3 id="s7-6">7.6 Interrupt cycle</h3>
+<p>At the end of each instruction cycle the CPU checks <b>IEN and IST</b>. If either is 0 it fetches the next instruction. If <b>both are 1</b> it performs the
+interrupt cycle (Fig. 6.1):</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><td><code>SP ← SP − 1</code></td><td>Decrement stack pointer</td></tr>
+<tr><td><code>M[SP] ← PC</code></td><td>Push PC (return address) into the stack</td></tr>
+<tr><td><code>INTACK ← 1</code></td><td>Enable interrupt acknowledge; the priority unit puts VAD on the bus</td></tr>
+<tr><td><code>PC ← VAD</code></td><td>Transfer the vector address to PC</td></tr>
+<tr><td><code>IEN ← 0</code></td><td>Disable further interrupts</td></tr>
+<tr><td colspan="2">Go to fetch: the next instruction is the one at the vector address.</td></tr>
+</table></div>
+
+<h3 id="s7-7">7.7 Software routines</h3>
+{{fig:F16|Fig. 7.4 — Programs stored in memory for servicing interrupts. Each vector location holds a JMP to its service program.|Mano Fig. 11-15 · Ch11 slides, slide 24}}
+<p>A priority interrupt system is hardware + software. Each device has its own service program, reached through a <b>JMP</b> stored at its vector address
+(0 = DISK, 1 = PTR printer, 2 = RDR reader, 3 = KBD keyboard).</p>
+<ol>
+<li>① The keyboard interrupts while the CPU executes location <b>749</b>. In the interrupt cycle <b>750</b> is pushed and VAD = 00000011 is loaded into PC.
+Location 3 holds <code>JMP KBD</code>, so the keyboard routine starts.</li>
+<li>② While the CPU executes address <b>255</b> in KBD, the higher-priority disk interrupts. <b>256</b> is pushed and control goes through location 0
+(<code>JMP DISK</code>) to the disk routine.</li>
+<li>The disk routine ends with return-from-interrupt: 256 is popped and the keyboard routine continues. When it ends, 750 is popped and the main program
+continues.</li>
+</ol>
+<p>So a higher-priority device can interrupt a lower-priority service routine, provided the high-priority service is short compared with the low-priority
+device's transfer rate.</p>
+
+<h3 id="s7-8">7.8 Initial and final operations</h3>
+<p>IEN is cleared by the interrupt cycle. It must be set again so that higher-priority requests can get in, but only after lower-priority ones are disabled.
+So every service routine starts and ends with these housekeeping steps:</p>
+<div class="grid2">
+<div class="box key"><div class="box-t">Initial sequence</div>
+<ol>
+<li>Clear lower-level mask register bits (including its own).</li>
+<li>Clear interrupt status bit IST.</li>
+<li>Save contents of processor registers.</li>
+<li>Set interrupt enable bit IEN.</li>
+<li>Proceed with the service routine.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Final sequence</div>
+<ol>
+<li>Clear interrupt enable bit IEN.</li>
+<li>Restore contents of processor registers.</li>
+<li>Clear the bit in the interrupt register belonging to the source just serviced.</li>
+<li>Set lower-level priority bits in the mask register.</li>
+<li>Restore the return address into PC and set IEN.</li>
+</ol></div>
+</div>
+<p class="small">IEN is cleared during steps 2–5 of the final sequence so that no interrupt can arrive half-way and lose the return address. These overhead
+operations can be done by software, or some (like saving registers) by hardware to cut the interrupt response time.</p>
+
+<h3 id="s7-9">7.9 Worked design — priority interrupt for three devices</h3>
+<p>This is the 2025 and 2026 question. Use the parallel method with a 3-input priority encoder (device 1 = highest).</p>
+{{fig:F21|Fig. 7.5 — Priority interrupt design for three devices: 3-bit interrupt and mask registers, 3-input priority encoder, VAD = 000000xy.|Designed for these notes from Mano Fig. 11-14}}
+<div class="side">
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>I0</th><th>I1</th><th>I2</th><th>x</th><th>y</th><th>IST</th><th class="l">Serviced, VAD</th></tr>
+<tr><td>1</td><td>×</td><td>×</td><td>0</td><td>0</td><td>1</td><td class="l">Device 1, 0</td></tr>
+<tr><td>0</td><td>1</td><td>×</td><td>0</td><td>1</td><td>1</td><td class="l">Device 2, 1</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td class="l">Device 3, 2</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>×</td><td>×</td><td>0</td><td class="l">no interrupt</td></tr>
+</table></div>
+<div class="box key" style="max-width:300px"><div class="box-t">Encoder equations</div>
+<p><code>x = I0′ I1′</code><br><code>y = I0′ I1</code><br><code>IST = I0 + I1 + I2</code></p>
+<p class="small">x needs no I2 term: when I0 = I1 = 0 and I2 = 0, IST = 0 and x is a don't-care.</p></div>
+</div>
+<p><b>Working:</b> a device sets its interrupt-register bit → ANDed with its mask bit → the encoder picks the highest-priority request and sets IST → if IEN = 1
+the CPU is interrupted → at the end of the current instruction the CPU pushes PC, raises INTACK → the bus buffer puts VAD = 000000xy on the data bus →
+PC ← VAD → JMP to that device's service routine. <b>Alternative:</b> a daisy chain of the three devices (Fig. 7.1) is also a valid “simple model”.</p>
+
+<h3 id="s7-10">7.10 Comparison of the three methods</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Polling (software)</th><th>Daisy chain (serial hardware)</th><th>Parallel (encoder)</th></tr>
+<tr><td>Priority set by</td><td>Order of testing in the program</td><td>Physical position in the chain</td><td>Bit position in the interrupt register</td></tr>
+<tr><td>Speed</td><td>Slow</td><td>Fast</td><td>Fastest</td></tr>
+<tr><td>Hardware</td><td>Very little</td><td>Little (one request + one acknowledge line)</td><td>Most (registers, encoder, buffer)</td></tr>
+<tr><td>Change priority</td><td>Easy (edit program)</td><td>Rewire</td><td>Mask register by program</td></tr>
+<tr><td>Source identified by</td><td>Testing each flag</td><td>VAD from the winning device</td><td>VAD from the encoder</td></tr>
+</table></div>

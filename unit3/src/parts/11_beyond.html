@@ -1,0 +1,9 @@
+<h2 id="s11"><span class="num">11</span>Useful extras <span class="beyond-tag">beyond syllabus</span></h2>
+<div class="box beyond"><div class="box-t">IEEE 754 — the floating-point format real computers use</div>
+<p>Mano's examples use a fraction mantissa and a decimal bias. Real machines use IEEE 754. <b>Single precision (32 bits):</b> 1 sign bit, 8-bit exponent with
+<b>bias 127</b>, 23-bit fraction with a hidden leading 1, value = (−1)<sup>S</sup> × 1.F × 2<sup>E − 127</sup>. Double precision: 1 + 11 (bias 1023) + 52.</p>
+<p>Example: −6.25 = −110.01<sub>2</sub> = −1.1001 × 2<sup>2</sup> → S = 1, E = 2 + 127 = 129 = 10000001, F = 1001000…0 →
+<code>1 10000001 10010000000000000000000</code> = C0C80000<sub>16</sub>. Handy if a fixed-vs-floating question asks for a “real” format.</p></div>
+<div class="box beyond"><div class="box-t">Why Booth works, in one line</div>
+<p>Q<sub>n</sub>Q<sub>n+1</sub> = 10 contributes −2<sup>i</sup> and 01 contributes +2<sup>i</sup>; summing these over the bits telescopes back to the multiplier value,
+including the negative weight of the sign bit, so the product is correct for negative multipliers too.</p></div>

@@ -1,0 +1,97 @@
+<h2 id="s6"><span class="num">6</span>Division algorithms</h2>
+
+<h3 id="s6-1">6.1 Long-hand division</h3>
+<pre>Divisor B = 10001             11010        Quotient Q
+                    ┌─────────────
+                    │ 0111000000   Dividend A
+                      01110        5 bits of A &lt; B → quotient has 5 bits
+                      011100       6 bits of A ≥ B
+                     −10001        shift right B and subtract; enter 1 in Q
+                      ──────
+                      010110       7 bits of remainder ≥ B
+                      −10001       shift right B and subtract; enter 1 in Q
+                      ───────
+                      001010       remainder &lt; B: enter 0 in Q
+                      010100       remainder ≥ B
+                       −10001      shift right B and subtract; enter 1 in Q
+                      ────────
+                      000110       remainder &lt; B: enter 0 in Q
+                       00110       final remainder</pre>
+<p class="muted small">Source: Mano Fig. 10-11 · Ch10 slides, slide 22 (448 ÷ 17 = 26 remainder 6)</p>
+<p>The hardware follows the same steps with three changes:</p>
+<ul>
+<li>the <b>dividend (partial remainder) is shifted left</b> instead of shifting the divisor right;</li>
+<li>subtraction is done by <b>adding the 2's complement</b> of the divisor;</li>
+<li>the end carry <b>E</b> tells which was bigger: <b>E = 1 → A ≥ B</b>, <b>E = 0 → A &lt; B</b>.</li>
+</ul>
+<ul>
+<li><b>Hardware:</b> the multiplication hardware of Fig. 3.1. <b>Dividend in AQ</b> (double length), <b>divisor in B</b>, shift is to the left.</li>
+<li><b>Signs:</b> quotient sign <code>Qs ← As ⊕ Bs</code>; the remainder has the same sign as the dividend.</li>
+</ul>
+
+<h3 id="s6-2">6.2 Divide overflow</h3>
+<div class="box def"><div class="box-t">Definition — divide overflow</div>
+<p>If the <b>high-order half of the dividend (A) is greater than or equal to the divisor (B)</b>, the quotient needs one more bit than the register holds.
+This is a <b>divide overflow</b>; the hardware sets the divide-overflow flip-flop <b>DVF ← 1</b>. The same test also catches <b>division by zero</b>,
+because every dividend is ≥ 0.</p></div>
+<p>Handling: the program checks DVF after the divide and branches to a corrective routine (rescale the data); old machines stopped (“divide stop”); most
+computers raise an <b>interrupt</b> and print an error. Floating-point representation avoids the problem (section <a href="#s7-5">7.5</a>).</p>
+
+<h3 id="s6-3">6.3 Hardware algorithm (restoring method)</h3>
+{{fig:F10|Fig. 6.1 — Flowchart for the divide operation (restoring method).|Mano Fig. 10-13 · Ch10 slides, slide 23}}
+<ol>
+<li><b>Overflow check:</b> <code>EA ← A + B̄ + 1</code>. E = 1 (A ≥ B) → restore A, <code>DVF ← 1</code>, stop. E = 0 → restore <code>A ← A + B</code>,
+<code>DVF ← 0</code>, continue. Also <code>Qs ← As ⊕ Bs</code>, <code>SC ← n − 1</code>.</li>
+<li><code>shl EAQ</code> — the top bit of the dividend goes into E.</li>
+<li>If <b>E = 1</b>: EA &gt; B for sure → <code>A ← A + B̄ + 1</code>, <code>Q<sub>n</sub> ← 1</code>.</li>
+<li>If <b>E = 0</b>: <code>EA ← A + B̄ + 1</code>, then
+<ul><li>E = 1 (A ≥ B) → <code>Q<sub>n</sub> ← 1</code>;</li>
+<li>E = 0 (A &lt; B) → <b>restore</b> <code>EA ← A + B</code>, Q<sub>n</sub> stays 0.</li></ul></li>
+<li><code>SC ← SC − 1</code>; repeat until SC = 0. <b>Quotient in Q, remainder in A.</b></li>
+</ol>
+
+<h3 id="s6-4">6.4 Worked example — 448 ÷ 17</h3>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Divisor B = 10001, B̄ + 1 = 01111</th><th>E</th><th>A</th><th>Q</th><th>SC</th></tr>
+<tr><td class="l">Dividend</td><td></td><td>01110</td><td>00000</td><td>5</td></tr>
+<tr><td class="l">shl EAQ</td><td>0</td><td>11100</td><td>00000</td><td></td></tr>
+<tr><td class="l">add B̄ + 1</td><td></td><td class="add">01111</td><td></td><td></td></tr>
+<tr><td class="l">E = 1 → set Q<sub>n</sub> = 1</td><td>1</td><td>01011</td><td>00001</td><td>4</td></tr>
+<tr><td class="l">shl EAQ</td><td>0</td><td>10110</td><td>00010</td><td></td></tr>
+<tr><td class="l">add B̄ + 1</td><td></td><td class="add">01111</td><td></td><td></td></tr>
+<tr><td class="l">E = 1 → set Q<sub>n</sub> = 1</td><td>1</td><td>00101</td><td>00011</td><td>3</td></tr>
+<tr><td class="l">shl EAQ</td><td>0</td><td>01010</td><td>00110</td><td></td></tr>
+<tr><td class="l">add B̄ + 1</td><td></td><td class="add">01111</td><td></td><td></td></tr>
+<tr><td class="l">E = 0 → leave Q<sub>n</sub> = 0</td><td>0</td><td>11001</td><td>00110</td><td></td></tr>
+<tr><td class="l">add B (restore)</td><td></td><td class="add">10001</td><td></td><td></td></tr>
+<tr><td class="l">restored remainder</td><td>1</td><td>01010</td><td>00110</td><td>2</td></tr>
+<tr><td class="l">shl EAQ</td><td>0</td><td>10100</td><td>01100</td><td></td></tr>
+<tr><td class="l">add B̄ + 1</td><td></td><td class="add">01111</td><td></td><td></td></tr>
+<tr><td class="l">E = 1 → set Q<sub>n</sub> = 1</td><td>1</td><td>00011</td><td>01101</td><td>1</td></tr>
+<tr><td class="l">shl EAQ</td><td>0</td><td>00110</td><td>11010</td><td></td></tr>
+<tr><td class="l">add B̄ + 1</td><td></td><td class="add">01111</td><td></td><td></td></tr>
+<tr><td class="l">E = 0 → leave Q<sub>n</sub> = 0</td><td>0</td><td>10101</td><td>11010</td><td></td></tr>
+<tr><td class="l">add B (restore)</td><td></td><td class="add">10001</td><td></td><td></td></tr>
+<tr><td class="l">restored remainder (neglect E)</td><td>1</td><td>00110</td><td>11010</td><td>0</td></tr>
+<tr class="hl"><td class="l">Result</td><td></td><td>R = 00110</td><td>Q = 11010</td><td></td></tr>
+</table></div>
+<p class="muted small">Source: Mano Fig. 10-12 · Ch10 slides, slide 24. Check: 17 × 26 + 6 = 448 ✓</p>
+
+<h3 id="s6-5">6.5 Other methods: comparison and non-restoring</h3>
+<ul>
+<li><b>Restoring method</b> (above): when the difference goes negative, the partial remainder is <i>restored</i> by adding B back.</li>
+<li><b>Comparison method:</b> compare A and B <i>before</i> subtracting (from the adder's end carry before it goes into E). If A ≥ B subtract, else do nothing.</li>
+<li><b>Non-restoring method:</b> if the difference is negative, do <b>not</b> add B back; shift the negative remainder left and <b>add</b> B in the next step.
+<ul>
+<li>Why it is the same: restoring does (A − B) + B, shift → 2A, − B = <b>2A − B</b>. Non-restoring keeps A − B, shift → 2A − 2B, + B = <b>2A − B</b>.</li>
+<li>Rule: <b>subtract B</b> if the previous quotient bit was 1, <b>add B</b> if it was 0.</li>
+<li>Saves the restoring addition but needs control logic that remembers the previous result. The first step always subtracts; if the last quotient bit is
+0, add B once at the end to get the correct remainder.</li>
+</ul></li>
+</ul>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Method</th><th>When the difference is negative</th><th>Cost</th></tr>
+<tr><td>Restoring</td><td>add B back immediately (restore)</td><td>up to 2 add operations per bit</td></tr>
+<tr><td>Comparison</td><td>never happens: compare first, subtract only if A ≥ B</td><td>needs the comparison before each step</td></tr>
+<tr><td>Non-restoring</td><td>keep it; add B (instead of subtracting) after the next shift</td><td>1 add or subtract per bit, extra control logic</td></tr>
+</table></div>

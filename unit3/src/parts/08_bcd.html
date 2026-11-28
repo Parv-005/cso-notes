@@ -1,0 +1,58 @@
+<h2 id="s8"><span class="num">8</span>Decimal arithmetic unit</h2>
+<p>Calculators and business computers work on decimal data directly because input and output are frequent. Each decimal digit is stored as 4 bits in <b>BCD</b>,
+and the result must also be in BCD.</p>
+
+<h3 id="s8-1">8.1 BCD adder</h3>
+<p>Two BCD digits plus an input carry give a sum from 0 to 9 + 9 + 1 = <b>19</b>. A 4-bit binary adder gives this as K Z8 Z4 Z2 Z1. Sums 0–9 are already
+correct BCD; sums 10–19 (shaded) must be <b>corrected by adding 0110</b>, which also produces the decimal output carry.</p>
+{{bcdtable}}
+<p class="muted small">Source: Mano Table 10-4 · Ch10 slides, slide 35 · Darshan slide 13</p>
+<div class="box key"><div class="box-t">Correction condition</div>
+<p><code>C = K + Z8·Z4 + Z8·Z2</code>. When C = 1, add <b>0110</b> to the binary sum; C is the output carry to the next digit.
+K covers sums 16–19; Z8Z4 and Z8Z2 cover 10–15.</p></div>
+{{fig:F15|Fig. 8.1 — Block diagram of a BCD adder. The lower adder adds 0 C C 0, which is 0110 when C = 1 and 0000 otherwise.|Mano Fig. 10-18 · Ch10 slides, slide 37 · Darshan slide 14}}
+<div class="side">
+<pre class="calc">  8    1000
++ 9    1001
+      ─────
+    1  0001   K = 1 → add 0110
+     + 0110
+      ─────
+    1  0111   = 17 ✓</pre>
+<pre class="calc">  97     1001 0111
++ 99     1001 1001
+        ──────────
+       1 0011 0000  both groups carry
+       + 0110 0110  add 0110 to each
+        ──────────
+       1 1001 0110  = 196 ✓</pre>
+</div>
+
+<h3 id="s8-2">8.2 BCD subtraction and the 9's complementer</h3>
+<ul>
+<li><code>A − B = A + 10's complement of B = A + 9's complement of B + 1</code>.</li>
+<li>The 9's complement of a digit is 9 − digit. Inverting the 4 bits would give 15 − digit, which is wrong, so a separate combinational circuit is needed.</li>
+<li>Example: 673 − 356 → 9's complement of 356 = 643, 10's complement = 644; 673 + 644 = <u>1</u>317 → discard carry → <b>317</b> ✓.</li>
+</ul>
+<div class="grid2">
+<div><div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Digit</th><th>B8 B4 B2 B1</th><th>x8 x4 x2 x1</th><th>9's comp</th></tr>
+<tr><td>0</td><td>0 0 0 0</td><td>1 0 0 1</td><td>9</td></tr>
+<tr><td>1</td><td>0 0 0 1</td><td>1 0 0 0</td><td>8</td></tr>
+<tr><td>2</td><td>0 0 1 0</td><td>0 1 1 1</td><td>7</td></tr>
+<tr><td>3</td><td>0 0 1 1</td><td>0 1 1 0</td><td>6</td></tr>
+<tr><td>4</td><td>0 1 0 0</td><td>0 1 0 1</td><td>5</td></tr>
+<tr><td>5</td><td>0 1 0 1</td><td>0 1 0 0</td><td>4</td></tr>
+<tr><td>6</td><td>0 1 1 0</td><td>0 0 1 1</td><td>3</td></tr>
+<tr><td>7</td><td>0 1 1 1</td><td>0 0 1 0</td><td>2</td></tr>
+<tr><td>8</td><td>1 0 0 0</td><td>0 0 0 1</td><td>1</td></tr>
+<tr><td>9</td><td>1 0 0 1</td><td>0 0 0 0</td><td>0</td></tr>
+</table></div><p class="muted small">Source: Ch10 slides, slide 39</p></div>
+<div class="box key"><div class="box-t">9's complementer (M = 0 pass B, M = 1 complement)</div>
+<pre>x1 = B1·M' + B1'·M
+x2 = B2
+x4 = B4·M' + (B4'·B2 + B4·B2')·M
+x8 = B8·M' + B8'·B4'·B2'·M</pre>
+<p class="small">Source: Mano Sec. 10-6 · Ch10 slides, slide 40</p></div>
+</div>
+{{fig:F16|Fig. 8.2 — One stage of a decimal arithmetic unit (one stage per digit). M = 0: A + B. M = 1: A + 9's complement of B; M is also applied to C<sub>i</sub> of the first stage to add the 1 of the 10's complement.|Mano Fig. 10-19 · Ch10 slides, slide 41}}

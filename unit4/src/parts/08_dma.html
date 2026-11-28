@@ -1,0 +1,105 @@
+<h2 id="s8"><span class="num">8</span>Direct memory access (DMA)</h2>
+<div class="box def"><div class="box-t">Definition — DMA</div>
+<p>The transfer between a fast storage device (magnetic disk) and memory is limited by the speed of the CPU if every word passes through it.
+<b>Direct memory access</b> removes the CPU from the path: a <b>DMA controller</b> takes over the buses and manages the transfer <b>directly between the
+I/O device and memory</b>. During the DMA transfer the CPU is idle with respect to the buses and has no control of them.</p></div>
+
+<h3 id="s8-1">8.1 Bus request and bus grant</h3>
+{{fig:F17|Fig. 8.1 — CPU bus signals for DMA transfer.|Mano Fig. 11-16 · Ch11 slides, slide 25 · Darshan slide 16}}
+<ul>
+<li><b>BR (bus request)</b>: input to the CPU from the DMA controller, asking the CPU to give up the buses. The CPU finishes its current bus cycle and puts the
+<b>address bus, data bus, RD and WR lines in the high-impedance state</b> (electrically disconnected, like an open circuit).</li>
+<li><b>BG (bus grant)</b>: output from the CPU telling the DMA controller that the buses are free. The DMA can now do memory transfers without the processor.</li>
+<li>When the DMA finishes, it drops BR; the CPU drops BG, takes back the buses, and continues.</li>
+</ul>
+
+<h3 id="s8-2">8.2 Burst transfer and cycle stealing</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Burst transfer</th><th>Cycle stealing</th></tr>
+<tr><td>What happens</td><td>A <b>block of words</b> is transferred in one continuous burst while the DMA is bus master</td><td>The DMA transfers <b>one word</b>, then returns the buses to the CPU</td></tr>
+<tr><td>Effect on CPU</td><td>CPU waits for the whole block</td><td>CPU just delays its operation by <b>one memory cycle</b> (the cycle is “stolen”)</td></tr>
+<tr><td>Used for</td><td>Fast devices like disks, where the data stream cannot be stopped mid-block</td><td>Slower devices; CPU and DMA share memory interleaved</td></tr>
+</table></div>
+<p class="small">Cycle stealing (slide 27): CPU and DMA both want memory, so a <b>memory bus controller</b> arbitrates, giving the DMA <b>top priority</b>. The CPU
+normally uses most memory cycles; for the stolen cycles it is idle. A slow CPU may lose most of its cycles to the DMA.</p>
+
+<h3 id="s8-3">8.3 DMA controller</h3>
+{{fig:F18|Fig. 8.2 — Block diagram of a DMA controller.|Mano Fig. 11-17 · Ch11 slides, slide 25 · Darshan slide 17}}
+<ul>
+<li>It has the usual interface circuits (to talk to the CPU and the device) <b>plus an address register, a word count register and address lines</b> for
+talking to memory directly.</li>
+<li><b>Address register:</b> memory address of the next word; goes through the address bus buffers onto the address bus; <b>incremented</b> after each word.</li>
+<li><b>Word count register:</b> number of words still to transfer; <b>decremented</b> after each word and tested for zero.</li>
+<li><b>Control register:</b> mode of transfer (read or write, burst or cycle stealing).</li>
+<li><b>DS</b> (DMA select) and <b>RS</b> (register select) let the CPU address the DMA's registers through the address bus. To the CPU they look like ordinary
+I/O interface registers.</li>
+<li><b>RD and WR are bidirectional</b>. When <b>BG = 0</b> they are inputs: the CPU reads or writes the DMA registers over the data bus. When <b>BG = 1</b>
+they are outputs: the DMA drives memory read/write itself.</li>
+<li><b>DMA request / DMA acknowledge</b> lines form a handshake with the peripheral; <b>Interrupt</b> tells the CPU the block is finished.</li>
+</ul>
+<p><b>Initialization</b> (by a program of I/O instructions): the CPU sends through the data bus</p>
+<ol>
+<li>the <b>starting address</b> of the memory block (where data is, for read; where it goes, for write) → address register;</li>
+<li>the <b>word count</b> (number of words in the block) → word count register;</li>
+<li>the <b>mode</b> (read or write) → control register;</li>
+<li>a control to <b>start</b> the transfer (GO).</li>
+</ol>
+<p>After that the CPU does not talk to the DMA again unless it gets the interrupt, or wants to check how many words have been transferred.</p>
+
+<h3 id="s8-4">8.4 DMA transfer</h3>
+{{fig:F19|Fig. 8.3 — Position of the DMA controller in a computer system.|Mano Fig. 11-18 · Ch11 slides, slide 28}}
+<ol>
+<li>The CPU initializes the DMA through the data bus (the DMA has its own address, decoded by <i>address select</i> into DS and RS).</li>
+<li>The peripheral raises <b>DMA request</b>.</li>
+<li>The DMA raises <b>BR</b>; the CPU finishes its bus cycle, floats its buses and raises <b>BG</b>.</li>
+<li>The DMA puts its <b>address register on the address bus</b>, raises <b>RD or WR</b>, and sends <b>DMA acknowledge</b> to the peripheral.</li>
+<li>On the acknowledge, the peripheral puts a word on the data bus (write to memory) or takes a word from it (read from memory). So the word moves
+<b>directly between the device and memory</b> while the CPU is momentarily disabled.</li>
+<li>The DMA <b>increments the address register and decrements the word count</b>. If the count is not zero it checks the request line: a fast device
+requests again at once and the next word follows (burst); for a slower device the DMA drops BR so the CPU can run, and requests the buses again on the next
+DMA request.</li>
+<li>When the <b>word count reaches 0</b>, the DMA stops, removes BR, and <b>interrupts the CPU</b>. The CPU reads the word count register: zero means all
+words were transferred successfully.</li>
+</ol>
+{{fig:F20|Fig. 8.4 — Timing sequence of one DMA word transfer (cycle stealing). ① request ② BR ③ BG ④ address + RD/WR + acknowledge ⑤ word moves ⑥ BR dropped ⑦ BG dropped, CPU takes the buses back.|Drawn from the DMA transfer description in Mano §11-6 (the book has no timing figure)}}
+<div class="grid2">
+<div class="box ex"><div class="box-t">DMA input (device → memory), slide 26</div>
+<ol>
+<li>Input device ← R (read control).</li>
+<li>DMA buffer ← input byte; bytes are assembled into a word until the word is full.</li>
+<li>M[address register] ← word, with W (write control).</li>
+<li>Address register ← address register + 1; WC ← WC − 1.</li>
+<li>If WC = 0, interrupt the CPU (done); else go to 1.</li>
+</ol></div>
+<div class="box ex"><div class="box-t">DMA output (memory → device), slide 26</div>
+<ol>
+<li>Read M[address register] with R; address register + 1; WC − 1.</li>
+<li>Disassemble the word into bytes.</li>
+<li>Buffer ← one byte; output device ← W, for every byte.</li>
+<li>If WC = 0, interrupt the CPU (done); else go to 1.</li>
+</ol></div>
+</div>
+
+<h3 id="s8-5">8.5 More than one device: DMA channels</h3>
+<ul>
+<li>A DMA controller can have several <b>channels</b>. Each has its own <b>DMA request / acknowledge pair</b> to a separate device and its own <b>address and word
+count registers</b>.</li>
+<li>A <b>priority among the channels</b> decides which request is serviced first.</li>
+<li><b>If a device requests while the controller is busy with another transfer:</b> the request is not lost; the device keeps its DMA request line active
+and waits, because it only moves data after it receives DMA acknowledge (handshake). On a multi-channel controller the waiting channel is serviced when the
+current word (cycle stealing) or block (burst) finishes, if it has the highest priority among the pending channels. A higher-priority channel can be served
+between words of a cycle-stealing transfer, but not in the middle of a burst. If the device cannot wait (its own buffer overflows) data is lost, so fast
+devices get high channel priority or a FIFO buffer.</li>
+</ul>
+
+<h3 id="s8-6">8.6 Uses and comparison</h3>
+<p>DMA is used for fast transfers between <b>magnetic disks and memory</b>, and for <b>refreshing a display</b>: the screen image is kept in memory and copied
+to the screen periodically by DMA.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Interrupt-initiated I/O</th><th>DMA</th></tr>
+<tr><td>Who moves the data</td><td>CPU, inside the service routine</td><td>DMA controller</td></tr>
+<tr><td>Interrupts</td><td>One per word / byte</td><td>One per block</td></tr>
+<tr><td>Path</td><td>Device → CPU → memory</td><td>Device → memory</td></tr>
+<tr><td>CPU during transfer</td><td>Runs the ISR for every item</td><td>Free, except for stolen bus cycles</td></tr>
+<tr><td>Suits</td><td>Slow devices, small amounts of data</td><td>Fast devices, large blocks</td></tr>
+</table></div>

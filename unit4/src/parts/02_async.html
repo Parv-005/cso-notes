@@ -1,0 +1,84 @@
+<h2 id="s2"><span class="num">2</span>Asynchronous data transfer</h2>
+<div class="box def"><div class="box-t">Definition — synchronous vs asynchronous</div>
+<p>Two units are <b>synchronous</b> when their registers share one common clock, so every transfer happens on a clock pulse. They are
+<b>asynchronous</b> when each unit has its own private clock. The CPU and an I/O interface are designed independently, so they are usually asynchronous.
+An asynchronous transfer therefore needs <b>control signals</b> sent between the units to say <b>when</b> data is on the bus.</p></div>
+<p>There are two methods (the answer to “two ways to achieve asynchronous transfer”):</p>
+<ol>
+<li><b>Strobe control</b>: one control line. A pulse from one unit tells the other when to transfer.</li>
+<li><b>Handshaking</b>: two control lines. The data is accompanied by a signal that it is valid, and the receiver replies with a signal that it has accepted it.</li>
+</ol>
+<p>The unit sending the data is the <b>source</b> and the unit receiving it is the <b>destination</b>; either may start (initiate) the transfer. The CPU is the source
+for an output or write, and the destination for an input or read. Transfers are described by a <b>timing diagram</b>.</p>
+
+<h3 id="s2-1">2.1 Strobe control</h3>
+<p>A <b>single control line (the strobe)</b> times each transfer. It can be activated by the source or by the destination.</p>
+<div class="side">
+{{fig:F3|Fig. 2.1 — Source-initiated strobe.|Mano Fig. 11-3 · Ch11 slides, slide 10 · Darshan slide 5}}
+{{fig:F4|Fig. 2.2 — Destination-initiated strobe.|Mano Fig. 11-4 · Ch11 slides, slide 10 · Darshan slide 5}}
+</div>
+<div class="grid2">
+<div class="box ex"><div class="box-t">Source-initiated (Fig. 2.1)</div>
+<ol>
+<li>The source puts the data on the data bus.</li>
+<li>After a short delay to let the data settle, the source raises the <b>strobe</b> ①.</li>
+<li>Data and strobe stay active long enough for the destination; it usually loads the data on the <b>falling edge</b> of the strobe ②.</li>
+<li>The source removes the data shortly after dropping the strobe. Strobe = 0 means “bus not valid”.</li>
+</ol>
+<p class="small">Example: a <b>memory write</b>. The CPU (source) puts the word on the bus, and the write signal is the strobe.</p></div>
+<div class="box ex"><div class="box-t">Destination-initiated (Fig. 2.2)</div>
+<ol>
+<li>The destination raises the <b>strobe</b> ① to ask the source for data.</li>
+<li>The source responds by putting the data on the bus.</li>
+<li>The destination loads the data, usually on the falling edge of the strobe ②, and drops the strobe.</li>
+<li>The source removes the data after a fixed time.</li>
+</ol>
+<p class="small">Example: a <b>memory read</b>. The CPU (destination) raises read, and memory (source) puts the word on the bus.</p></div>
+</div>
+<div class="box warn"><div class="box-t">Disadvantage of the strobe method</div>
+<p>There is no reply. In a source-initiated transfer the source <b>cannot know whether the destination actually received the data</b>. In a
+destination-initiated transfer the destination <b>cannot know whether the source actually put the data on the bus</b>. Handshaking fixes this.</p></div>
+
+<h3 id="s2-2">2.2 Handshaking</h3>
+<p>Handshaking adds a <b>second control line that replies</b> to the unit that started the transfer (two-wire control):</p>
+<ul>
+<li>One line runs <b>source → destination</b> (same direction as the data) and says “valid data is on the bus”.</li>
+<li>The other runs <b>destination → source</b> and says “I can accept / I have accepted data”.</li>
+</ul>
+{{fig:F5|Fig. 2.3 — Source-initiated transfer using handshaking: (a) block diagram, (b) timing diagram.|Mano Fig. 11-5 · Ch11 slides, slide 12 · Darshan slide 6}}
+<div class="tbl-wrap"><table class="tbl small seq">
+<tr><th>Step</th><th>Source unit</th><th>Destination unit</th></tr>
+<tr><td>①</td><td>Place data on bus. Enable <b>data valid</b>.</td><td></td></tr>
+<tr><td>②</td><td></td><td>Accept data from bus. Enable <b>data accepted</b>.</td></tr>
+<tr><td>③</td><td>Disable data valid. Invalidate data on bus.</td><td></td></tr>
+<tr><td>④</td><td></td><td>Disable data accepted. Ready to accept data (initial state).</td></tr>
+</table></div>
+<p>The source does not send the next item until the destination drops <i>data accepted</i>, i.e. shows it is ready again.</p>
+
+{{fig:F6|Fig. 2.4 — Destination-initiated transfer using handshaking.|Mano Fig. 11-6 · Ch11 slides, slide 13 · Darshan slide 7}}
+<div class="tbl-wrap"><table class="tbl small seq">
+<tr><th>Step</th><th>Source unit</th><th>Destination unit</th></tr>
+<tr><td>①</td><td></td><td>Ready to accept data. Enable <b>ready for data</b>.</td></tr>
+<tr><td>②</td><td>Place data on bus. Enable <b>data valid</b>.</td><td></td></tr>
+<tr><td>③</td><td></td><td>Accept data from bus. Disable ready for data.</td></tr>
+<tr><td>④</td><td>Disable data valid. Invalidate data on bus (initial state).</td><td></td></tr>
+</table></div>
+<p>The destination's signal is renamed <b>ready for data</b>. The source places nothing on the bus until it sees it. If <i>ready for data</i> is taken as the
+complement of <i>data accepted</i>, the two sequences are identical; the <b>only difference is the initial state</b>.</p>
+
+<div class="box key"><div class="box-t">Advantages of handshaking</div>
+<ul>
+<li>Allows <b>arbitrary delays</b> between states: each unit responds at its own rate, and the transfer rate is set by the <b>slower unit</b>.</li>
+<li>High <b>flexibility and reliability</b>: the transfer completes only if both units take part.</li>
+<li>A faulty unit is detected with a <b>timeout</b>: an internal clock starts counting when a unit raises its handshake signal; if no reply comes within the
+set time, an error is assumed, and the timeout can interrupt the processor to run a recovery routine.</li>
+</ul></div>
+
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Strobe control</th><th>Handshaking</th></tr>
+<tr><td>Control lines</td><td>One (strobe)</td><td>Two (data valid + data accepted / ready for data)</td></tr>
+<tr><td>Reply from the other unit</td><td>None</td><td>Yes, every step is acknowledged</td></tr>
+<tr><td>Reliability</td><td>Initiator cannot confirm the transfer</td><td>Transfer confirmed; faults caught by timeout</td></tr>
+<tr><td>Speed matching</td><td>Timing fixed in advance</td><td>Each unit goes at its own speed</td></tr>
+<tr><td>Typical use</td><td>CPU ↔ memory / interface (memory read/write)</td><td>Interface ↔ I/O device</td></tr>
+</table></div>

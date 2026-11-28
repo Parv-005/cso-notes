@@ -1,0 +1,44 @@
+<h2 id="s6"><span class="num">6</span>Introduction to interrupts</h2>
+<div class="box def"><div class="box-t">Definition — program interrupt</div>
+<p>A <b>program interrupt</b> is the transfer of program control from the currently running program to a <b>service program</b>, because of a request
+generated <b>externally or internally</b>. Control <b>returns to the original program</b> after the service program finishes.</p></div>
+
+<h3 id="s6-1">6.1 Interrupt vs subroutine call</h3>
+<p>An interrupt is handled much like a subroutine call, with three differences:</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Subroutine call</th><th>Interrupt</th></tr>
+<tr><td>Started by</td><td>Executing a CALL instruction</td><td>An internal or external <b>signal</b> (except software interrupts)</td></tr>
+<tr><td>Branch address</td><td>From the address field of the instruction</td><td>Decided by the <b>hardware</b> (fixed location or vector)</td></tr>
+<tr><td>What is saved</td><td>Only the return address (PC)</td><td>Usually the whole <b>CPU state</b>: PC, and the PSW (and registers)</td></tr>
+</table></div>
+<p>After the service routine the CPU must be in <b>exactly the same state</b> as when the interrupt occurred. The state is the PC, the processor registers,
+and the status bits. All the status bits together form the <b>program status word (PSW)</b>: ALU status flags, which interrupts are allowed, and whether the
+CPU is in <b>supervisor</b> (system) or <b>user</b> mode. Most computers save just the PC and the PSW; the service routine saves any registers it uses.</p>
+
+<h3 id="s6-2">6.2 How an interrupt is handled</h3>
+{{fig:F12|Fig. 6.1 — Instruction cycle with the interrupt check. The interrupt cycle replaces the next fetch when IEN · IST = 1.|Drawn from Mano §8-7 and §11-5 · Ch11 slides, slide 23}}
+<ol>
+<li>The CPU <b>never stops in the middle of an instruction</b>. At the end of each instruction cycle it checks for a pending interrupt.</li>
+<li>Interrupts are accepted only if the <b>interrupt enable flip-flop IEN = 1</b>. IEN is set or cleared by program instructions (ION / IOF), so a program
+can choose not to be interrupted.</li>
+<li>If IEN = 1 and an interrupt is pending, the CPU goes to a <b>hardware interrupt cycle</b> instead of the next fetch: it pushes PC (and PSW) onto the
+stack, gets the branch address of the service routine, loads it into PC (and loads a new PSW), and clears IEN.</li>
+<li>The <b>interrupt service routine (ISR)</b> runs. Its last instruction is <b>return from interrupt</b>, which pops the old PSW and the return address, so
+the interrupted program continues as if nothing had happened.</li>
+</ol>
+
+<h3 id="s6-3">6.3 Types of interrupts</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Type</th><th>Caused by</th><th>Examples</th></tr>
+<tr><td><b>External</b></td><td>I/O devices, a timer, the power-supply monitor, or any other outside source</td><td>Device ready for / finished a transfer; time slice elapsed;
+timeout in an endless loop; power failure (the ISR saves the CPU state in the few ms before power goes)</td></tr>
+<tr><td><b>Internal</b> (traps)</td><td>Illegal or erroneous use of an instruction or data by the program itself</td><td>Register overflow, divide by zero, invalid op
+code, stack overflow, protection violation</td></tr>
+<tr><td><b>Software</b></td><td>Executing a special instruction that behaves like an interrupt</td><td><b>Supervisor call</b>: a user program asks the OS (supervisor
+mode) to do I/O; the old state is saved and a new supervisor-mode PSW is loaded</td></tr>
+</table></div>
+<ul>
+<li><b>Internal interrupts are synchronous</b> with the program: rerun the program and the trap happens at the same place. <b>External interrupts are
+asynchronous</b>: they depend on outside events, not on the program.</li>
+<li>External and internal interrupts come from hardware signals; a software interrupt comes from an instruction.</li>
+</ul>

@@ -1,0 +1,54 @@
+<h2 id="s3"><span class="num">3</span>Multiplication of signed-magnitude numbers (shift-add)</h2>
+<p>On paper we look at the multiplier bits from the right: bit 1 → copy the multiplicand (shifted left), bit 0 → write zeros, then add all rows.</p>
+<div class="side">
+<pre class="calc">   23        10111   multiplicand
+ × 19      × 10011   multiplier
+           ───────
+             10111
+            10111
+           00000
+          00000
+         10111
+ 437     110110101   product</pre>
+</div>
+<p>The hardware changes three things:</p>
+<ol>
+<li>Partial products are added <b>one at a time</b>, not all at the end (only one adder is needed).</li>
+<li>The <b>partial product is shifted right</b> instead of shifting the multiplicand left.</li>
+<li>When the multiplier bit is 0 there is no add, only a shift.</li>
+</ol>
+
+<h3 id="s3-1">3.1 Hardware</h3>
+{{fig:F4|Fig. 3.1 — Hardware for signed-magnitude multiplication. The same registers are reused for division (section 6).|Mano Fig. 10-5 · Ch10 slides, slide 12}}
+<ul>
+<li><b>B</b> = multiplicand, <b>Q</b> = multiplier, <b>A</b> = partial product (starts at 0), <b>E</b> = carry.</li>
+<li><b>Q<sub>n</sub></b> (rightmost bit of Q) decides whether B is added. <b>SC</b> counts the bits.</li>
+</ul>
+
+<h3 id="s3-2">3.2 Hardware algorithm</h3>
+{{fig:F5|Fig. 3.2 — Flowchart for the multiply operation.|Mano Fig. 10-6 · Ch10 slides, slide 14 · Darshan slide 7}}
+<ol>
+<li><b>Sign of product:</b> <code>As ← Qs ⊕ Bs</code>, <code>Qs ← Qs ⊕ Bs</code>. Clear <code>A ← 0, E ← 0</code>; SC ← number of magnitude bits.</li>
+<li>If <b>Q<sub>n</sub> = 1</b>: <code>EA ← A + B</code>. If Q<sub>n</sub> = 0: nothing.</li>
+<li><code>shr EAQ</code> (next multiplier bit moves into Q<sub>n</sub>; low product bits fill Q from the left), <code>SC ← SC − 1</code>.</li>
+<li>Repeat until SC = 0. <b>Product in AQ</b>, sign in As.</li>
+</ol>
+
+<h3 id="s3-3">3.3 Worked example — 23 × 19</h3>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Multiplicand B = 10111</th><th>E</th><th>A</th><th>Q</th><th>SC</th></tr>
+<tr><td class="l">Initial (multiplier in Q)</td><td>0</td><td>00000</td><td>10011</td><td>101</td></tr>
+<tr><td class="l">Q<sub>n</sub> = 1: add B</td><td></td><td class="add">10111</td><td></td><td></td></tr>
+<tr><td class="l">First partial product</td><td>0</td><td>10111</td><td></td><td></td></tr>
+<tr><td class="l">shr EAQ</td><td>0</td><td>01011</td><td>11001</td><td>100</td></tr>
+<tr><td class="l">Q<sub>n</sub> = 1: add B</td><td></td><td class="add">10111</td><td></td><td></td></tr>
+<tr><td class="l">Second partial product</td><td>1</td><td>00010</td><td></td><td></td></tr>
+<tr><td class="l">shr EAQ</td><td>0</td><td>10001</td><td>01100</td><td>011</td></tr>
+<tr><td class="l">Q<sub>n</sub> = 0: shr EAQ</td><td>0</td><td>01000</td><td>10110</td><td>010</td></tr>
+<tr><td class="l">Q<sub>n</sub> = 0: shr EAQ</td><td>0</td><td>00100</td><td>01011</td><td>001</td></tr>
+<tr><td class="l">Q<sub>n</sub> = 1: add B</td><td></td><td class="add">10111</td><td></td><td></td></tr>
+<tr><td class="l">Fifth partial product</td><td>0</td><td>11011</td><td></td><td></td></tr>
+<tr><td class="l">shr EAQ</td><td>0</td><td>01101</td><td>10101</td><td>000</td></tr>
+<tr class="hl"><td class="l">Product in AQ</td><td></td><td colspan="2">0110110101 = 437</td><td></td></tr>
+</table></div>
+<p class="muted small">Source: Mano Table 10-2 · Darshan slide 8</p>

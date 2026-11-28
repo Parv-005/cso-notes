@@ -1,0 +1,12 @@
+<h2 id="s11"><span class="num">11</span>Useful extras <span class="beyond-tag">beyond syllabus</span></h2>
+<div class="box beyond"><div class="box-t">Real chips for each block</div>
+<p>The Mano blocks match well-known Intel support chips. Naming them in an answer shows you know the hardware exists:
+<b>8255</b> programmable peripheral interface (the two-port interface of Fig. 1.3), <b>8251</b> USART (the UART of Fig. 3.2), <b>8259</b> programmable
+interrupt controller (the parallel priority unit of Fig. 7.3, with its own interrupt and mask registers), and <b>8237</b> DMA controller (Fig. 8.2, four
+channels with priority).</p></div>
+<div class="box beyond"><div class="box-t">Interrupt latency</div>
+<p>Interrupt latency is the time from the interrupt request to the first instruction of the service routine: finishing the current instruction + the
+interrupt cycle + the initial housekeeping. It is why hardware vectors (no polling) and hardware register saving matter for fast devices.</p></div>
+<div class="box beyond"><div class="box-t">Modern versions</div>
+<p>RS-232 serial ports used exactly the start/stop format of Fig. 3.1, and USB and PCIe are fast serial links. PCIe devices are <b>bus masters</b>: they do
+their own DMA. They also signal interrupts as memory writes (MSI) instead of using a request line.</p></div>

@@ -1,0 +1,38 @@
+<h2 id="s9"><span class="num">9</span>Decimal arithmetic operations</h2>
+<p>The algorithms for decimal data are the binary algorithms with the microoperation symbols read differently (Mano Sec. 10-7; not in the class slides,
+but named in the syllabus).</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbol</th><th>Meaning for BCD data</th></tr>
+<tr><td><code>A ← A + B</code></td><td>add decimal numbers, sum into A</td></tr>
+<tr><td><code>B̄</code></td><td><b>9's</b> complement of B</td></tr>
+<tr><td><code>A ← A + B̄ + 1</code></td><td>A plus 10's complement of B (= A − B)</td></tr>
+<tr><td><code>Q<sub>L</sub> ← Q<sub>L</sub> + 1</code></td><td>increment the BCD digit Q<sub>L</sub> (a decimal counter goes 0000 … 1001 → 0000)</td></tr>
+<tr><td><code>dshr A</code>, <code>dshl A</code></td><td>decimal shift by one whole digit (4 bits): 7860 → dshr → 0786</td></tr>
+</table></div>
+<p class="muted small">Source: Mano Table 10-5</p>
+
+<h3 id="s9-1">9.1 Addition and subtraction: three ways</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Method</th><th>How</th><th>Trade-off</th></tr>
+<tr><td><b>Parallel</b></td><td>one BCD adder per digit; all digits added together in one microoperation</td><td>fastest, most adders</td></tr>
+<tr><td><b>Digit-serial, bit-parallel</b></td><td>one BCD adder shared; digits shifted through one at a time (4 bits of a digit in parallel); k digits = k microoperations</td><td>less hardware, slower</td></tr>
+<tr><td><b>All serial</b></td><td>one full adder; bits shifted one at a time; after each 4 bits, if the sum ≥ 1010 add 0110 and pass a carry</td><td>least hardware, slowest</td></tr>
+</table></div>
+<p>Signed-magnitude decimal numbers use the algorithm of Fig. 2.2; signed-10's complement numbers use the 2's complement algorithm with a decimal unit (Fig. 8.2).</p>
+
+<h3 id="s9-2">9.2 Multiplication</h3>
+<p>A multiplier digit is 0–9, so the multiplicand is <b>added to the partial product as many times as the digit's value</b>. Registers A, B, Q hold 4 digits
+each; <b>Ae</b> is an extra digit on A for the temporary overflow, <b>Be</b> an extra digit on B used to form the 9's complement in division, and
+<b>Q<sub>L</sub></b> is the low digit of Q (can be incremented or decremented).</p>
+{{fig:F17|Fig. 9.1 — Decimal multiplication: while Q<sub>L</sub> ≠ 0, add B and decrement Q<sub>L</sub>; then dshr AQ; repeat for all k digits.|Mano Fig. 10-22 (not in class slides)}}
+
+<h3 id="s9-3">9.3 Division (restoring)</h3>
+<ol>
+<li>Check for overflow; <code>Qs ← As ⊕ Bs</code>, <code>SC ← k</code>, <code>Be ← 0</code>.</li>
+<li><code>dshl AQ</code> (top digit into Ae).</li>
+<li>Subtract the divisor: <code>EA ← A + B̄ + 1</code>.</li>
+<li>While E = 1 (A ≥ B): <code>Q<sub>L</sub> ← Q<sub>L</sub> + 1</code> and subtract again.</li>
+<li>When E = 0 (went negative): restore <code>A ← A + B</code>. Q<sub>L</sub> now holds the number of successful subtractions = the quotient digit.</li>
+<li><code>SC ← SC − 1</code>; repeat k times. Quotient in Q, remainder in A.</li>
+</ol>
+<p><b>Decimal floating point</b> uses the procedures of section 7, with the decimal multiply and divide above for the mantissas.</p>

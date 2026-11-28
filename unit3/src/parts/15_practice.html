@@ -1,0 +1,105 @@
+<h2 id="s15"><span class="num">15</span>Practice questions (a step harder than the PYQs)</h2>
+<p>Same pattern as the papers, with different numbers or one extra twist. Try each one on paper before opening the answer. P6 and P7 are the GTU questions
+listed in the Darshan slides.</p>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P1</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Multiply (−13) × (+11) using Booth's algorithm with 5-bit registers. Show every step and verify the result.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>BR = −13 = <b>10011</b>, B̄R̄ + 1 = 01101; QR = +11 = <b>01011</b>. Expected −143.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Q<sub>n</sub>Q<sub>n+1</sub></th><th class="l">Operation</th><th>AC</th><th>QR</th><th>Q<sub>n+1</sub></th><th>SC</th></tr>
+<tr><td></td><td class="l">Initial</td><td>00000</td><td>01011</td><td>0</td><td>101</td></tr>
+<tr><td>1 0</td><td class="l">Subtract BR (+01101)</td><td>01101</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>00110</td><td>10101</td><td>1</td><td>100</td></tr>
+<tr><td>1 1</td><td class="l">ashr</td><td>00011</td><td>01010</td><td>1</td><td>011</td></tr>
+<tr><td>0 1</td><td class="l">Add BR (+10011)</td><td>10110</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>11011</td><td>00101</td><td>0</td><td>010</td></tr>
+<tr><td>1 0</td><td class="l">Subtract BR (+01101), carry dropped</td><td>01000</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>00100</td><td>00010</td><td>1</td><td>001</td></tr>
+<tr><td>0 1</td><td class="l">Add BR (+10011)</td><td>10111</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>11011</td><td>10001</td><td>0</td><td>000</td></tr>
+<tr class="hl"><td></td><td class="l">Product AC QR</td><td colspan="2">1101110001</td><td></td><td></td></tr>
+</table></div>
+<p class="answer-line">2's complement of 1101110001 = 0010001111 = 143 → −143 ✓. Note four arithmetic steps: the multiplier 01011 alternates, so Booth saves little here.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P2</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>(a) Divide 1110 by 0011 by the restoring method using 4-bit registers. (b) With the same registers, would the dividend 0110 0000 divided by 0101 cause a
+divide overflow? Why?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) B = 0011, B̄ + 1 = 1101, AQ = 0000 1110, SC = 4.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Step</th><th class="l">Operation</th><th>E</th><th>A</th><th>Q</th></tr>
+<tr><td>1</td><td class="l">shl → 0001 1100; A + 1101 = 1110, E = 0 → restore, Q<sub>n</sub> = 0</td><td>0</td><td>0001</td><td>1100</td></tr>
+<tr><td>2</td><td class="l">shl → 0011 1000; A + 1101 = 1 0000, E = 1 → Q<sub>n</sub> = 1</td><td>1</td><td>0000</td><td>1001</td></tr>
+<tr><td>3</td><td class="l">shl → 0001 0010; A + 1101 = 1110, E = 0 → restore</td><td>0</td><td>0001</td><td>0010</td></tr>
+<tr><td>4</td><td class="l">shl → 0010 0100; A + 1101 = 1111, E = 0 → restore</td><td>0</td><td>0010</td><td>0100</td></tr>
+<tr class="hl"><td></td><td class="l">Result</td><td></td><td>R = 0010</td><td>Q = 0100</td></tr>
+</table></div>
+<p>Quotient 4, remainder 2 (14 = 3 × 4 + 2 ✓).</p>
+<p>(b) Yes. The high half A = 0110 (6) ≥ B = 0101 (5), so the quotient (96 ÷ 5 = 19) needs 5 bits and cannot fit in the 4-bit Q → DVF ← 1.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P3</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Add 579 + 248 in BCD, showing every correction. Then compute 427 − 158 using the 10's complement method.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<pre>          5     7     9
+       0101  0111  1001
+     + 0010  0100  1000
+units:  9 + 8 = 17 → 1 0001 (K = 1)  + 0110 → 0111, carry 1
+tens:   7 + 4 + 1 = 12 → 1100 (Z8Z4) + 0110 → 1 0010 → 2, carry 1
+hund.:  5 + 2 + 1 = 8  → 1000         no correction
+result: 1000 0010 0111 = 827 ✓</pre>
+<p>427 − 158: 9's complement of 158 = 841, +1 = 842; 427 + 842 = 1269 → discard the end carry → <b>269</b> ✓. (The end carry means the result is positive.)</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P4</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>With 4-bit fraction mantissas, add (a) 0.1101 × 2<sup>3</sup> + 0.1011 × 2<sup>1</sup> and (b) 0.1101 × 2<sup>2</sup> + 0.1010 × 2<sup>2</sup>.
+Name each step of the floating-point algorithm you use.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) <b>Zeros:</b> none. <b>Align:</b> exponents 3 &gt; 1, shift the second mantissa right twice: 0.1011 → 0.0010(11) → 0.0010 × 2<sup>3</sup> (two low bits lost).
+<b>Add:</b> 0.1101 + 0.0010 = 0.1111. <b>Normalize:</b> A1 = 1, nothing to do → <b>0.1111 × 2<sup>3</sup></b>.</p>
+<p>(b) Exponents equal, no alignment. Add: 0.1101 + 0.1010 = <b>1</b>.0111 → E = 1 = mantissa overflow. Normalize: shr A, A1 ← E, a ← a + 1 →
+<b>0.1011 × 2<sup>3</sup></b> (one low bit lost). Check: 3.25 + 2.5 = 5.75 ≈ 0.1011 × 8 = 5.5 (error from the dropped bit).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P5</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Exponents are stored with a bias of 64. Multiply (0.1100 × 2<sup>3</sup>) × (0.1010 × 2<sup>−1</sup>), showing the stored exponents at every step.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<ol>
+<li>Stored exponents: b = 3 + 64 = 67, q = −1 + 64 = 63. Neither operand is zero.</li>
+<li>a ← q = 63; a ← a + b = 130; a ← a − bias = 66 (actual exponent 2).</li>
+<li>Mantissas: 0.1100 × 0.1010 = 0.01111000.</li>
+<li>Normalize: A1 = 0 → shl AQ, a ← 65 → 0.1111000, actual exponent 1.</li>
+</ol>
+<p class="answer-line">Product = 0.1111 × 2<sup>1</sup> = 1.875 = 6 × 0.3125 ✓ (stored exponent 65).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P6 · GTU</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Develop an algorithm for multiplication of two binary numbers which are stored in floating-point representation.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>This is section 7.5: the four parts (check zeros → add exponents and subtract bias → multiply mantissas by shift-add → normalize with at most one left shift),
+Fig. 7.3, and the register configuration Fig. 7.1. Add the P5 numbers as the example.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P7 · GTU</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Draw the flowchart of the hardware multiplication algorithm and explain it. Multiply 23 × 19 with it.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Section 3: hardware Fig. 3.1, flowchart Fig. 3.2, the four steps, and the register table of 3.3 (product AQ = 0110110101 = 437).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P8</span><span class="chip warn">3 marks</span></div>
+<div class="pyq-q"><p>How many AND gates and adders does an array multiplier need for a 4-bit × 4-bit multiplication, and how many product bits does it give?
+Why is it faster than Booth's method?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>16 AND gates, three 4-bit adders, 8 product bits. It is combinational: all partial products are formed at once and summed in one pass through the adders,
+while Booth needs n sequential add/shift cycles controlled by SC.</p>
+</div></details></div>

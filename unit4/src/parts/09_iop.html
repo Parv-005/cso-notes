@@ -1,0 +1,27 @@
+<h2 id="s9"><span class="num">9</span>Input-output processor (IOP)</h2>
+<p class="muted small">Not named in the syllabus, but in the class slides (29–30), the Darshan slides (19–20) and the GTU question list. Read it once.</p>
+<div class="box def"><div class="box-t">Definition — IOP (channel)</div>
+<p>An <b>input-output processor</b> is a processor <b>with direct memory access capability</b> that communicates with the I/O devices, so that the CPU is
+relieved of I/O work. In IBM machines it is called a <b>channel</b>. The computer is then divided into three modules: memory, CPU and IOP.</p></div>
+{{fig:F22|Fig. 9.1 — Block diagram of a computer with an I/O processor.|Mano Fig. 11-19 · Ch11 slides, slide 29 · Darshan slide 19}}
+<ul>
+<li>The memory talks to both the CPU and the IOP over the <b>memory bus</b>; the IOP talks to the peripherals over a separate <b>I/O bus</b>.</li>
+<li>The IOP fetches and executes its own instructions, a <b>channel program</b> stored in memory, made of <b>channel command words (CCWs)</b>. Each CCW gives the
+parameters for one device operation and data transfer.</li>
+<li>The IOP accesses memory by <b>cycle stealing</b>. It also does code conversion, formatting and error checking.</li>
+<li>The CPU starts the IOP with an I/O instruction; after that the IOP works <b>independently</b> and interrupts the CPU when done.</li>
+</ul>
+{{fig:F23|Fig. 9.2 — CPU–IOP communication.|Mano Fig. 11-20 · Ch11 slides, slide 30 · Darshan slide 20}}
+<ol>
+<li>The CPU sends an instruction to <b>test the IOP path</b>; the IOP writes a <b>status word</b> into memory.</li>
+<li>If the status is OK, the CPU sends <b>start I/O</b>. The IOP reads its program from memory and does the transfers using DMA, then prepares a status report.
+Meanwhile the CPU continues with another program.</li>
+<li>When the transfer is complete the IOP <b>interrupts the CPU</b>. The CPU requests the status; the IOP writes the status word to memory; the CPU checks it
+for a correct transfer and continues.</li>
+</ol>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>DMA controller</th><th>IOP</th></tr>
+<tr><td>Instructions</td><td>None; only registers loaded by the CPU</td><td>Executes its own channel program</td></tr>
+<tr><td>Work done</td><td>Moves one block, then interrupts</td><td>Handles many devices and many transfers, code conversion, error checks</td></tr>
+<tr><td>CPU set-up per transfer</td><td>Address, count, mode for each block</td><td>One start instruction for a whole program of transfers</td></tr>
+</table></div>

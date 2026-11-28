@@ -1,0 +1,34 @@
+<h2 id="s4"><span class="num">4</span>First-in, first-out (FIFO) buffer</h2>
+<div class="box def"><div class="box-t">Definition — FIFO buffer</div>
+<p>A <b>FIFO buffer</b> is a memory unit in which the item that goes in first comes out first. It has separate input and output terminals, and it can
+<b>accept data at one rate and deliver it at another</b>, always in the order it came in.</p></div>
+<p><b>Why it is useful in asynchronous transfer:</b> placed between two units, it absorbs the speed difference. A slow source fills it slowly and the fast
+destination empties it quickly. A fast source that sends in bursts fills it, and the slow destination empties it between bursts.</p>
+
+{{fig:F9|Fig. 4.1 — Circuit diagram of a 4 × 4 FIFO buffer: four 4-bit registers R1–R4 and four control flip-flops F1–F4. Gate i clocks Ri, sets Fi and resets F(i−1).|Mano Fig. 11-9 · Ch11 slides, slide 16}}
+
+<h3 id="s4-1">4.1 Parts</h3>
+<ul>
+<li><b>Four 4-bit registers R1–R4</b> hold up to four words of 4 bits. More bits per word = wider registers; more words = more registers.</li>
+<li><b>Control register</b> of four flip-flops <b>F1–F4</b>, one per register. <b>Fi = 1</b> means Ri holds valid data; <b>Fi = 0</b> means Ri is empty.</li>
+<li>An AND gate per stage generates the clock for Ri: clock(R1) = Insert · F1′, clock(Ri) = F(i−1) · Fi′ for i = 2, 3, and clock(R4) = F3 · F4′ · Delete′.</li>
+<li><b>Master clear</b> resets all flip-flops to 0 (FIFO empty).</li>
+</ul>
+
+<h3 id="s4-2">4.2 Working</h3>
+<ol>
+<li><b>Ripple-through rule:</b> whenever <b>Fi = 1 and F(i+1) = 0</b>, a clock is generated that loads R(i+1) from Ri, <b>sets F(i+1)</b> and <b>resets Fi</b>.
+So the data and its flag move one place to the right, and keep moving towards the output while there are empty registers ahead. They stop at a register
+whose next flag is 1, or at R4.</li>
+<li><b>Insert (input side):</b> <b>Input ready = F1′</b>, i.e. R1 empty. The source puts a word on the input lines and raises <b>Insert</b>; this clocks R1 and
+sets F1, so input ready goes to 0 (busy). As soon as the word ripples into R2, F1 is cleared and input ready returns to 1. If the FIFO is full, F1 stays 1
+and input ready stays 0.</li>
+<li><b>Delete (output side):</b> <b>Output ready = F4</b>, i.e. R4 holds valid data. The destination takes the word and raises <b>Delete</b>, which resets F4
+(output ready = 0). Only after Delete returns to 0 can the word in R3 move into R4. If the FIFO is empty, F4 stays 0.</li>
+</ol>
+<div class="box key"><div class="box-t">The two control pairs are handshakes</div>
+<p><b>Input ready + Insert</b> form a <b>destination-initiated</b> handshake pair (the FIFO says it is ready, then the source inserts).
+<b>Output ready + Delete</b> form a <b>source-initiated</b> handshake pair (the FIFO says data is valid, then the destination deletes).</p></div>
+<div class="box ex"><div class="box-t">Example — one word into an empty FIFO</div>
+<p>F1F2F3F4 = 0000. Insert word W: R1 ← W, F = 1000. Since F1 = 1 and F2 = 0: R2 ← W, F = 0100 (input ready is 1 again). Then F = 0010, then 0001: W
+sits in R4 and output ready = 1. A second word inserted now ripples only to R3 (F = 0011), because F4 = 1 blocks it.</p></div>

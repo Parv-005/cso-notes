@@ -1,0 +1,68 @@
+<h2 id="s4"><span class="num">4</span>Booth multiplication algorithm</h2>
+<div class="box def"><div class="box-t">Definition — Booth algorithm</div>
+<p>Booth's algorithm multiplies two binary integers in <b>signed-2's complement</b> representation. It needs no separate sign handling, and it saves
+additions by treating a whole string of 1s in the multiplier as one subtraction and one addition.</p></div>
+
+<h3 id="s4-1">4.1 Principle</h3>
+<ul>
+<li>A <b>string of 0s</b> in the multiplier needs no addition, only shifting.</li>
+<li>A <b>string of 1s</b> from bit weight 2<sup>k</sup> down to 2<sup>m</sup> equals <b>2<sup>k+1</sup> − 2<sup>m</sup></b>.</li>
+<li>Example: 001110 (+14) has 1s from 2<sup>3</sup> to 2<sup>1</sup> (k = 3, m = 1), so 14 = 2<sup>4</sup> − 2<sup>1</sup> = 16 − 2 and
+<code>M × 14 = M × 2<sup>4</sup> − M × 2<sup>1</sup></code>: shift M left four times and subtract M shifted left once. Two operations instead of three additions.</li>
+<li>So, scanning the multiplier from the right: at the <b>first 1</b> of a string <b>subtract</b> the multiplicand; at the <b>first 0 after</b> a string
+<b>add</b> it; inside a string only shift. The same rule works when the multiplier is negative.</li>
+</ul>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Q<sub>n</sub> Q<sub>n+1</sub></th><th>Meaning</th><th>Action</th></tr>
+<tr><td><b>1 0</b></td><td>first 1 of a string of 1s</td><td><code>AC ← AC + B̄R̄ + 1</code> (subtract BR), then ashr</td></tr>
+<tr><td><b>0 1</b></td><td>first 0 after a string of 1s</td><td><code>AC ← AC + BR</code> (add BR), then ashr</td></tr>
+<tr><td><b>0 0</b></td><td>inside a string of 0s</td><td>ashr only</td></tr>
+<tr><td><b>1 1</b></td><td>inside a string of 1s</td><td>ashr only</td></tr>
+</table></div>
+
+<h3 id="s4-2">4.2 Hardware</h3>
+{{fig:F6|Fig. 4.1 — Hardware for Booth's algorithm. No separate sign flip-flops; an extra flip-flop Q<sub>n+1</sub> sits to the right of QR.|Mano Fig. 10-7 · Ch10 slides, slide 17}}
+
+<h3 id="s4-3">4.3 Algorithm</h3>
+{{fig:F7|Fig. 4.2 — Booth algorithm for multiplying signed-2's complement numbers.|Mano Fig. 10-8 · Ch10 slides, slide 18 · Darshan slide 10}}
+<ol>
+<li>Multiplicand in BR, multiplier in QR. <code>AC ← 0</code>, <code>Q<sub>n+1</sub> ← 0</code>, <code>SC ← n</code> (n = number of bits <b>including</b> sign).</li>
+<li>Look at Q<sub>n</sub>Q<sub>n+1</sub>: <b>10</b> → subtract BR; <b>01</b> → add BR; <b>00 / 11</b> → nothing.</li>
+<li><code>ashr (AC &amp; QR)</code>: AC, QR and Q<sub>n+1</sub> shift right as one unit, the <b>sign bit of AC is copied</b>, Q<sub>n</sub> drops into Q<sub>n+1</sub>.
+<code>SC ← SC − 1</code>.</li>
+<li>Repeat n times. The 2n-bit <b>product is in AC QR</b>, already in 2's complement.</li>
+</ol>
+
+<h3 id="s4-4">4.4 Worked example — (−9) × (−13) = +117</h3>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Q<sub>n</sub>Q<sub>n+1</sub></th><th class="l">BR = 10111, B̄R̄ + 1 = 01001</th><th>AC</th><th>QR</th><th>Q<sub>n+1</sub></th><th>SC</th></tr>
+<tr><td></td><td class="l">Initial</td><td>00000</td><td>10011</td><td>0</td><td>101</td></tr>
+<tr><td>1 0</td><td class="l">Subtract BR</td><td class="add">01001</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l"></td><td>01001</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>00100</td><td>11001</td><td>1</td><td>100</td></tr>
+<tr><td>1 1</td><td class="l">ashr</td><td>00010</td><td>01100</td><td>1</td><td>011</td></tr>
+<tr><td>0 1</td><td class="l">Add BR</td><td class="add">10111</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l"></td><td>11001</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>11100</td><td>10110</td><td>0</td><td>010</td></tr>
+<tr><td>0 0</td><td class="l">ashr</td><td>11110</td><td>01011</td><td>0</td><td>001</td></tr>
+<tr><td>1 0</td><td class="l">Subtract BR</td><td class="add">01001</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l"></td><td>00111</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>00011</td><td>10101</td><td>1</td><td>000</td></tr>
+<tr class="hl"><td></td><td class="l">Product in AC QR</td><td colspan="2">0001110101 = +117</td><td></td><td></td></tr>
+</table></div>
+<p class="muted small">Source: Mano Table 10-3 · Ch10 slides, slide 19 · Darshan slide 9</p>
+
+<div class="box key"><div class="box-t">Advantages over the shift-add method</div>
+<ul>
+<li>Works directly on signed-2's complement numbers: positive and negative operands are treated the same, no sign comparison or correction.</li>
+<li>Fewer additions/subtractions when the multiplier has long runs of 1s (and runs of 0s cost only shifts).</li>
+<li>Uses the same simple hardware (complementer, adder, shift register).</li>
+</ul>
+<p>Drawback: an alternating multiplier like 0101… gives an add or subtract on almost every step — no saving.</p></div>
+<div class="box warn"><div class="box-t">Common mistakes</div>
+<ul>
+<li>Using a <b>logical</b> shift. ashr copies the AC sign bit: 11001 → <b>1</b>1100, not 01100.</li>
+<li>Choosing n too small. ±13 and ±15 need 5 bits (range −16 … +15). n is also the number of iterations.</li>
+<li>Forgetting that the bit shifted out of AC goes into the <b>left</b> of QR, and the bit shifted out of QR goes into Q<sub>n+1</sub>.</li>
+<li>Keeping the carry out of the sign position during add/subtract — discard it.</li>
+</ul></div>

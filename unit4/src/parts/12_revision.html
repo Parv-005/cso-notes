@@ -1,0 +1,62 @@
+<h2 id="s12"><span class="num">12</span>One-page revision sheet</h2>
+<div class="grid2">
+<div class="box key"><div class="box-t">I/O interface</div>
+<ul class="small">
+<li>Needed for 4 differences: signals, speed, data format, operating modes. Does conversion, synchronization, device selection.</li>
+<li>I/O bus = data + address + control; interface decodes its address; commands: control, status, data output, data input.</li>
+<li>Isolated: separate I/O RD/WR lines, own address space, IN/OUT instructions. Memory-mapped: shared space, LOAD/STORE work on I/O, less memory range.</li>
+<li>Example interface: ports A, B, control, status; CS + RS1 RS0 select (00 A, 01 B, 10 control, 11 status).</li>
+</ul></div>
+<div class="box key"><div class="box-t">Asynchronous transfer</div>
+<ul class="small">
+<li>No common clock → control signals say when data is valid. Two ways: strobe, handshaking.</li>
+<li>Strobe: 1 line; source-initiated (memory write) or destination-initiated (memory read); no confirmation.</li>
+<li>Handshake: 2 lines. Source: data valid ↑, data accepted ↑, data valid ↓, data accepted ↓. Destination: ready for data ↑, data valid ↑, ready ↓, data valid ↓.</li>
+<li>Rate set by slower unit; timeout catches a dead unit.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Serial / UART / FIFO</div>
+<ul class="small">
+<li>Frame: idle 1, start bit 0, character bits, stop bit(s) 1. 10 char/s × 11 bits = 110 baud.</li>
+<li>UART: transmitter, receiver, control (baud, bits, parity, stop bits), status (flags, parity/framing/overrun errors); double buffered.</li>
+<li>FIFO 4×4: Fi = 1 → Ri full. Fi = 1 and Fi+1 = 0 → shift right. Input ready = F1′, output ready = F4. Insert/input ready = destination-initiated pair; output ready/delete = source-initiated pair.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Modes of transfer</div>
+<ul class="small">
+<li>Programmed: CPU polls flag: read status → check flag → read data; 1 µs check vs 100 bytes/s = 10,000 checks per byte.</li>
+<li>Interrupt-initiated: interface interrupts when ready; push PC, ISR, return. Vectored (source gives address) vs non-vectored (fixed address).</li>
+<li>DMA: CPU gives address + count; device ↔ memory directly.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Interrupts</div>
+<ul class="small">
+<li>Interrupt ≠ subroutine: started by signal, address from hardware, saves PC + PSW.</li>
+<li>Checked only at end of instruction, only if IEN = 1.</li>
+<li>Types: external (I/O, timer, power failure; asynchronous), internal/trap (overflow, ÷0, bad op code; synchronous), software (supervisor call).</li>
+<li>Interrupt cycle: SP ← SP − 1, M[SP] ← PC, INTACK ← 1, PC ← VAD, IEN ← 0.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Priority interrupt</div>
+<ul class="small">
+<li>Polling: one branch address, test in order; flexible, cheap, slow.</li>
+<li>Daisy chain: highest priority nearest CPU; INTACK enters PI of device 1; requesting device with PI = 1 → PO = 0, puts VAD. Enable = PI·RF, PO = PI·RF′.</li>
+<li>Parallel: interrupt reg AND mask reg → encoder → xy (VAD = 000000xy), IST; IST·IEN → INT; INTACK enables buffer.</li>
+<li>4-input: x = I0′I1′, y = I0′I1 + I0′I2′. 3-input: x = I0′I1′, y = I0′I1. IST = OR of inputs.</li>
+<li>Initial: clear lower masks, IST ← 0, save regs, IEN ← 1. Final: IEN ← 0, restore regs, clear int bit, set lower masks, restore PC + IEN ← 1.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">DMA</div>
+<ul class="small">
+<li>BR → CPU floats address, data, RD, WR (high impedance) → BG.</li>
+<li>Registers: address (+1 each word), word count (−1, test 0), control (mode). DS, RS select them; RD/WR inputs when BG = 0, outputs when BG = 1.</li>
+<li>Init: start address, count, mode, start. Transfer: DMA request → BR → BG → address + RD/WR + DMA ack → word moves → update → WC = 0 → interrupt.</li>
+<li>Burst (whole block) vs cycle stealing (one word, one memory cycle). Multi-channel: request waits, priority among channels.</li>
+</ul></div>
+<div class="box key"><div class="box-t">IOP</div>
+<ul class="small">
+<li>Processor with DMA capability; runs a channel program of CCWs from memory; uses cycle stealing.</li>
+<li>CPU: test path → start I/O → continue → (interrupt) → request status → check status word.</li>
+</ul></div>
+</div>

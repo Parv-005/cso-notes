@@ -1,0 +1,125 @@
+<h2 id="s14"><span class="num">14</span>Previous-year questions, solved</h2>
+<p>Every Unit-3 question from the papers in the folder, grouped by type. Answers are written the way they should be written in the exam (4–5 marks each).
+Repeated questions are each answered for <b>their own numbers</b>; where the theory is identical, the first answer of the group has it in full and the later
+ones say what to copy.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Paper</th><th>Unit-3 questions (all in Q3, attempt any two)</th></tr>
+<tr><td>End-sem July 2026 (summer)</td><td>Q3(a) purpose of Booth + example · Q3(b) floating-point operations with register configuration · Q3(c) array multiplier, design 2×2</td></tr>
+<tr><td>End-sem Nov–Dec 2025</td><td>Q3(a) Booth with flowchart, (−9) × (6) in 5 bits · Q3(b) restoring division 11010 ÷ 101 · Q3(c) fixed-point vs floating-point arithmetic</td></tr>
+<tr><td>End-sem Nov–Dec 2024 (ITITC07)</td><td>Q3(a) Booth, advantages, example · Q3(b) array multiplier 3-bit × 4-bit · Q3(c) division algorithm in hardware, basic steps</td></tr>
+<tr><td>End-sem Dec 2021 (ITITC07)</td><td>Q3(a) signed-magnitude add/subtract flowchart + hardware · Q3(b) Booth (+15) × (−13) · Q3(c) BCD adder and subtractor</td></tr>
+</table></div>
+<p class="muted small">The mid-sem papers (2021, 2024, Sep 2025, June 2026) cover only Units 1–2 and have no Unit-3 questions.</p>
+
+<!-- ===================================================================== 14.1 -->
+<h3 id="s14-1">14.1 Booth multiplication algorithm</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q3(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain the Booth multiplication algorithm for signed numbers in computer architecture. What advantages does it provide over traditional methods?
+Illustrate your answer with a brief example.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Booth's algorithm</b> multiplies two binary integers in <b>signed-2's complement</b> form. It is based on two facts:</p>
+<ul>
+<li>a string of 0s in the multiplier needs only shifting;</li>
+<li>a string of 1s from weight 2<sup>k</sup> to 2<sup>m</sup> equals 2<sup>k+1</sup> − 2<sup>m</sup>. E.g. 001110 = 14 = 2<sup>4</sup> − 2<sup>1</sup>, so
+M × 14 = M·2<sup>4</sup> − M·2<sup>1</sup>: one subtraction and one addition instead of three additions.</li>
+</ul>
+<p>So the multiplicand is <b>subtracted</b> at the first 1 of a string and <b>added</b> at the first 0 after it.</p>
+<p><b>Hardware</b> (draw Fig. 4.1): BR = multiplicand, AC = partial product, QR = multiplier, an extra flip-flop Q<sub>n+1</sub> to the right of QR, a
+complementer + parallel adder, and sequence counter SC.</p>
+<p><b>Algorithm</b> (draw Fig. 4.2):</p>
+<ol>
+<li>AC ← 0, Q<sub>n+1</sub> ← 0, SC ← n.</li>
+<li>Inspect Q<sub>n</sub>Q<sub>n+1</sub>: 10 → AC ← AC + B̄R̄ + 1; 01 → AC ← AC + BR; 00 / 11 → no arithmetic.</li>
+<li>Arithmetic shift right AC, QR, Q<sub>n+1</sub>; SC ← SC − 1.</li>
+<li>If SC ≠ 0 go to 2; else the product is in AC QR.</li>
+</ol>
+<p><b>Advantages over the traditional (shift-add) method</b></p>
+<ul>
+<li>Works directly on signed-2's complement numbers — no separate sign handling or correction.</li>
+<li>Fewer additions/subtractions when the multiplier has runs of 1s; runs of 0s cost only shifts.</li>
+<li>Same simple hardware: complementer, adder, shift register.</li>
+</ul>
+<p><b>Example: (+7) × (−3), n = 4.</b> BR = 0111, B̄R̄ + 1 = 1001, QR = −3 = 1101.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Q<sub>n</sub>Q<sub>n+1</sub></th><th class="l">Operation</th><th>AC</th><th>QR</th><th>Q<sub>n+1</sub></th><th>SC</th></tr>
+<tr><td></td><td class="l">Initial</td><td>0000</td><td>1101</td><td>0</td><td>100</td></tr>
+<tr><td>1 0</td><td class="l">Subtract BR (+1001)</td><td>1001</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>1100</td><td>1110</td><td>1</td><td>011</td></tr>
+<tr><td>0 1</td><td class="l">Add BR (+0111)</td><td>0011</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>0001</td><td>1111</td><td>0</td><td>010</td></tr>
+<tr><td>1 0</td><td class="l">Subtract BR (+1001)</td><td>1010</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>1101</td><td>0111</td><td>1</td><td>001</td></tr>
+<tr><td>1 1</td><td class="l">ashr</td><td>1110</td><td>1011</td><td>1</td><td>000</td></tr>
+<tr class="hl"><td></td><td class="l">Product AC QR</td><td colspan="2">11101011</td><td></td><td></td></tr>
+</table></div>
+<p class="answer-line">11101011 is negative; its 2's complement is 00010101 = 21, so the product is −21 = 7 × (−3) ✓.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q3(a)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>With a flowchart, explain Booth's multiplication algorithm. Perform Booth's multiplication for (−9) × (6) using 5-bit binary numbers. Show all steps.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Theory:</b> purpose, principle, hardware and the four steps exactly as in the 2024 answer above. Draw the <b>flowchart (Fig. 4.2)</b> large — it is
+asked by name here — and write the Q<sub>n</sub>Q<sub>n+1</sub> rule table next to it.</p>
+<p><b>Numerical.</b> n = 5. Multiplicand BR = −9: 9 = 01001 → <b>BR = 10111</b>, B̄R̄ + 1 = 01001. Multiplier QR = +6 = <b>00110</b>. Expected −54.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Q<sub>n</sub>Q<sub>n+1</sub></th><th class="l">Operation</th><th>AC</th><th>QR</th><th>Q<sub>n+1</sub></th><th>SC</th></tr>
+<tr><td></td><td class="l">Initial</td><td>00000</td><td>00110</td><td>0</td><td>101</td></tr>
+<tr><td>0 0</td><td class="l">ashr</td><td>00000</td><td>00011</td><td>0</td><td>100</td></tr>
+<tr><td>1 0</td><td class="l">Subtract BR (+01001)</td><td>01001</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>00100</td><td>10001</td><td>1</td><td>011</td></tr>
+<tr><td>1 1</td><td class="l">ashr</td><td>00010</td><td>01000</td><td>1</td><td>010</td></tr>
+<tr><td>0 1</td><td class="l">Add BR (+10111)</td><td>11001</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>11100</td><td>10100</td><td>0</td><td>001</td></tr>
+<tr><td>0 0</td><td class="l">ashr</td><td>11110</td><td>01010</td><td>0</td><td>000</td></tr>
+<tr class="hl"><td></td><td class="l">Product AC QR</td><td colspan="2">1111001010</td><td></td><td></td></tr>
+</table></div>
+<p class="answer-line">2's complement of 1111001010 = 0000110110 = 54, so the product is −54 = (−9) × 6 ✓.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q3(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Multiply (+15) and (−13) using the Booth multiplication algorithm. Show each step.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>State the rule in two lines (10 → subtract BR, 01 → add BR, 00/11 → nothing, then ashr AC QR Q<sub>n+1</sub>, n times) and draw Fig. 4.2 if time allows.</p>
+<p>n = 5 (range −16 … +15). <b>BR = +15 = 01111</b>, B̄R̄ + 1 = 10001. <b>QR = −13</b>: 13 = 01101 → 2's complement = <b>10011</b>. Expected −195.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Q<sub>n</sub>Q<sub>n+1</sub></th><th class="l">Operation</th><th>AC</th><th>QR</th><th>Q<sub>n+1</sub></th><th>SC</th></tr>
+<tr><td></td><td class="l">Initial</td><td>00000</td><td>10011</td><td>0</td><td>101</td></tr>
+<tr><td>1 0</td><td class="l">Subtract BR (+10001)</td><td>10001</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>11000</td><td>11001</td><td>1</td><td>100</td></tr>
+<tr><td>1 1</td><td class="l">ashr</td><td>11100</td><td>01100</td><td>1</td><td>011</td></tr>
+<tr><td>0 1</td><td class="l">Add BR (+01111), carry dropped</td><td>01011</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>00101</td><td>10110</td><td>0</td><td>010</td></tr>
+<tr><td>0 0</td><td class="l">ashr</td><td>00010</td><td>11011</td><td>0</td><td>001</td></tr>
+<tr><td>1 0</td><td class="l">Subtract BR (+10001)</td><td>10011</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>11001</td><td>11101</td><td>1</td><td>000</td></tr>
+<tr class="hl"><td></td><td class="l">Product AC QR</td><td colspan="2">1100111101</td><td></td><td></td></tr>
+</table></div>
+<p class="answer-line">2's complement of 1100111101 = 0011000011 = 195, so the product is −195 = 15 × (−13) ✓.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2026 (summer) Q3(a)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>What is the purpose of Booth's algorithm? With an example illustrate the working of Booth's algorithm.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Purpose.</b> Booth's algorithm multiplies binary integers in <b>signed-2's complement</b> representation directly: positive and negative operands
+are handled the same way with no sign correction, and strings of 1s or 0s in the multiplier need few additions (2<sup>k+1</sup> − 2<sup>m</sup> rule).</p>
+<p><b>Working:</b> hardware (Fig. 4.1), flowchart (Fig. 4.2) and steps as in the 2024 answer.</p>
+<p><b>Example: (−5) × (+3), n = 4.</b> BR = −5 = <b>1011</b>, B̄R̄ + 1 = 0101, QR = +3 = <b>0011</b>.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Q<sub>n</sub>Q<sub>n+1</sub></th><th class="l">Operation</th><th>AC</th><th>QR</th><th>Q<sub>n+1</sub></th><th>SC</th></tr>
+<tr><td></td><td class="l">Initial</td><td>0000</td><td>0011</td><td>0</td><td>100</td></tr>
+<tr><td>1 0</td><td class="l">Subtract BR (+0101)</td><td>0101</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>0010</td><td>1001</td><td>1</td><td>011</td></tr>
+<tr><td>1 1</td><td class="l">ashr</td><td>0001</td><td>0100</td><td>1</td><td>010</td></tr>
+<tr><td>0 1</td><td class="l">Add BR (+1011)</td><td>1100</td><td></td><td></td><td></td></tr>
+<tr><td></td><td class="l">ashr</td><td>1110</td><td>0010</td><td>0</td><td>001</td></tr>
+<tr><td>0 0</td><td class="l">ashr</td><td>1111</td><td>0001</td><td>0</td><td>000</td></tr>
+<tr class="hl"><td></td><td class="l">Product AC QR</td><td colspan="2">11110001</td><td></td><td></td></tr>
+</table></div>
+<p class="answer-line">2's complement of 11110001 = 00001111 = 15, so the product is −15 = (−5) × 3 ✓. Only two arithmetic operations were needed for
+the multiplier 0011 (a string of two 1s).</p>
+</div></details></div>

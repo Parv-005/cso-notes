@@ -1,0 +1,75 @@
+<h2 id="s2"><span class="num">2</span>Addition and subtraction</h2>
+
+<h3 id="s2-1">2.1 Signed-magnitude data: the rule</h3>
+<p>Mano's Table 10-1 lists all eight sign cases. Every case reduces to either <b>adding the magnitudes</b> or <b>subtracting the smaller magnitude from
+the larger</b>:</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l" rowspan="2">Operation</th><th rowspan="2">Add magnitudes</th><th colspan="3">Subtract magnitudes</th></tr>
+<tr><th>A &gt; B</th><th>A &lt; B</th><th>A = B</th></tr>
+<tr><td class="l">(+A) + (+B)</td><td>+(A + B)</td><td></td><td></td><td></td></tr>
+<tr><td class="l">(+A) + (−B)</td><td></td><td>+(A − B)</td><td>−(B − A)</td><td>+(A − B)</td></tr>
+<tr><td class="l">(−A) + (+B)</td><td></td><td>−(A − B)</td><td>+(B − A)</td><td>+(A − B)</td></tr>
+<tr><td class="l">(−A) + (−B)</td><td>−(A + B)</td><td></td><td></td><td></td></tr>
+<tr><td class="l">(+A) − (+B)</td><td></td><td>+(A − B)</td><td>−(B − A)</td><td>+(A − B)</td></tr>
+<tr><td class="l">(+A) − (−B)</td><td>+(A + B)</td><td></td><td></td><td></td></tr>
+<tr><td class="l">(−A) − (+B)</td><td>−(A + B)</td><td></td><td></td><td></td></tr>
+<tr><td class="l">(−A) − (−B)</td><td></td><td>−(A − B)</td><td>+(B − A)</td><td>+(A − B)</td></tr>
+</table></div>
+<p class="muted small">Source: Mano Table 10-1 · Ch10 slides, slide 4 · Darshan slide 4</p>
+
+<div class="box key"><div class="box-t">Rule to memorise (instead of the table)</div>
+<ul>
+<li><b>Add:</b> signs alike → add magnitudes, sign of A. Signs differ → subtract magnitudes.</li>
+<li><b>Subtract:</b> change the sign of B, then add. So signs differ → add magnitudes; signs alike → subtract magnitudes.</li>
+<li>When magnitudes are subtracted, the result takes the sign of A if A &gt; B, the complement of A's sign if A &lt; B, and <b>+</b> if A = B (so −0 never appears).</li>
+</ul></div>
+
+<h3 id="s2-2">2.2 Hardware</h3>
+{{fig:F1|Fig. 2.1 — Hardware for signed-magnitude addition and subtraction.|Mano Fig. 10-1 · Ch10 slides, slide 5}}
+<ul>
+<li><b>A, B registers</b> hold the magnitudes; <b>As, Bs</b> hold the signs.</li>
+<li><b>Complementer:</b> mode control M = 0 passes B, M = 1 gives B̄. M is also the <b>input carry</b> of the adder, so M = 1 makes the adder compute
+<code>A + B̄ + 1 = A − B</code>.</li>
+<li><b>Parallel adder:</b> sum S is loaded into A, output carry into <b>E</b>.</li>
+<li><b>AVF</b> (add-overflow flip-flop) is set when adding magnitudes produces a carry.</li>
+</ul>
+
+<h3 id="s2-3">2.3 Hardware algorithm (flowchart)</h3>
+{{fig:F2|Fig. 2.2 — Flowchart for add and subtract with signed-magnitude data. “=0” means As = Bs, “=1” means As ≠ Bs.|Mano Fig. 10-2 · Ch10 slides, slide 6 · Darshan slide 5}}
+<ol>
+<li><b>Compare signs</b> with As ⊕ Bs. For <i>add</i>: 0 → add magnitudes, 1 → subtract. For <i>subtract</i>: the other way round.</li>
+<li><b>Add magnitudes:</b> <code>EA ← A + B</code>, <code>AVF ← E</code> (a carry means overflow).</li>
+<li><b>Subtract magnitudes:</b> <code>EA ← A + B̄ + 1</code>, <code>AVF ← 0</code>, then look at E:
+<ul>
+<li><b>E = 1 → A ≥ B.</b> A already holds the correct result. If A = 0, clear As (no negative zero).</li>
+<li><b>E = 0 → A &lt; B.</b> A holds the 2's complement of the result: correct it with <code>A ← Ā</code>, <code>A ← A + 1</code>, and flip the sign <code>As ← Ās</code>.</li>
+</ul></li>
+<li>Result is in A with its sign in As.</li>
+</ol>
+<div class="box ex"><div class="box-t">Example — (+5) − (+9)</div>
+<p>Subtract, signs alike → subtract magnitudes. <code>A + B̄ + 1</code> = 0101 + 0110 + 1 = <b>0</b> 1100 → E = 0 → A &lt; B.
+2's complement of A: 1100 → 0011 + 1 = 0100 = 4; As ← complement = −. Result <b>−4</b> ✓.</p></div>
+
+<h3 id="s2-4">2.4 Signed-2's complement data</h3>
+<ul>
+<li><b>Add:</b> add the two numbers, sign bits included like any other bit; <b>discard</b> the carry out of the sign position.</li>
+<li><b>Subtract:</b> add the 2's complement of the subtrahend: <code>AC ← AC + B̄R̄ + 1</code>.</li>
+<li><b>Overflow</b> happens only when two numbers of the <i>same sign</i> are added and the result has the other sign. It is detected by XOR of the last two
+carries: <code>V = C<sub>n</sub> ⊕ C<sub>n−1</sub></code> (carry into the sign bit ⊕ carry out of it).</li>
+</ul>
+{{fig:F3|Fig. 2.3 — Hardware (left) and algorithm (right) for signed-2's complement add and subtract: each operation is one microoperation.|Mano Figs. 10-3, 10-4 · Ch10 slides, slides 9–10}}
+<div class="side">
+<pre class="calc">  (+6)  00110
++ (−9)  10111
+  ───────────
+  (−3)  11101   no overflow</pre>
+<pre class="calc">carries   0 1 . . . . . .
+  (+70)   0 1000110
++ (+80)   0 1010000
+  ─────────────────
+          1 0010110  looks negative
+V = 0 ⊕ 1 = 1  → overflow</pre>
+</div>
+<div class="box tip"><div class="box-t">Why computers use 2's complement</div>
+<p>Compare Fig. 2.2 with Fig. 2.3: signed-magnitude needs a sign comparison, a magnitude comparison and a correction step; 2's complement needs one add.
+That is why integers are stored in 2's complement, and signed-magnitude is kept only for floating-point mantissas.</p></div>
