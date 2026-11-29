@@ -39,6 +39,10 @@ mapping logic.</li>
 </table></div>
 <p class="center"><b>S1 = I1 &nbsp;&nbsp; S0 = I1I0 + I1′T &nbsp;&nbsp; L = I1′I0T</b></p>
 <p>This needs three AND gates, one OR gate and an inverter.</p>
+<div class="box warn"><div class="box-t">The class slides label this differently (Ch7 slide 19)</div>
+<p>The slides call the BR bits <b>I0 I1</b> (I0 is the left bit) and number the MUX 1 inputs so that the branch address is input 2 and SBR is input 1. Their
+equations are therefore <b>S0 = I0, S1 = I0I1 + I0′T, L = I0′I1T</b>, with JMP/CALL (true) → S1S0 = 10, RET → 01, MAP → 11. It is the same circuit
+with the names swapped. In the exam, use one version consistently and state your MUX input order; the slides' version matches what was taught in class.</p></div>
 <div class="box key"><div class="box-t">Key components of the control unit (2024 end-sem)</div>
 <ul>
 <li><b>Control memory</b> (ROM): stores the microprogram.</li>
