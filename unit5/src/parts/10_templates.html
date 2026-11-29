@@ -1,0 +1,55 @@
+<h2 id="s10"><span class="num">10</span>How to answer each question type</h2>
+<p>Unit-5 theory answers are marked on the <b>diagram</b> and on a <b>small example with numbers</b>; numericals are marked on the <b>formula and the
+working</b>. Use these skeletons.</p>
+
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 1 — “Explain / differentiate associative, direct and set-associative mapping”</div>
+<ol class="recipe">
+<li>Mapping = how main-memory words correspond to cache words; state the example (32K × 12 memory, 512 × 12 cache).</li>
+<li><b>Associative:</b> CAM stores address + data; Fig. 6.1; any word anywhere; replacement (FIFO).</li>
+<li><b>Direct:</b> tag (6) + index (9), Fig. 6.2 + 6.3; operation steps; the 02000 example; same-index conflict.</li>
+<li><b>Set-associative:</b> Fig. 6.5; two tags compared; holds 1024 words; replacement (LRU).</li>
+<li>Comparison table of 6.4. For “differentiate”, the table is the core of the answer.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 2 — “Memory hierarchy: diagram, need, benefits of cache”</div>
+<ol class="recipe">
+<li>Definition + goal (highest average speed at lowest cost).</li>
+<li>Fig. 1.1 (and the pyramid Fig. 1.2) with one line per level.</li>
+<li>Need: cost/speed/capacity trade-off table, locality of reference.</li>
+<li>Cache benefits: list of 5.4 + T<sub>e</sub> = T<sub>c</sub> + (1 − h)T<sub>m</sub> with the 200 ns example.</li>
+</ol></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 3 — “Associative memory / CAM / vs RAM / vs auxiliary”</div>
+<ol class="recipe">
+<li>Definition: accessed by content, parallel search; why (search time); cost.</li>
+<li>Block diagram Fig. 4.1: A, K, M, array; the A/K masking example.</li>
+<li>If asked for the cell circuit: Fig. 4.3 and Fig. 4.4 with the match-logic derivation.</li>
+<li>Read/write in two lines.</li>
+<li>The comparison table of 4.5 (vs RAM or vs auxiliary).</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 4 — “Virtual memory / paging”</div>
+<ol class="recipe">
+<li>Definition (illusion of large memory; dynamic hardware mapping).</li>
+<li>Address space vs memory space with the N = 1024K, M = 32K example; Fig. 8.1.</li>
+<li>Pages and blocks; virtual address = page + line; Fig. 8.4 with the 101 0101010011 translation.</li>
+<li>Presence bit → page fault; associative page table (Fig. 8.5) if marks allow.</li>
+<li>One line on page replacement (FIFO / LRU).</li>
+</ol></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 5 — Numericals</div>
+<ol class="recipe">
+<li><b>Chip count:</b> chips = total ÷ chip size; address lines = log<sub>2</sub>(total words); common lines = log<sub>2</sub>(chip words); decoded = rest; decoder k × 2<sup>k</sup>.</li>
+<li><b>Cache fields:</b> address bits → word bits → lines → index/set bits → tag; tag directory = lines × tag bits. Draw the address format bar.</li>
+<li><b>Access time:</b> write T<sub>e</sub> = T<sub>c</sub> + (1 − h)T<sub>m</sub>, substitute, box the answer with ns, and state the assumption.</li>
+<li><b>Page replacement:</b> frame table column by column; count faults.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 6 — “Main memory / address map / auxiliary memory”</div>
+<ol class="recipe">
+<li>RAM (SRAM vs DRAM) and ROM (bootstrap loader) in a few lines each.</li>
+<li>RAM and ROM chip diagrams + function table.</li>
+<li>Address map table and Fig. 2.3 connection, with how lines are split.</li>
+<li>Auxiliary: disk (tracks, sectors, seek) and tape (records, gaps, sequential).</li>
+</ol></div>
+</div>

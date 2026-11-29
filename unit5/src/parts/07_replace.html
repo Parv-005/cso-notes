@@ -1,0 +1,40 @@
+<h2 id="s7"><span class="num">7</span>Block replacement and writing into cache</h2>
+<h3 id="s7-1">7.1 Replacement policies</h3>
+<p>On a miss in an associative or set-associative cache whose place is full, one item must be removed. Common policies (Mano §12-5):</p>
+<ul>
+<li><b>Random:</b> pick any item at random. Simplest.</li>
+<li><b>FIFO:</b> remove the item that has been in the set <b>the longest</b>.</li>
+<li><b>LRU (least recently used):</b> remove the item that the CPU has <b>not used for the longest time</b>. Usually the best, and easy to implement for a
+small set with a few extra bits.</li>
+</ul>
+<h4>LRU in a two-way set-associative cache (slide 16)</h4>
+<p>Each cache word = (tag 0, data 0, U0); (tag 1, data 1, U1). <b>U<sub>i</sub> = 1</b> means item i is the least recently used one.</p>
+<ol>
+<li>Initially U0 = U1 = 1.</li>
+<li><b>Hit on item 0</b> → U1 ← 1 (item 1 is now the less recently used; U0 = 0). Hit on item 1 → U0 ← 1.</li>
+<li><b>Miss:</b> replace the item with U<sub>i</sub> = 1:
+<ul>
+<li>U0 = 1, U1 = 0 → replace (tag 0, data 0): the old word is written back if needed (M[tag 0, INDEX] ← data 0), then
+(tag 0, data 0, U0) ← (TAG, M[TAG, INDEX], 0) and U1 ← 1.</li>
+<li>U0 = 0, U1 = 1 → replace item 1 in the same way; U0 ← 1.</li>
+<li>U0 = U1 = 1 (only at the start) → either one; pick arbitrarily. U0 = U1 = 0 never happens.</li>
+</ul></li>
+</ol>
+<p>This answers the slide's question “why (tag 0, data 0) instead of (tag 1, data 1)?”: because its U bit says it is the least recently used.</p>
+
+<h3 id="s7-2">7.2 Writing into cache</h3>
+<p>A read hit does not involve main memory. A <b>write</b> can be handled in two ways:</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Write-through</th><th>Write-back (copy-back)</th></tr>
+<tr><td>On a write hit</td><td>Cache <b>and</b> main memory are written (in parallel)</td><td><b>Only the cache</b> is written; the word is marked (flag / dirty bit)</td></tr>
+<tr><td>On a write miss</td><td>Main memory is written (the block may or may not be loaded into the cache)</td><td>The block is brought into the cache and written there</td></tr>
+<tr><td>When the block is replaced</td><td>Nothing to do; memory is already up to date</td><td>The marked block must be <b>copied back</b> to main memory first</td></tr>
+<tr><td>Main memory</td><td><b>Always up to date</b></td><td>May be out of date (cache and memory differ)</td></tr>
+<tr><td>Speed</td><td>Slower: every write waits for main memory</td><td>Faster: a word written many times in the cache is copied back once</td></tr>
+<tr><td>Important when</td><td>DMA / I/O devices read main memory directly: they always get the latest data</td><td>Writes are frequent (10–30 % of references are writes)</td></tr>
+</table></div>
+
+<h3 id="s7-3">7.3 Cache initialization</h3>
+<p>At power-on, or when main memory is loaded with a new set of programs, the cache holds meaningless data. Each cache word has a <b>valid bit</b>:
+initialization clears all valid bits to 0. A word's valid bit is set to 1 the first time it is loaded from main memory. A word with valid bit 0 is
+replaced without any tag comparison, so the cache fills up with valid data by forced misses.</p>

@@ -1,0 +1,43 @@
+<h2 id="s3"><span class="num">3</span>Auxiliary memory</h2>
+<div class="box def"><div class="box-t">Definition — auxiliary memory</div>
+<p><b>Auxiliary (secondary) memory</b> is the large, cheap, non-volatile backup storage of the hierarchy: mainly <b>magnetic disks and magnetic
+tapes</b> (also drums, magnetic bubble memory, optical disks). It stores system programs, large files and backups. The CPU cannot read it directly; data is
+moved to main memory in blocks through the I/O processor or DMA.</p></div>
+<p>Devices are compared by <b>access mode, access time, transfer rate, capacity and cost</b>.</p>
+<ul>
+<li><b>Access time</b> = <b>seek time</b> (moving the read/write head to the right position) + <b>transfer time</b> (moving the data). Seek time is much
+longer, so data is organized in <b>records or blocks</b> and always read or written as whole records.</li>
+<li><b>Transfer rate</b> = characters or words per second once the head is at the start of the record.</li>
+</ul>
+
+<h3 id="s3-1">3.1 Magnetic disk</h3>
+{{fig:F6|Fig. 3.1 — One disk surface divided into tracks and sectors.|Mano Fig. 12-5 · Ch12 slides, slide 6 · Darshan slide 12}}
+<ul>
+<li>A circular plate of metal or plastic coated with magnetic material. Often both sides are used, and several disks are stacked on one spindle with a
+read/write head for each surface. All disks rotate together at high speed and are <b>not stopped</b> for an access.</li>
+<li>Bits are stored as magnetized spots along concentric circles called <b>tracks</b>; tracks are divided into <b>sectors</b>. A sector is usually the
+smallest unit transferred.</li>
+<li><b>Moving-head disk:</b> one head per surface moved mechanically to the addressed track (cheaper). <b>Fixed-head disk:</b> one head per track, selected
+electronically (faster, used only in large systems) (slide 6).</li>
+<li>An address gives the disk number, surface, track and sector. After the head reaches the track, the system waits until the sector rotates under it
+(rotational delay); then transfer is fast.</li>
+<li>Timing tracks synchronize bits and recognize sectors. Since outer tracks are longer, some disks use variable recording density so every track holds the
+same number of bits. <b>Hard disks</b> are fixed; <b>floppy disks</b> are removable.</li>
+</ul>
+
+<h3 id="s3-2">3.2 Magnetic tape</h3>
+{{fig:F7|Fig. 3.2 — Information on magnetic tape: records grouped into blocks, separated by gaps.|Ch12 slides, slide 6 · Mano §12-3}}
+<ul>
+<li>A plastic strip coated with magnetic material; bits are recorded along several tracks (7 or 9 bits across the tape form a character with parity).</li>
+<li>The tape can be stopped, started, moved forward or backward and rewound, but <b>not fast enough to stop between characters</b>. So data is written in
+<b>records</b>, with <b>gaps</b> of blank tape (inter-record gaps) where the tape can stop and speed up again.</li>
+<li>Each record has identification patterns at its start and end. A tape is addressed by <b>record number</b> and number of characters. Access is
+<b>sequential</b>: to reach a record the tape must wind past all earlier ones, so tape is the slowest level and is used for backup and archives.</li>
+</ul>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Magnetic disk</th><th>Magnetic tape</th></tr>
+<tr><td>Access</td><td>Direct (semi-random): go to track, wait for sector</td><td>Sequential: wind to the record</td></tr>
+<tr><td>Speed</td><td>Faster</td><td>Slower</td></tr>
+<tr><td>Addressed by</td><td>Disk, surface, track, sector</td><td>Record number + number of characters</td></tr>
+<tr><td>Use</td><td>Backup store for active programs, virtual memory</td><td>Archives, removable bulk backup</td></tr>
+</table></div>

@@ -1,0 +1,39 @@
+<h2 id="s1"><span class="num">1</span>Memory hierarchy</h2>
+<div class="box def"><div class="box-t">Definition — memory hierarchy</div>
+<p>The <b>memory hierarchy</b> is the arrangement of all the storage devices in a computer, from the slow but high-capacity <b>auxiliary memory</b>, to the
+faster <b>main memory</b>, to the even smaller and faster <b>cache</b> next to the processor. Its goal is to obtain the <b>highest possible average access
+speed while minimizing the total cost</b> of the memory system.</p></div>
+{{fig:F1|Fig. 1.1 — Memory hierarchy in a computer system.|Mano Fig. 12-1 · Ch12 slides, slide 2 · Darshan slide 4}}
+<ul>
+<li><b>Main memory</b> communicates <b>directly with the CPU</b>. It holds only the programs and data currently needed.</li>
+<li><b>Auxiliary memory</b> (magnetic disks and tapes) is backup storage for system programs, large files and everything not in use. It is connected to main
+memory through an <b>I/O processor</b>; the CPU cannot access it directly. Transfers are in large blocks, usually by DMA.</li>
+<li><b>Cache</b> is a very fast, small memory between the CPU and main memory. It holds the parts of programs and data that are being used most heavily, so
+the CPU rarely has to wait for the slower main memory.</li>
+<li>The <b>I/O processor</b> manages auxiliary ↔ main memory transfers; the <b>cache organization</b> manages main memory ↔ CPU transfers. Each works at a
+different level of the hierarchy.</li>
+</ul>
+{{fig:F2|Fig. 1.2 — The hierarchy as a pyramid.|Ch12 slides, slide 2 (pyramid) · Mano §12-1}}
+
+<h3 id="s1-1">1.1 Why a hierarchy? (the need)</h3>
+<p>The reason is <b>economics</b>. As the capacity of a memory increases, its cost per bit decreases but its access time gets longer:</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Level</th><th>Capacity</th><th>Access time (typical, Mano)</th><th>Cost per bit</th><th>Accessed by</th></tr>
+<tr><td>Registers</td><td>Bytes</td><td>One CPU clock</td><td>Highest</td><td>CPU</td></tr>
+<tr><td>Cache</td><td>KB</td><td>≈ 100 ns (5–10 × faster than main memory)</td><td>High</td><td>CPU directly</td></tr>
+<tr><td>Main memory</td><td>MB</td><td>≈ 700 ns</td><td>Medium</td><td>CPU directly</td></tr>
+<tr><td>Magnetic disk</td><td>GB</td><td>≈ 1000 × main memory</td><td>Low</td><td>Through I/O processor</td></tr>
+<tr><td>Magnetic tape</td><td>Largest, removable</td><td>Slowest (sequential)</td><td>Lowest</td><td>Through I/O processor</td></tr>
+</table></div>
+<ul>
+<li>No single technology is fast, large and cheap at once. Building all memory from cache-speed parts would be far too expensive; building it all from disk
+would be far too slow.</li>
+<li>Programs do not use all their code and data at once (<b>locality of reference</b>, section <a href="#s5-1">5.1</a>). So a small fast memory holding the
+active part, backed by large cheap memory holding the rest, gives <b>almost the speed of the fast memory at almost the cost of the cheap one</b>.</li>
+<li>Typical block sizes: cache blocks are 1–16 words; auxiliary-memory blocks are 256–2048 words.</li>
+</ul>
+<div class="box tip"><div class="box-t">Multiprogramming and memory management (Mano §12-1)</div>
+<p>In <b>multiprogramming</b>, several programs sit in different parts of the hierarchy at once: while one waits for an I/O transfer, another uses the CPU.
+Programs are moved between auxiliary and main memory as needed. The part of the operating system that supervises this flow between auxiliary and main memory
+is the <b>memory management system</b>. Its hardware (slides 26 onwards) is outside the scope of these notes; its main software idea, virtual memory with page
+replacement, is covered in sections <a href="#s8">8</a>–<a href="#s9">9</a>.</p></div>

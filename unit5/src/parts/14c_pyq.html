@@ -1,0 +1,57 @@
+<!-- ===================================================================== 14.5 -->
+<h3 id="s14-5">14.5 Cache mapping</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q5(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Discuss the three types of mapping procedures used when considering the organization of cache memory.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Mapping</b> is the transformation of data from main memory to cache: it decides where a main-memory word can be placed in the cache and how it is found.
+Example: main memory 32K × 12 (15-bit address), cache 512 × 12 (draw Fig. 5.1).</p>
+<p><b>1. Associative mapping</b> (draw Fig. 6.1): the cache is an associative memory storing <b>address and data</b>. The 15-bit CPU address is placed in the
+argument register and compared with all stored addresses in parallel. Match → data to CPU; no match → read main memory and store the (address, data) pair,
+replacing one by FIFO if full. Any word can go anywhere: most flexible, but expensive.</p>
+<p><b>2. Direct mapping</b> (draw Figs. 6.2, 6.3): the address is split into <b>tag (6 bits)</b> and <b>index (9 bits)</b>. The index addresses the cache
+(a RAM); each cache word holds tag + data. Compare the address tag with the stored tag: equal → hit; else → miss, read memory, store the new tag and data at
+that index. Example: cache index 000 holds tag 00 (address 00000); a request for 02000 (tag 02, index 000) misses and replaces it. Cheap, but words with the
+same index cannot be in the cache together.</p>
+<p><b>3. Set-associative mapping</b> (draw Fig. 6.5): each index holds a <b>set</b> of k (tag, data) pairs; with k = 2 the cache word is 2(6 + 12) = 36 bits and
+the 512-word cache holds 1024 memory words. The index selects a set and the address tag is compared with both tags; a miss replaces one pair by LRU or FIFO.
+Better hit ratio than direct, cheaper than associative.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q5(b)</span><span class="chip pur">End-sem 2026 (summer) Q5(c)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Differentiate between associative, direct, and set-associative cache mapping techniques. Explain with necessary diagrams.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Both papers ask exactly this. Write the three explanations of the 2021 answer above (with Figs. 6.1, 6.3 and 6.5, and the address formats of Fig. 6.6),
+then the comparison:</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Associative</th><th>Direct</th><th>Set-associative</th></tr>
+<tr><td>Placement</td><td>Any cache location</td><td>Only the location given by the index</td><td>Any of the k locations in the set given by the index</td></tr>
+<tr><td>Address split</td><td>Whole address (15) stored</td><td>Tag 6 + index 9</td><td>Tag 6 + index (set) 9</td></tr>
+<tr><td>Memory used</td><td>Associative memory (CAM)</td><td>RAM</td><td>RAM, k tags per word, k comparators</td></tr>
+<tr><td>Search</td><td>Parallel compare with all entries</td><td>One tag comparison</td><td>k tag comparisons</td></tr>
+<tr><td>Replacement</td><td>Needed (FIFO, LRU…)</td><td>Not needed</td><td>Needed within the set (LRU)</td></tr>
+<tr><td>Hit ratio</td><td>Highest</td><td>Lowest (same-index conflicts)</td><td>Between; improves with k</td></tr>
+<tr><td>Cost</td><td>Highest</td><td>Lowest</td><td>Moderate</td></tr>
+</table></div>
+<p class="answer-line">Direct mapping is set-associative with k = 1; associative mapping is set-associative with one set containing every line.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q5(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Consider a 2-way set-associative mapped cache of size 16 KB with block size 256 bytes. The size of main memory is 128 KB. Find (1) the number of bits
+in the tag, (2) the tag directory size.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Assume byte-addressable memory.</p>
+<ol>
+<li><b>Address bits:</b> main memory = 128 KB = 2<sup>17</sup> bytes → <b>17 bits</b>.</li>
+<li><b>Word (offset) bits:</b> block = 256 B = 2<sup>8</sup> → <b>8 bits</b>.</li>
+<li><b>Cache lines:</b> 16 KB ÷ 256 B = 2<sup>14</sup> ÷ 2<sup>8</sup> = <b>64 lines</b>.</li>
+<li><b>Sets:</b> 64 ÷ 2 = <b>32 sets</b> → set bits = log<sub>2</sub>32 = <b>5</b>.</li>
+<li><b>Tag bits</b> = 17 − 5 − 8 = <b>4 bits</b>.</li>
+</ol>
+<pre>| Tag 4 | Set 5 | Word 8 |   = 17 bits</pre>
+<p><b>Tag directory</b> = number of lines × tag bits = 64 × 4 = <b>256 bits = 32 bytes</b>.</p>
+<p class="answer-line">(1) 4 tag bits · (2) tag directory = 256 bits (32 bytes). If one valid bit per line is included, 64 × 5 = 320 bits.</p>
+</div></details></div>

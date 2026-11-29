@@ -1,0 +1,76 @@
+<h2 id="s14"><span class="num">14</span>Previous-year questions, solved</h2>
+<p>Every Unit-5 question from the papers in the folder, grouped by type and written the way they should be written in the exam (4–5 marks each).
+Where questions overlap, the first answer has the theory in full and the later one says what to reuse and adds what is new.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Paper</th><th>Unit-5 questions (all in Q5, attempt any two)</th></tr>
+<tr><td>End-sem July 2026 (summer)</td><td>Q5(a) memory hierarchy with diagram, need, benefits of cache · Q5(b) virtual memory; associative memory vs RAM · Q5(c) associative, direct and set-associative mapping with diagrams</td></tr>
+<tr><td>End-sem Nov–Dec 2025</td><td>Q5(a) memory hierarchy with diagram and need; virtual memory and paging; associative memory vs RAM · Q5(b) associative, direct and set-associative mapping with diagrams · Q5(c) benefits of cache, hit ratio, average access time (100 ns, 1000 ns, 0.9)</td></tr>
+<tr><td>End-sem Nov–Dec 2024 (ITITC07)</td><td>Q5(a) auxiliary vs associative memory · Q5(b) memory hierarchy and its importance; how memory management optimizes it · Q5(c) 2-way set-associative cache 16 KB, block 256 B, memory 128 KB: tag bits, tag directory size</td></tr>
+<tr><td>End-sem Dec 2021 (ITITC07)</td><td>Q5(a) 128 × 8 RAM chips for 2048 bytes: chips, address lines, decoders · Q5(b) associative memory and the circuit of each cell · Q5(c) the three cache mapping procedures</td></tr>
+</table></div>
+<div class="box warn"><div class="box-t">PYQ outside the 25-slide scope</div>
+<p><b>2024 Q5(b), second half</b>: “How does memory management optimize the use of this hierarchy?” Memory management is covered by slides 26 onwards
+(memory management hardware), which these notes leave out. The answer below uses only in-scope material (Mano's definition of the memory management system,
+virtual memory and page replacement). Every other Unit-5 PYQ part is fully within slides 1–25. The mid-sem papers have no Unit-5 questions.</p></div>
+
+<!-- ===================================================================== 14.1 -->
+<h3 id="s14-1">14.1 Memory hierarchy and cache performance</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2026 (summer) Q5(a)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Describe the memory hierarchy with a neat labeled diagram and explain its need. What are the benefits of using cache memory in a computer system?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Memory hierarchy:</b> the arrangement of all storage devices of a computer, from slow, large, cheap auxiliary memory, through main memory, to small,
+very fast cache next to the CPU. Goal: the <b>highest possible average access speed at the lowest total cost</b>.</p>
+<p>Draw <b>Fig. 1.1</b> (tapes and disks → I/O processor → main memory ↔ cache ↔ CPU) and the pyramid <b>Fig. 1.2</b> (registers, cache, main memory,
+magnetic disk, magnetic tape; speed and cost per bit increase upward, capacity increases downward).</p>
+<ul>
+<li><b>Main memory</b> communicates directly with the CPU and holds the programs and data in use.</li>
+<li><b>Auxiliary memory</b> (disks, tapes) holds everything else; reached only through the I/O processor, in blocks.</li>
+<li><b>Cache</b> holds the most heavily used parts of programs and data, to make up for the speed gap between the CPU and main memory.</li>
+</ul>
+<p><b>Need:</b> as capacity increases, cost per bit falls but access time rises. No single technology is fast, large and cheap. Since programs use only a small
+part of their code and data at a time (<b>locality of reference</b>), a small fast memory for the active part plus a large cheap memory for the rest gives
+nearly the speed of the fast memory at nearly the cost of the cheap one. (Typical: cache 100 ns, main memory 700 ns, disk about 1000 × main memory.)</p>
+<p><b>Benefits of cache memory:</b></p>
+<ol>
+<li>Reduces the average access time: T<sub>e</sub> = T<sub>c</sub> + (1 − h)T<sub>m</sub>; with 100 ns, 1000 ns, h = 0.9 → 200 ns instead of 1000 ns.</li>
+<li>Bridges the speed gap between the fast CPU and slow main memory, so the CPU waits less.</li>
+<li>Cost-effective: a small amount of expensive fast memory gives most of the speed-up.</li>
+<li>Reduces traffic on the memory bus, leaving it free for DMA and I/O.</li>
+<li>Transparent: done in hardware; programs need no change.</li>
+</ol>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q5(c)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>What are the benefits of using cache memory in a computer system? What do you mean by hit ratio? A computer with cache access time of 100 ns, a main
+memory access time of 1000 ns, and a hit ratio of 0.9. Calculate the average access time.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Cache memory</b> is a small, fast memory between the CPU and main memory holding the most frequently used instructions and data. It works because of
+locality of reference (temporal and spatial). <b>Benefits:</b> write the five points of the 2026 answer.</p>
+<p><b>Hit ratio:</b> when the CPU finds the referenced word in the cache it is a <b>hit</b>; otherwise a <b>miss</b>. Hit ratio
+<b>h = hits ÷ (hits + misses)</b>, measured by running typical programs; values of 0.9 and above are common.</p>
+<p><b>Average access time.</b> Given T<sub>c</sub> = 100 ns, T<sub>m</sub> = 1000 ns, h = 0.9. The cache is checked first; main memory is accessed only on a miss:</p>
+<p class="center">T<sub>avg</sub> = T<sub>c</sub> + (1 − h) T<sub>m</sub> = 100 + (1 − 0.9) × 1000 = 100 + 100 = <b>200 ns</b></p>
+<p class="answer-line">Average access time = 200 ns, against 1000 ns without a cache: five times faster. (If cache and memory were searched simultaneously,
+h·T<sub>c</sub> + (1 − h)T<sub>m</sub> = 90 + 100 = 190 ns; Mano's answer for this exact example is 200 ns.)</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q5(b)</span><span class="chip warn">4 marks</span><span class="chip bad">2nd half out of scope</span></div>
+<div class="pyq-q"><p>Explain memory hierarchy and its importance in computer systems. How does memory management optimize the use of this hierarchy?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Memory hierarchy and importance:</b> write the definition, Fig. 1.1 (or the pyramid), and the “need” paragraph of the 2026 answer: it gives near-cache
+speed at near-disk cost by exploiting locality of reference, and it lets large programs and multiprogramming run with a small fast memory.</p>
+<p><b>How memory management optimizes it</b> <span class="chip bad">beyond slide 25</span> (answer from in-scope material only):</p>
+<ul>
+<li>The <b>memory management system</b> is the part of the OS that supervises the flow of information between auxiliary and main memory. It keeps in main
+memory only the portion of programs and data that is currently active.</li>
+<li>With <b>virtual memory</b>, programs use a large address space; pages are brought into main memory only when referenced (page fault), so main memory is
+used only for active pages.</li>
+<li>A <b>page-replacement policy</b> (LRU, FIFO) removes the page least likely to be used soon, keeping the hit rate of main memory high.</li>
+<li>Multiprogramming: while one program waits for a page from disk, another runs, so the CPU and the I/O processor are both kept busy.</li>
+</ul>
+<p class="muted small">The slides' detailed treatment (segmentation, segmented paging, protection) starts at slide 26 and is not covered in these notes.</p>
+</div></details></div>

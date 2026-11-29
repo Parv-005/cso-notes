@@ -1,0 +1,94 @@
+<h2 id="s2"><span class="num">2</span>Main memory</h2>
+<p>The <b>main memory</b> is the central storage unit: relatively large and fast, it holds the programs and data in use. It is built from semiconductor
+<b>RAM</b> chips, with a small part in <b>ROM</b> chips.</p>
+
+<h3 id="s2-1">2.1 RAM: static and dynamic</h3>
+<p><b>RAM</b> (random-access memory, today meaning read/write memory) holds programs and data that change. It is <b>volatile</b>: the contents are lost when
+power goes off. Chips come in capacities like 1K, 4K, 8K words and word sizes of 1, 4 or 8 bits, and several chips are combined for a larger memory.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Static RAM (SRAM)</th><th>Dynamic RAM (DRAM)</th></tr>
+<tr><td>Storage cell</td><td>Flip-flop (about 6 transistors)</td><td>Charge on a capacitor (1 transistor + 1 capacitor)</td></tr>
+<tr><td>Refresh</td><td>Not needed; data stays while power is on</td><td>Needed: charge leaks, so every word is rewritten every few ms</td></tr>
+<tr><td>Speed</td><td>Faster (shorter read/write cycle)</td><td>Slower</td></tr>
+<tr><td>Density / capacity per chip</td><td>Low (big cell)</td><td>High (small cell)</td></tr>
+<tr><td>Power</td><td>More</td><td>Less</td></tr>
+<tr><td>Cost per bit</td><td>Higher</td><td>Lower</td></tr>
+<tr><td>Used for</td><td><b>Cache memory</b></td><td><b>Main memory</b></td></tr>
+</table></div>
+<p class="muted small">Source: Darshan slide 7 · Mano §12-2</p>
+
+<h3 id="s2-2">2.2 ROM</h3>
+<ul>
+<li><b>ROM</b> (read-only memory) stores <b>permanent</b> binary information, fixed by the designer when it is made. It is <b>non-volatile</b>: the contents
+stay when power is switched off and on.</li>
+<li>Used for programs permanently resident in the computer, tables of constants, and the <b>bootstrap loader</b>: at power-on the hardware sets PC to the
+first address of the bootstrap loader in ROM, which loads part of the operating system from disk into main memory and hands control to it. This must be
+in ROM because RAM is empty at power-on.</li>
+<li>A ROM that the user can program is a <b>PROM</b>; ones that can be erased and reprogrammed are EPROM (ultraviolet light) and EEPROM (electrically).
+ROMs can also implement combinational logic.</li>
+<li>For the same chip size, a ROM holds <b>more bits</b> than a RAM, because ROM cells are smaller.</li>
+</ul>
+
+<h3 id="s2-3">2.3 RAM and ROM chips</h3>
+{{fig:F3|Fig. 2.1 — A typical 128 × 8 RAM chip. The bubble on CS2 means it is active when 0.|Mano Fig. 12-2 · Ch12 slides, slide 3}}
+<div class="side">
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>CS1</th><th>CS2</th><th>RD</th><th>WR</th><th class="l">Memory function</th><th class="l">Data bus</th></tr>
+<tr><td>0</td><td>0</td><td>×</td><td>×</td><td class="l">Inhibit</td><td class="l">High impedance</td></tr>
+<tr><td>0</td><td>1</td><td>×</td><td>×</td><td class="l">Inhibit</td><td class="l">High impedance</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td class="l">Inhibit</td><td class="l">High impedance</td></tr>
+<tr class="hl"><td>1</td><td>0</td><td>0</td><td>1</td><td class="l">Write</td><td class="l">Input data to RAM</td></tr>
+<tr class="hl"><td>1</td><td>0</td><td>1</td><td>×</td><td class="l">Read</td><td class="l">Output data from RAM</td></tr>
+<tr><td>1</td><td>1</td><td>×</td><td>×</td><td class="l">Inhibit</td><td class="l">High impedance</td></tr>
+</table></div>
+</div>
+<ul>
+<li>128 words × 8 bits → <b>7 address lines</b> (2<sup>7</sup> = 128) and an 8-bit <b>bidirectional</b> data bus (built with three-state buffers).</li>
+<li>The chip works only when <b>CS1 = 1 and CS2 = 0</b>. Then WR = 1 stores the byte on the data bus at the addressed location, and RD = 1 puts the addressed
+byte on the bus. Otherwise the data bus is in <b>high impedance</b> (disconnected), so other chips can use it. Two chip-select inputs make decoding easier
+when many chips are used.</li>
+</ul>
+{{fig:F4|Fig. 2.2 — A typical 512 × 8 ROM chip.|Mano Fig. 12-3 · Ch12 slides, slide 3}}
+<p>The ROM has <b>9 address lines</b> (2<sup>9</sup> = 512), works when CS1 = 1 and CS2 = 0, and needs no RD/WR input because it can only be read. Its data bus is
+output-only.</p>
+
+<h3 id="s2-4">2.4 Memory address map</h3>
+<p>A <b>memory address map</b> is a table that shows the range of addresses assigned to each chip. Example: a computer needs <b>512 bytes of RAM</b> (four 128 × 8
+chips) and <b>512 bytes of ROM</b> (one 512 × 8 chip).</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Component</th><th>Hex address</th><th>10</th><th>9</th><th>8</th><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr>
+<tr><td class="l">RAM 1</td><td>0000–007F</td><td>0</td><td>0</td><td>0</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td></tr>
+<tr><td class="l">RAM 2</td><td>0080–00FF</td><td>0</td><td>0</td><td>1</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td></tr>
+<tr><td class="l">RAM 3</td><td>0100–017F</td><td>0</td><td>1</td><td>0</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td></tr>
+<tr><td class="l">RAM 4</td><td>0180–01FF</td><td>0</td><td>1</td><td>1</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td></tr>
+<tr><td class="l">ROM</td><td>0200–03FF</td><td>1</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td></tr>
+</table></div>
+<p class="muted small">Source: Mano Table 12-1 · Ch12 slides, slide 4. Address lines are numbered 1–16; lines 11–16 are unused (0) here.</p>
+<ul>
+<li>The x's are the lines that go to the chip's own address inputs: always the <b>low-order</b> lines (1–7 for a 128-byte RAM, 1–9 for the ROM).</li>
+<li>Lines <b>8 and 9</b> pick one of the four RAM chips (00, 01, 10, 11). Line <b>10</b> separates RAM (0) from ROM (1).</li>
+<li>The hex range comes from setting all x's to 0 (start) and to 1 (end). RAM 2: lines 10 9 8 = 0 0 1 and lines 7–1 from 0000000 to 1111111, i.e.
+00 1000 0000 to 00 1111 1111 = <b>080 to 0FF</b>.</li>
+</ul>
+
+<h3 id="s2-5">2.5 Memory connection to the CPU</h3>
+{{fig:F5|Fig. 2.3 — Memory connection to the CPU, implementing the address map above.|Mano Fig. 12-4 · Ch12 slides, slide 5}}
+<ul>
+<li><b>Low-order address lines select the byte inside a chip; higher lines select the chip</b> through its chip-select inputs.</li>
+<li>Each RAM gets lines 1–7 on AD7. Lines 8, 9 go into a <b>2 × 4 decoder</b>; output k drives CS1 of RAM k+1.</li>
+<li>Line 10 goes to <b>CS2 of every RAM</b> (so RAMs work only when line 10 = 0) and to <b>CS1 of the ROM</b> (ROM works only when line 10 = 1).</li>
+<li>The ROM's other select input is driven by RD, so it is enabled only during a read. Lines 1–9 go straight to the ROM's AD9.</li>
+<li>RD and WR go to every RAM. RAM data lines are bidirectional; the ROM's are output-only. Result: addresses 0–511 are RAM, 512–1023 are ROM.</li>
+</ul>
+
+<div class="box key"><div class="box-t">Method for chip-count questions</div>
+<ol>
+<li><b>Number of chips</b> = total capacity ÷ chip capacity (and, if the word is wider than the chip, chips in parallel per word).</li>
+<li><b>Address lines needed</b> = log<sub>2</sub>(total number of words).</li>
+<li><b>Lines common to all chips</b> = log<sub>2</sub>(words per chip): these go to every chip's address inputs.</li>
+<li><b>Lines decoded for chip select</b> = the rest = log<sub>2</sub>(number of chip rows); decoder size = k × 2<sup>k</sup>.</li>
+</ol></div>
+<div class="box ex"><div class="box-t">Example — 4K × 8 memory from 1K × 8 PROMs (Darshan slides 9–10)</div>
+<p>Chips = 4K ÷ 1K = <b>4</b>. Total address lines = log<sub>2</sub>4096 = <b>12</b> (A11–A0). Each chip needs log<sub>2</sub>1024 = 10 lines → <b>A9–A0 common</b>.
+The remaining <b>A11, A10</b> go into a <b>2 × 4 decoder</b>, whose outputs O0–O3 select PROM 1–4. Map: PROM 1 = 000–3FF, PROM 2 = 400–7FF, PROM 3 = 800–BFF,
+PROM 4 = C00–FFF (hex).</p></div>

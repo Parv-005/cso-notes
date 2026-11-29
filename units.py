@@ -14,8 +14,8 @@ UNITS = [
          desc="Signed-magnitude and 2's complement add/subtract, Booth multiplication, array multiplier, division, floating-point and BCD arithmetic."),
     dict(n=4, title='Input-Output Organization', ready=True,
          desc='I/O interface, asynchronous data transfer, modes of transfer, interrupts, priority interrupt, DMA.'),
-    dict(n=5, title='Memory Organization', ready=False,
-         desc='Memory hierarchy, main and auxiliary memory, associative, cache and virtual memory, memory management.'),
+    dict(n=5, title='Memory Organization', ready=True,
+         desc='Memory hierarchy, RAM/ROM and address maps, auxiliary and associative memory, cache mapping, virtual memory and page replacement.'),
 ]
 
 E = html.escape

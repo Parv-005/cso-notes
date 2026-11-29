@@ -1,0 +1,51 @@
+<h2 id="s12"><span class="num">12</span>One-page revision sheet</h2>
+<div class="grid2">
+<div class="box key"><div class="box-t">Hierarchy</div>
+<ul class="small">
+<li>Registers → cache → main memory → disk → tape: faster and costlier upward, larger and cheaper downward.</li>
+<li>Goal: highest average speed at lowest total cost. Works because of locality.</li>
+<li>CPU accesses cache and main memory directly; auxiliary only through the I/O processor (DMA, blocks).</li>
+<li>Cache ≈ 100 ns, main ≈ 700 ns, auxiliary ≈ 1000 × main.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Main memory</div>
+<ul class="small">
+<li>SRAM: flip-flop, fast, no refresh, costly → cache. DRAM: capacitor, refresh, dense, cheap → main memory.</li>
+<li>ROM: non-volatile, bootstrap loader. RAM chip 128 × 8: 7 address lines, CS1 = 1 and CS2 = 0 to work.</li>
+<li>Low address lines → byte inside the chip; high lines → decoder → chip select.</li>
+<li>Map: RAM 0000–01FF (lines 8, 9 pick the chip), ROM 0200–03FF (line 10 = 1).</li>
+<li>Chips = total ÷ chip; lines = log<sub>2</sub>(words); common = log<sub>2</sub>(chip words); decoder for the rest.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Auxiliary and associative</div>
+<ul class="small">
+<li>Disk: tracks, sectors, seek + rotational wait; moving vs fixed head. Tape: records, gaps, sequential.</li>
+<li>CAM: search by content, all words in parallel. A = argument, K = mask, M = match register.</li>
+<li>M<sub>i</sub> = ∏ (A<sub>j</sub>F<sub>ij</sub> + A<sub>j</sub>′F<sub>ij</sub>′ + K<sub>j</sub>′); 2 AND + 1 OR per cell.</li>
+<li>CAM vs RAM: content vs address, parallel vs sequential, costly vs cheap.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Cache</div>
+<ul class="small">
+<li>Temporal + spatial locality. Hit ratio h = hits ÷ references (≥ 0.9).</li>
+<li>T<sub>e</sub> = T<sub>c</sub> + (1 − h)T<sub>m</sub>: 100, 1000, 0.9 → 200 ns.</li>
+<li>Associative: CAM with address + data, anywhere. Direct: tag 6 + index 9, one place, same-index conflict. Set-assoc: k tags per index, 512 × 36 holds 1024.</li>
+<li>Fields: tag = address − index/set − word; tag directory = lines × tag bits.</li>
+<li>LRU 2-way: U bit = 1 means least recently used. Write-through (memory always current) vs write-back (dirty bit, copy on replace). Valid bit.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Virtual memory</div>
+<ul class="small">
+<li>Virtual address (address space N) → physical address (memory space M), N &gt; M. Example 20 bits → 15 bits.</li>
+<li>Pages (address space) and blocks / frames (memory), same size. Virtual address = page no. + line; only the page is mapped.</li>
+<li>Page table: one word per page = block no. + presence bit. 101 0101010011 → 01 0101010011.</li>
+<li>Associative page table: one word per block (page, block) → no wasted entries.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Page fault and replacement</div>
+<ul class="small">
+<li>Page fault = page not in memory → trap to OS, load from disk (another process runs), update table, restart instruction.</li>
+<li>No free frame → victim chosen by FIFO (oldest loaded), OPT (used farthest in future), LRU (unused longest).</li>
+<li>String 7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1, 3 frames: FIFO 15, LRU 12, OPT 9.</li>
+<li>LRU by counters (smallest time-of-use) or stack (bottom = victim); approximation by reference bits.</li>
+</ul></div>
+</div>

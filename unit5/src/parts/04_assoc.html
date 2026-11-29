@@ -1,0 +1,88 @@
+<h2 id="s4"><span class="num">4</span>Associative memory (content addressable memory)</h2>
+<div class="box def"><div class="box-t">Definition — associative memory / CAM</div>
+<p>A memory unit that is <b>accessed by the content of the data rather than by an address</b> is called an <b>associative memory</b> or <b>content
+addressable memory (CAM)</b>. All words are searched <b>simultaneously and in parallel</b> for a given content (or part of it), and every matching word is
+marked.</p></div>
+<p><b>Why:</b> to find an item in an ordinary (RAM) table, a program must read address after address and compare each word, which takes many memory
+accesses. A CAM compares <b>every word at once</b>, so the search takes one memory cycle. When writing, no address is needed: the memory finds an unused
+location itself. The price: every cell needs storage <b>plus match logic</b>, so a CAM is much more expensive than a RAM and is used only where search time
+is critical (e.g. cache tags, page tables, section <a href="#s8-4">8.4</a>).</p>
+
+<h3 id="s4-1">4.1 Hardware organization</h3>
+{{fig:F8|Fig. 4.1 — Block diagram of associative memory.|Mano Fig. 12-6 · Ch12 slides, slide 7 · Darshan slide 15}}
+<ul>
+<li>A memory array with match logic for <b>m words of n bits</b>.</li>
+<li><b>Argument register A</b> (n bits): the content being searched for.</li>
+<li><b>Key register K</b> (n bits): a <b>mask</b>. Only the bits of A whose K bit is 1 are compared; K = all 1s compares the whole word.</li>
+<li><b>Match register M</b> (m bits, one per word): after the parallel comparison, M<sub>i</sub> = 1 for every word i that matches the unmasked part of A.</li>
+<li><b>Reading:</b> the words whose M bit is 1 are read out one after another.</li>
+</ul>
+<div class="box ex"><div class="box-t">Example — the key register as a mask</div>
+<pre>A       101 111100
+K       111 000000      only the 3 leftmost bits are compared
+Word 1  100 111100      no match (100 ≠ 101)
+Word 2  101 000001      match    (101 = 101; the rest is ignored)</pre></div>
+
+{{fig:F9|Fig. 4.2 — Associative memory of m words, n cells per word.|Mano Fig. 12-7 · Ch12 slides, slide 8 · Darshan slide 16}}
+<p>Cell <b>C<sub>ij</sub></b> holds bit j of word i. Argument bit A<sub>j</sub> is compared with every cell in column j, provided K<sub>j</sub> = 1. If all
+unmasked bits of word i match, M<sub>i</sub> ← 1; otherwise M<sub>i</sub> ← 0.</p>
+
+<h3 id="s4-2">4.2 One cell</h3>
+{{fig:F10|Fig. 4.3 — Internal organization of one cell C<sub>ij</sub>.|Mano Fig. 12-8 · Ch12 slides, slide 8}}
+<ul>
+<li>A flip-flop <b>F<sub>ij</sub></b> stores the bit.</li>
+<li><b>Write:</b> with Write = 1, the Input bit sets the flip-flop (Input = 1) or resets it (Input = 0).</li>
+<li><b>Read:</b> with Read = 1, the stored bit appears on the Output line.</li>
+<li><b>Match logic:</b> compares F<sub>ij</sub> with the argument bit A<sub>j</sub> (if K<sub>j</sub> = 1) and sends the result to the word's match bit M<sub>i</sub>.</li>
+</ul>
+
+<h3 id="s4-3">4.3 Match logic</h3>
+<p>Derive it from comparing two binary numbers, first ignoring the key.</p>
+<ol>
+<li>Bit j of word i equals A<sub>j</sub> when both are 1 or both are 0:
+<code>x<sub>j</sub> = A<sub>j</sub>F<sub>ij</sub> + A<sub>j</sub>′F<sub>ij</sub>′</code> (x<sub>j</sub> = 1 means equal).</li>
+<li>The word matches when all bits are equal: <code>M<sub>i</sub> = x<sub>1</sub> x<sub>2</sub> … x<sub>n</sub></code>.</li>
+<li>Now the key: if K<sub>j</sub> = 0 the bit must not affect the result, so its term must be forced to 1. OR each term with K<sub>j</sub>′:
+<code>x<sub>j</sub> + K<sub>j</sub>′</code> = x<sub>j</sub> when K<sub>j</sub> = 1, and = 1 when K<sub>j</sub> = 0.</li>
+<li>So <code>M<sub>i</sub> = (x<sub>1</sub> + K<sub>1</sub>′)(x<sub>2</sub> + K<sub>2</sub>′) … (x<sub>n</sub> + K<sub>n</sub>′)</code>, i.e.</li>
+</ol>
+<p class="center"><b>M<sub>i</sub> = ∏<sub>j=1..n</sub> (A<sub>j</sub>F<sub>ij</sub> + A<sub>j</sub>′F<sub>ij</sub>′ + K<sub>j</sub>′)</b></p>
+{{fig:F11|Fig. 4.4 — Match logic for one word: two AND gates and one OR gate per cell, and one AND gate for the whole word.|Mano Fig. 12-9 · Ch12 slides, slide 9}}
+<ul>
+<li>Each cell needs <b>two AND gates and one OR gate</b>; the inverters for A<sub>j</sub> and K<sub>j</sub> are shared by the whole column. The OR outputs of
+all cells of a word go to one AND gate that gives M<sub>i</sub>. There are m such circuits, one per word.</li>
+<li>If K is all 0s, every M<sub>i</sub> = 1 whatever the contents; this must be avoided.</li>
+</ul>
+
+<h3 id="s4-4">4.4 Read and write operations</h3>
+<ul>
+<li><b>Read:</b> if several words match, their M bits are scanned one at a time and each matched word is read. If the table never has two identical items
+under a key, only one word can match; then M<sub>i</sub> can drive the word's read line directly, so the matched word appears at the output with no
+separate read command. An all-zero output then means “not found” (if zero is not a valid stored word).</li>
+<li><b>Write:</b> if the whole memory is loaded at once before searching, it can be written by address like a RAM (with a decoder: d address lines for
+m = 2<sup>d</sup> words). If words are inserted and deleted one at a time, a <b>tag register</b> (one bit per word) marks active words: deleting clears the
+tag bit; inserting writes into the first word whose tag is 0 and sets it. Inactive words are masked out of searches.</li>
+</ul>
+
+<h3 id="s4-5">4.5 Comparisons asked in the papers</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Associative memory (CAM)</th><th>Random-access memory (RAM)</th></tr>
+<tr><td>Accessed by</td><td><b>Content</b> (all or part of a word)</td><td><b>Address</b></td></tr>
+<tr><td>Search</td><td>All words compared <b>in parallel</b>, one cycle</td><td>Sequential: read and compare word by word</td></tr>
+<tr><td>Output of a search</td><td>Match register showing <b>all</b> matching words</td><td>The single word at the given address</td></tr>
+<tr><td>Writing</td><td>No address needed; memory finds a free word (tag register)</td><td>Address required</td></tr>
+<tr><td>Cell hardware</td><td>Flip-flop + match logic</td><td>Flip-flop or capacitor only</td></tr>
+<tr><td>Cost, size</td><td>Expensive, small</td><td>Cheap, large</td></tr>
+<tr><td>Used for</td><td>Fast table look-up: cache tags, page tables, TLB</td><td>Main memory, general storage</td></tr>
+</table></div>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Auxiliary memory</th><th>Associative memory</th></tr>
+<tr><td>What it is</td><td>Backup storage at the bottom of the hierarchy (disk, tape)</td><td>A small, fast memory searched by content</td></tr>
+<tr><td>Primary function</td><td>Store large amounts of data and programs not in current use</td><td>Find stored items quickly by matching content</td></tr>
+<tr><td>Technology</td><td>Magnetic / optical, electromechanical</td><td>Semiconductor, with match logic in every cell</td></tr>
+<tr><td>Speed</td><td>Slowest (ms access)</td><td>Very fast (one cycle search)</td></tr>
+<tr><td>Capacity, cost per bit</td><td>Huge, cheapest</td><td>Very small, most expensive</td></tr>
+<tr><td>Volatile?</td><td>No</td><td>Yes</td></tr>
+<tr><td>CPU access</td><td>Indirect, through I/O processor / DMA, in blocks</td><td>Direct, by content</td></tr>
+<tr><td>Typical use</td><td>Files, backup, virtual-memory backing store</td><td>Associative cache mapping, page tables, symbol-table search</td></tr>
+</table></div>

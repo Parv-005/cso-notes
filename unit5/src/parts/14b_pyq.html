@@ -1,0 +1,97 @@
+<!-- ===================================================================== 14.2 -->
+<h3 id="s14-2">14.2 Main memory: chip count and decoding</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q5(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>(a) How many 128 × 8 RAM chips are needed to provide a memory capacity of 2048 bytes? (b) How many lines of the address bus must be used to access
+2048 bytes of memory? How many of these lines will be common to all chips? (c) How many lines must be decoded for chip select? Specify the size of the
+decoders.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<ol>
+<li><b>Chips</b> = total capacity ÷ chip capacity = 2048 × 8 ÷ (128 × 8) = <b>16 chips</b> (each chip already gives the full 8-bit byte, so no chips in
+parallel are needed).</li>
+<li><b>Address lines</b> for 2048 bytes: 2048 = 2<sup>11</sup> → <b>11 lines</b> (A10–A0).
+<b>Common to all chips:</b> each chip has 128 = 2<sup>7</sup> bytes → <b>7 lines</b> (A6–A0) go to the AD7 inputs of every chip.</li>
+<li><b>Lines decoded for chip select</b> = 11 − 7 = <b>4 lines</b> (A10–A7), selecting one of 2<sup>4</sup> = 16 chips → one <b>4 × 16 decoder</b>, each output
+driving the chip-select input of one chip.</li>
+</ol>
+<p>Address map: chip 1 = 000–07F, chip 2 = 080–0FF, …, chip 16 = 780–7FF (hex). Connection as in Fig. 2.3, with the 2 × 4 decoder replaced by a 4 × 16 decoder.</p>
+<p class="answer-line">16 chips · 11 address lines · 7 common · 4 decoded with a 4 × 16 decoder.</p>
+</div></details></div>
+
+<!-- ===================================================================== 14.3 -->
+<h3 id="s14-3">14.3 Associative memory</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q5(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>What is associative memory? Show the circuit diagram for each of its cells.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Associative memory (CAM):</b> a memory accessed by the <b>content</b> of the data instead of by an address. All words are compared with the search
+argument <b>simultaneously and in parallel</b>, so a table search takes one memory cycle instead of many sequential reads. Each cell has storage plus match
+logic, so it is costly and used where search time is critical.</p>
+<p><b>Organization</b> (draw Fig. 4.1): m words × n bits; argument register A, key (mask) register K, match register M. Words whose unmasked bits equal A set
+their M<sub>i</sub> = 1; matched words are then read.</p>
+<p><b>One cell C<sub>ij</sub></b> (draw Fig. 4.3): a flip-flop F<sub>ij</sub>; Input and Write set or reset it; Read gates F<sub>ij</sub> to the output; the
+match logic compares F<sub>ij</sub> with A<sub>j</sub> when K<sub>j</sub> = 1.</p>
+<p><b>Match logic</b> (draw Fig. 4.4):</p>
+<ul>
+<li>Bits equal: x<sub>j</sub> = A<sub>j</sub>F<sub>ij</sub> + A<sub>j</sub>′F<sub>ij</sub>′.</li>
+<li>Masked bits must not matter, so each term is ORed with K<sub>j</sub>′.</li>
+<li>M<sub>i</sub> = ∏<sub>j</sub>(A<sub>j</sub>F<sub>ij</sub> + A<sub>j</sub>′F<sub>ij</sub>′ + K<sub>j</sub>′): two AND gates and one OR gate per cell, one AND gate per word.</li>
+</ul>
+<p class="answer-line">Example: A = 101 111100, K = 111 000000 → word 101 000001 matches, word 100 111100 does not.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q5(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Differentiate between auxiliary memory and associative memory in computer systems, highlighting their primary functions and typical use cases.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Auxiliary memory</b> is the backup storage at the bottom of the memory hierarchy (magnetic disks, tapes): large, cheap, non-volatile, slow, reached
+through the I/O processor. <b>Associative memory</b> is a small, fast semiconductor memory whose words are searched by content in parallel.</p>
+<p>Write the auxiliary vs associative table of section 4.5 (what it is, function, technology, speed, capacity and cost, volatility, CPU access, use).</p>
+<ul>
+<li><b>Primary functions:</b> auxiliary memory stores programs and data not currently used (files, backups) and serves as the backing store for virtual
+memory. Associative memory finds a stored item quickly by matching its content (or a masked field).</li>
+<li><b>Typical uses:</b> auxiliary: disk for files and paging, tape for archives. Associative: fully associative cache mapping (address + data stored
+together), associative page table / TLB, symbol tables.</li>
+</ul>
+<p class="answer-line">In one line: auxiliary memory is about <b>capacity at low cost</b>; associative memory is about <b>search speed at high cost</b>.</p>
+</div></details></div>
+
+<!-- ===================================================================== 14.4 -->
+<h3 id="s14-4">14.4 Virtual memory</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2026 (summer) Q5(b)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Explain virtual memory. Discuss how associative memory differs from random access memory.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Virtual memory</b> gives the programmer the illusion of a very large memory (as big as auxiliary memory) although main memory is small. Each address
+the CPU generates (a <b>virtual address</b>; the set of them is the <b>address space</b>) is translated dynamically by hardware, through a mapping table,
+into a <b>physical address</b> in main memory (the set is the <b>memory space</b>). Example: N = 1024K → 20-bit virtual addresses, M = 32K → 15-bit physical
+addresses (draw Fig. 8.1).</p>
+<p><b>Paging:</b> address space is divided into <b>pages</b> and main memory into <b>blocks</b> of the same size (e.g. 1K words). A virtual address = page
+number + line number; only the page number is mapped. The <b>page table</b> holds, for each page, its block number and a presence bit (draw Fig. 8.4):</p>
+<ul>
+<li>Virtual address 101 0101010011 → page 5 → table gives block 01, presence 1 → physical address 01 0101010011.</li>
+<li>Presence bit 0 → <b>page fault</b>: the OS loads the page from disk (replacing a page by FIFO or LRU if memory is full) and the instruction is restarted.</li>
+<li>An <b>associative page table</b> with one word per block (page, block) avoids the empty entries of the RAM table.</li>
+</ul>
+<p><b>Associative memory vs RAM:</b> write the table of section 4.5 (accessed by content vs address; parallel vs sequential search; all matches marked vs one
+word; no address needed to write; cell = storage + match logic; expensive and small vs cheap and large; uses).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q5(a)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Describe the memory hierarchy with a neat labeled diagram and explain its need. Explain virtual memory and how paging implements it. Discuss how
+associative memory differs from random access memory.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Three short parts; keep each to about a third of the time.</p>
+<ol>
+<li><b>Memory hierarchy and need:</b> the first two paragraphs of the 2026 Q5(a) answer with Fig. 1.1 (or the pyramid).</li>
+<li><b>Virtual memory and paging:</b> the 2026 Q5(b) answer: definition, address space vs memory space, pages and blocks, page table with the
+101 0101010011 → 01 0101010011 translation, presence bit and page fault.</li>
+<li><b>Associative memory vs RAM:</b> the table of section 4.5.</li>
+</ol>
+<p class="answer-line">Link them in one sentence: virtual memory extends the hierarchy downward (disk acts as an extension of main memory), and an associative
+memory can hold the page table so translation is fast.</p>
+</div></details></div>

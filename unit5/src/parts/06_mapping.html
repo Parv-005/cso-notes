@@ -1,0 +1,89 @@
+<h2 id="s6"><span class="num">6</span>Cache mapping</h2>
+<p>The <b>mapping function</b> specifies how main-memory blocks correspond to cache locations, i.e. where a word may be placed in the cache and how the cache
+finds it. Three procedures: <b>associative</b>, <b>direct</b> and <b>set-associative</b> mapping. All three use the example of Fig. 5.1: main memory 32K × 12
+(15-bit address, shown as 5 octal digits) and a cache of 512 words (9-bit cache address).</p>
+
+<h3 id="s6-1">6.1 Associative mapping</h3>
+{{fig:F13|Fig. 6.1 — Associative mapping cache. Each entry holds the full 15-bit address and the 12-bit data.|Mano Fig. 12-11 · Ch12 slides, slide 12 · Darshan slide 19}}
+<ul>
+<li>The cache is an <b>associative memory (CAM)</b> storing <b>both the address and the data</b> of each word. So <b>any location in the cache can hold any
+word</b> of main memory: the most flexible method.</li>
+<li><b>Operation:</b> the 15-bit CPU address goes into the argument register and all stored addresses are searched in parallel. Match → hit, the 12-bit
+data goes to the CPU. No match → miss: the word is read from main memory and the (address, data) pair is placed in the cache.</li>
+<li>If the cache is full, a pair must be replaced, chosen by the replacement algorithm, e.g. round-robin = <b>FIFO</b>.</li>
+<li><b>Pros:</b> fastest and most flexible, highest hit ratio for its size. <b>Cons:</b> very expensive (match logic in every cell), so only small caches.</li>
+</ul>
+
+<h3 id="s6-2">6.2 Direct mapping</h3>
+<p>Uses an ordinary <b>RAM</b> for the cache instead of a CAM. Each main-memory word has <b>only one place</b> in the cache.</p>
+{{fig:F14|Fig. 6.2 — Addressing relationships: the 15-bit address is split into a 6-bit tag and a 9-bit index.|Mano Fig. 12-12 · Ch12 slides, slide 13 · Darshan slide 20}}
+<ul>
+<li>The n-bit memory address (n = 15) is split into a <b>k-bit index</b> (k = 9 = the cache address size) and an <b>(n − k)-bit tag</b> (6 bits).</li>
+<li>The full 15-bit address accesses main memory; the 9-bit <b>index accesses the cache</b>. Each cache word stores the <b>data and its tag</b>.</li>
+</ul>
+{{fig:F15|Fig. 6.3 — Direct mapping cache organization (octal).|Mano Fig. 12-13 · Ch12 slides, slide 13 · Darshan slide 21}}
+<p><b>Operation</b> (slide 14):</p>
+<ol>
+<li>The CPU address is (TAG, INDEX). Read the cache word at INDEX: it gives (tag, data).</li>
+<li>Compare the address TAG with the stored tag. <b>Equal → hit</b>: send the data to the CPU.</li>
+<li><b>Not equal → miss</b>: read the word from main memory, send it to the CPU, and store it in the cache at INDEX with the new tag, replacing the old word.</li>
+</ol>
+<div class="box ex"><div class="box-t">Example — address 02000 after 00000</div>
+<p>The cache holds index 000: tag 00, data 1220 (the word at address 00000). The CPU now wants 02000 → tag = 02, index = 000. The cache word at 000 has tag
+00 ≠ 02 → <b>miss</b>. Main memory gives 5670, which goes to the CPU, and cache index 000 becomes tag 02, data 5670. Address 01777 → tag 01, index 777: the
+cache word at 777 has tag 02 → miss as well.</p></div>
+<ul>
+<li><b>Pros:</b> simple and cheap (RAM, one tag comparison). <b>Con:</b> two words with the <b>same index but different tags</b> cannot be in the cache
+together. If a program uses both repeatedly (e.g. 00000 and 02000), they keep replacing each other and the hit ratio drops. Such words are 512 apart, so
+this is not frequent. No replacement policy is needed: the place is fixed.</li>
+</ul>
+<h4>Direct mapping with blocks of 8 words</h4>
+{{fig:F16|Fig. 6.4 — Direct mapping cache with a block size of 8 words.|Mano Fig. 12-14 · Ch12 slides, slide 14}}
+<p>The 9-bit index is split into a <b>6-bit block</b> field and a <b>3-bit word</b> field: 512 words = 64 blocks × 8 words. All 8 words of a block share one
+tag. On a miss the <b>whole block of 8 words</b> is brought in. That costs extra time, but the hit ratio usually improves because programs are sequential
+(spatial locality).</p>
+
+<h3 id="s6-3">6.3 Set-associative mapping</h3>
+<p>An improvement on direct mapping: each cache index can hold <b>two or more words</b> with the same index and different tags. The (tag, data) items under
+one index form a <b>set</b>.</p>
+{{fig:F17|Fig. 6.5 — Two-way set-associative mapping cache (octal).|Mano Fig. 12-15 · Ch12 slides, slide 15 · Darshan slide 22}}
+<ul>
+<li>Set size 2: each index holds two (tag, data) pairs. Each tag is 6 bits and each data word 12 bits, so a cache word is 2 × (6 + 12) = <b>36 bits</b>. The
+cache is 512 × 36 and holds <b>1024</b> words of main memory. A k-way cache holds k words per index.</li>
+<li>In Fig. 6.5, words 01000 and 02000 (both index 000) are in the cache together, which direct mapping could not do. So are 02777 and 00777 at index 777.</li>
+</ul>
+<p><b>Operation</b> (slide 15):</p>
+<ol>
+<li>The CPU address is (TAG, INDEX). Read the set at INDEX: (tag 0, data 0) and (tag 1, data 1).</li>
+<li>Compare TAG with <b>both</b> stored tags (an associative search within the set, hence the name). If tag i = TAG → <b>hit</b>, data i goes to the CPU.</li>
+<li>If neither matches → <b>miss</b>: read the word from main memory, then replace one of the two pairs, chosen by the replacement policy (section <a href="#s7">7</a>).</li>
+</ol>
+<p>The hit ratio improves as the set size grows, but each cache word gets longer and the comparison logic more complex.</p>
+
+<h3 id="s6-4">6.4 Address formats and comparison</h3>
+{{fig:F18|Fig. 6.6 — How the 15-bit address is used by each mapping, for the 32K-word memory and 512-word cache.|Drawn from Mano §12-5 · Ch12 slides 12–15}}
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Associative</th><th>Direct</th><th>Set-associative (k-way)</th></tr>
+<tr><td>Where a block can go</td><td>Anywhere in the cache</td><td>Exactly one location (its index)</td><td>Any of the k places in its set</td></tr>
+<tr><td>Cache built from</td><td>Associative memory (CAM)</td><td>RAM</td><td>RAM + k comparators per set</td></tr>
+<tr><td>Stored with the data</td><td>Full address</td><td>Tag (n − k bits)</td><td>Tag for each of the k words</td></tr>
+<tr><td>Comparisons per access</td><td>All entries, in parallel</td><td>One</td><td>k</td></tr>
+<tr><td>Replacement policy needed</td><td>Yes</td><td>No</td><td>Yes (within the set)</td></tr>
+<tr><td>Hit ratio</td><td>Highest</td><td>Lowest (index conflicts)</td><td>In between, rises with k</td></tr>
+<tr><td>Cost / complexity</td><td>Highest</td><td>Lowest</td><td>Moderate</td></tr>
+<tr><td>Speed of search</td><td>Fast but expensive</td><td>Fastest, simplest</td><td>Fast</td></tr>
+</table></div>
+<p class="small">Note: direct mapping = 1-way set-associative; fully associative = one set containing every line.</p>
+
+<div class="box key"><div class="box-t">Method for tag-bit and tag-directory numericals</div>
+<ol>
+<li><b>Address bits</b> = log<sub>2</sub>(main memory size in words or bytes).</li>
+<li><b>Word (offset) bits</b> = log<sub>2</sub>(block size).</li>
+<li><b>Number of cache lines</b> = cache size ÷ block size.</li>
+<li>Direct: <b>index bits</b> = log<sub>2</sub>(lines). k-way: <b>sets</b> = lines ÷ k, <b>set bits</b> = log<sub>2</sub>(sets). Associative: no index.</li>
+<li><b>Tag bits</b> = address bits − index (or set) bits − word bits.</li>
+<li><b>Tag directory size</b> = number of lines × tag bits (add valid / dirty bits only if the question mentions them).</li>
+</ol></div>
+<div class="box ex"><div class="box-t">Example — check Mano's numbers with the method</div>
+<p>Main memory 32K words → 15 address bits. Block = 1 word → 0 word bits. Direct, 512 lines → index 9, tag 15 − 9 = <b>6</b> ✓. 2-way with 1024 words
+(512 sets) → set bits 9, tag <b>6</b> ✓. 8-word blocks: 3 word bits, 64 lines → 6 block bits, tag 15 − 6 − 3 = <b>6</b> ✓.</p></div>

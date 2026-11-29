@@ -1,0 +1,14 @@
+<h2 id="s11"><span class="num">11</span>Useful extras <span class="beyond-tag">beyond syllabus</span></h2>
+<div class="box beyond"><div class="box-t">TLB: cache and associative page table together</div>
+<p>Real processors keep the page table in main memory (cheap) and a small <b>associative</b> copy of the most recently used entries, the <b>translation
+look-aside buffer (TLB)</b>. A TLB hit translates the address in one cycle; a TLB miss reads the page table from memory. It is the associative page table of
+Fig. 8.5 used as a cache, which is why both ideas sit in this unit.</p></div>
+<div class="box beyond"><div class="box-t">Belady's anomaly</div>
+<p>With FIFO, giving a program <b>more frames can cause more page faults</b>. String 1 2 3 4 1 2 5 1 2 3 4 5 gives 9 faults with 3 frames but 10 with 4.
+LRU and OPT never do this (they are “stack algorithms”). A nice line to add to a FIFO answer.</p></div>
+<div class="box beyond"><div class="box-t">Two-level cache access time</div>
+<p>With L1 and L2 caches: T<sub>e</sub> = T<sub>L1</sub> + (1 − h<sub>1</sub>)[T<sub>L2</sub> + (1 − h<sub>2</sub>)T<sub>m</sub>]. It is the same formula
+applied twice.</p></div>
+<div class="box beyond"><div class="box-t">Not covered here (slides 26 onwards)</div>
+<p>Memory management hardware: segmentation, segmented-page mapping, sharing of segments, memory protection and the cache/TLB design example. As
+asked, these are left out of these notes.</p></div>

@@ -1,0 +1,54 @@
+<h2 id="s5"><span class="num">5</span>Cache memory</h2>
+<div class="box def"><div class="box-t">Definition — cache memory</div>
+<p>A <b>cache</b> is a small, very fast memory placed between the CPU and main memory that holds the instructions and data <b>most likely to be accessed
+next</b>. Its access time is 5–10 times shorter than main memory and close to the speed of the CPU, so the average memory access time approaches the cache's
+access time.</p></div>
+
+<h3 id="s5-1">5.1 Locality of reference</h3>
+<p>Cache works because of the <b>locality of reference</b> property: over a short interval of time, the addresses a program generates fall within a few
+<b>localized areas</b> of memory, and this set of areas changes only slowly.</p>
+<ul>
+<li><b>Temporal locality:</b> information used now is likely to be used again soon, e.g. the instructions of a loop, a subroutine called repeatedly, a
+counter variable.</li>
+<li><b>Spatial locality:</b> if a word is accessed, words near it are likely to be accessed soon, e.g. instructions executed in sequence, array elements
+stored together.</li>
+</ul>
+<p>So if the active portions of the program and data are kept in a small fast memory, most references are found there.</p>
+
+<h3 id="s5-2">5.2 Basic operation</h3>
+{{fig:F12|Fig. 5.1 — Example used throughout: 32K × 12 main memory, 512 × 12 cache.|Mano Fig. 12-10 · Ch12 slides, slide 10}}
+<ol>
+<li>Every memory access goes <b>first to the cache</b>.</li>
+<li>If the word is in the cache (<b>hit</b>), it is read from the fast cache.</li>
+<li>If it is not (<b>miss</b>), main memory is accessed, and a <b>block</b> (1 to about 16 words) containing the word is brought into the cache, replacing
+a block there. Because of spatial locality the next references will probably hit.</li>
+</ol>
+<p>This raises two design questions: <b>how do we know whether a word is in the cache</b> (the <b>mapping</b>, section <a href="#s6">6</a>), and <b>which
+block to replace</b> (the <b>replacement policy</b>, section <a href="#s7">7</a>).</p>
+
+<h3 id="s5-3">5.3 Hit ratio and average access time</h3>
+<p><b>Hit ratio</b> h = number of hits ÷ total memory references (hits + misses). It is measured by running typical programs; values of <b>0.9 and higher</b>
+are reported, which confirms locality of reference. The miss ratio is 1 − h.</p>
+<p>With T<sub>c</sub> = cache access time and T<sub>m</sub> = main memory access time, the <b>effective (average) access time</b> is (slide 11)</p>
+<p class="center"><b>T<sub>e</sub> = T<sub>c</sub> + (1 − h) T<sub>m</sub></b></p>
+<p>The cache is always checked (T<sub>c</sub>), and only on a miss (fraction 1 − h) is main memory also accessed. This is the same as
+h·T<sub>c</sub> + (1 − h)(T<sub>c</sub> + T<sub>m</sub>).</p>
+<div class="grid2">
+<div class="box ex"><div class="box-t">Example 1 (Mano §12-5)</div>
+<p>T<sub>c</sub> = 100 ns, T<sub>m</sub> = 1000 ns, h = 0.9:<br>T<sub>e</sub> = 100 + 0.1 × 1000 = <b>200 ns</b>, against 1000 ns with no cache: five times faster.</p></div>
+<div class="box ex"><div class="box-t">Example 2 (slide 11)</div>
+<p>T<sub>c</sub> = 0.4 µs, T<sub>m</sub> = 1.2 µs, h = 0.85:<br>T<sub>e</sub> = 0.4 + 0.15 × 1.2 = <b>0.58 µs</b>.</p></div>
+</div>
+<div class="box warn"><div class="box-t">Common mistake — which formula?</div>
+<p>Some books assume the cache and main memory are searched <b>at the same time</b>, giving T<sub>e</sub> = h·T<sub>c</sub> + (1 − h)·T<sub>m</sub>
+(190 ns for Example 1). Our slides and Mano use T<sub>c</sub> + (1 − h)T<sub>m</sub>. In the exam, write the formula you use and, if the question does not say,
+state the assumption (“cache checked first, then main memory on a miss”).</p></div>
+
+<h3 id="s5-4">5.4 Benefits of cache memory</h3>
+<ul>
+<li><b>Reduces the average memory access time</b> to close to the cache speed (200 ns instead of 1000 ns above), so programs run faster.</li>
+<li><b>Bridges the speed gap</b> between the fast CPU and slow main memory; otherwise the CPU would wait on every access.</li>
+<li><b>Cost-effective:</b> a small amount of expensive fast memory gives most of the benefit of an all-fast memory.</li>
+<li><b>Reduces main-memory traffic:</b> most accesses are served by the cache, leaving the memory bus free for DMA and I/O.</li>
+<li>Works automatically in hardware: programs need no changes.</li>
+</ul>

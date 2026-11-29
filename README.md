@@ -6,6 +6,7 @@ Unit-wise study notes with diagrams and fully solved previous-year questions. Op
 |---|---|---|
 | 3 | `unit3/` | Computer arithmetic: add/subtract, Booth, array multiplier, division, floating point, BCD |
 | 4 | `unit4/` | I/O organization: interface, asynchronous transfer, modes of transfer, interrupts, priority interrupt, DMA |
+| 5 | `unit5/` | Memory organization (slides 1–25): hierarchy, main/auxiliary/associative memory, cache mapping, virtual memory, page replacement |
 
 Each unit is a single self-contained `index.html` generated from `unitN/src/`. The list of units (titles, which are written) lives in
 `units.py`; it drives the unit switcher in every sidebar, the previous/next links at the bottom of each unit, and the home-page cards.
