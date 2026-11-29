@@ -1,0 +1,17 @@
+<h2 id="s16"><span class="num">16</span>Quick self-test (MCQs)</h2>
+<div class="mcq-list">
+<div class="mcq"><p>1. A bus for 8 registers of 16 bits each, built with multiplexers, needs</p><ol type="a"><li>8 MUXes of 16 × 1</li><li>16 MUXes of 8 × 1</li><li>16 MUXes of 16 × 1</li><li>1 MUX of 128 × 1</li></ol><details><summary>Answer</summary><p>(b) one MUX per bit, one input per register.</p></details></div>
+<div class="mcq"><p>2. In the arithmetic circuit, S1 S0 = 11 with C<sub>in</sub> = 0 gives</p><ol type="a"><li>A + B</li><li>A − B</li><li>A − 1</li><li>A + 1</li></ol><details><summary>Answer</summary><p>(c) Y = all 1s = −1.</p></details></div>
+<div class="mcq"><p>3. To clear the bits of A where B has 1s, use</p><ol type="a"><li>A ∨ B</li><li>A ⊕ B</li><li>A ∧ B′</li><li>A ∧ B</li></ol><details><summary>Answer</summary><p>(c) selective clear.</p></details></div>
+<div class="mcq"><p>4. R = 1011 0010. After ashr, R =</p><ol type="a"><li>0101 1001</li><li>1101 1001</li><li>0110 0100</li><li>1101 1000</li></ol><details><summary>Answer</summary><p>(b) sign bit 1 is kept and copied.</p></details></div>
+<div class="mcq"><p>5. Which register is connected directly to the memory address inputs in the basic computer?</p><ol type="a"><li>PC</li><li>DR</li><li>AR</li><li>IR</li></ol><details><summary>Answer</summary><p>(c)</p></details></div>
+<div class="mcq"><p>6. The hex instruction C350 is</p><ol type="a"><li>BUN 350 direct</li><li>BUN 350 indirect</li><li>BSA 350 indirect</li><li>STA 350 indirect</li></ol><details><summary>Answer</summary><p>(b) C = 1100: I = 1, opcode 100 = BUN.</p></details></div>
+<div class="mcq"><p>7. Register-reference instructions are executed at</p><ol type="a"><li>T2</li><li>T3</li><li>T4</li><li>T5</li></ol><details><summary>Answer</summary><p>(b) r = D7I′T3.</p></details></div>
+<div class="mcq"><p>8. How many memory references does an indirect LDA need, including the fetch?</p><ol type="a"><li>1</li><li>2</li><li>3</li><li>4</li></ol><details><summary>Answer</summary><p>(c) instruction, address, operand.</p></details></div>
+<div class="mcq"><p>9. During the interrupt cycle the return address is stored in</p><ol type="a"><li>location 1</li><li>location 0</li><li>TR only</li><li>the stack</li></ol><details><summary>Answer</summary><p>(b) M[0] ← TR (= old PC); PC then becomes 1.</p></details></div>
+<div class="mcq"><p>10. Which instruction is used to call a subroutine in the basic computer?</p><ol type="a"><li>BUN</li><li>ISZ</li><li>BSA</li><li>SKI</li></ol><details><summary>Answer</summary><p>(c)</p></details></div>
+<div class="mcq"><p>11. The address symbol table is produced by</p><ol type="a"><li>the first pass</li><li>the second pass</li><li>the compiler</li><li>the loader</li></ol><details><summary>Answer</summary><p>(a)</p></details></div>
+<div class="mcq"><p>12. Which is a pseudo-instruction?</p><ol type="a"><li>HLT</li><li>ORG</li><li>CLA</li><li>ION</li></ol><details><summary>Answer</summary><p>(b) an instruction to the assembler, not to the computer.</p></details></div>
+<div class="mcq"><p>13. INR(AR) in the basic computer is</p><ol type="a"><li>D5T4</li><li>RT0</li><li>R′T0</li><li>D4T4</li></ol><details><summary>Answer</summary><p>(a) from BSA: AR ← AR + 1.</p></details></div>
+<div class="mcq"><p>14. With three-address instructions, X = (A + B) * (C + D) takes how many instructions?</p><ol type="a"><li>2</li><li>3</li><li>6</li><li>8</li></ol><details><summary>Answer</summary><p>(b) ADD, ADD, MUL.</p></details></div>
+</div>

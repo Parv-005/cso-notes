@@ -1,0 +1,93 @@
+<h2 id="s8"><span class="num">8</span>Timing and control, and the instruction cycle</h2>
+
+<h3 id="s8-1">8.1 Control unit and timing signals</h3>
+<p>All flip-flops and registers, including those in the control unit, are driven by one master clock. The clock pulses change a register only if its
+control inputs (LD, INR, CLR) are enabled. The control unit generates these control signals.</p>
+<p>There are two kinds of control organization:</p>
+<ul>
+<li><b>Hardwired control:</b> the control logic is built with gates, flip-flops, decoders and other digital circuits. Fast, but any change in the
+design means rewiring.</li>
+<li><b>Microprogrammed control:</b> the control information is stored in a control memory as microinstructions, and is changed by changing the
+microprogram (Unit 2).</li>
+</ul>
+<p>The basic computer uses <b>hardwired</b> control:</p>
+{{fig:F20|Fig. 8.1 — Control unit of the basic computer. The 3 × 8 decoder turns the opcode into D0–D7, the 4 × 16 decoder turns the sequence counter into timing signals T0–T15, and the control gates combine them with I and IR(0–11).|Mano Fig. 5-6 · Ch5–6 slides, slide 18}}
+<ul>
+<li>The instruction read from memory is placed in <b>IR</b>. It has three parts: the I bit, the opcode (bits 12–14) and bits 0–11.</li>
+<li>The opcode is decoded by a <b>3 × 8 decoder</b> into D0–D7: exactly one is 1 (D<sub>n</sub> for opcode n).</li>
+<li>Bit 15 goes to the <b>I flip-flop</b>; bits 0–11 go to the control gates (for register-reference and I/O instructions).</li>
+<li>The 4-bit <b>sequence counter SC</b> counts 0 to 15 and its <b>4 × 16 decoder</b> gives the timing signals T0–T15. SC is incremented each clock
+pulse, so T0, T1, T2… are 1 in successive pulses, until SC is cleared (SC ← 0) and the sequence starts again at T0.</li>
+</ul>
+{{fig:F21|Fig. 8.2 — Example of control timing signals: T0–T4 follow each other; at T4 the control condition D3T4 clears SC, so T0 comes next.|Mano Fig. 5-7 · Ch5–6 slides, slide 19}}
+<p>Example: the statement <code>D3T4: SC ← 0</code>. When the opcode is 011 (STA), D3 = 1 after decoding, and in time T4 the sequence counter is cleared.
+The clear happens at the clock edge that ends T4, so the next pulse is T0 again (Fig. 8.2). Control conditions like D3T4 are just AND gates of a decoder
+output and a timing signal.</p>
+<div class="box warn"><div class="box-t">Common mistake — when does an action happen?</div>
+<p>A statement with control condition T0 is <b>enabled during</b> T0 and <b>completed at the clock edge that ends</b> T0. So <code>T0: AR ← PC</code>
+followed by <code>T1: IR ← M[AR]</code> works: at T1 the new value of AR is already there. Two transfers in the same timing signal cannot depend on
+each other.</p></div>
+
+<h3 id="s8-2">8.2 The instruction cycle</h3>
+<div class="box def"><div class="box-t">Definition — instruction cycle</div>
+<p>A program is executed by going through a cycle for each instruction. Each <b>instruction cycle</b> is divided into phases:</p>
+<ol>
+<li><b>Fetch</b> an instruction from memory.</li>
+<li><b>Decode</b> the instruction.</li>
+<li>Read the <b>effective address</b> from memory if the instruction has an indirect address.</li>
+<li><b>Execute</b> the instruction.</li>
+</ol>
+<p>Then the control goes back to step 1 for the next instruction. This repeats until a HLT instruction. (If an interrupt is pending, an interrupt cycle
+comes in between; section <a href="#s10-3">10.3</a>.)</p></div>
+<p><b>Why it matters:</b> the instruction cycle is how a stored program is actually run. It defines the order in which the control unit uses the
+registers and the bus, so that every instruction, whatever it does, is fetched and decoded the same way, and the computer can run any program loaded in
+memory. Its length decides how fast instructions execute.</p>
+
+<h3 id="s8-3">8.3 Fetch and decode</h3>
+<p>Initially PC holds the address of the first instruction, and SC is 0, so T0 is active.</p>
+<pre>T0:  AR ← PC
+T1:  IR ← M[AR],  PC ← PC + 1
+T2:  D0, …, D7 ← Decode IR(12–14),  AR ← IR(0–11),  I ← IR(15)</pre>
+<ul>
+<li><b>T0:</b> PC goes on the bus (S2S1S0 = 010) and AR is loaded. (The address must be in AR because only AR is connected to the memory address
+inputs.)</li>
+<li><b>T1:</b> memory is read with the bus selecting memory (111), IR is loaded, and PC is incremented in the same pulse (INR is not a bus
+operation).</li>
+<li><b>T2:</b> the opcode is decoded, the address part is moved to AR (IR on the bus, 101), and bit 15 goes to I.</li>
+</ul>
+
+<h3 id="s8-4">8.4 Determining the type of instruction</h3>
+{{fig:F22|Fig. 8.3 — Flowchart for the instruction cycle (initial configuration): fetch and decode in T0–T2, then D7 and I decide which of four paths to take at T3.|Mano Fig. 5-9 · Ch5–6 slides, slide 22}}
+<p>At T3 the control knows the type from D7 and I:</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>D7</th><th>I</th><th>Type</th><th>At T3</th></tr>
+<tr><td>0</td><td>1</td><td>Memory-reference, indirect</td><td><code>D7′IT3: AR ← M[AR]</code> (get the effective address)</td></tr>
+<tr><td>0</td><td>0</td><td>Memory-reference, direct</td><td><code>D7′I′T3:</code> nothing (AR already holds EA)</td></tr>
+<tr><td>1</td><td>0</td><td>Register-reference</td><td><code>D7I′T3</code>: execute it</td></tr>
+<tr><td>1</td><td>1</td><td>Input-output</td><td><code>D7IT3</code>: execute it</td></tr>
+</table></div>
+<p>Memory-reference instructions are executed from <b>T4</b> (section <a href="#s9">9</a>); register-reference and I/O instructions are executed in
+<b>T3</b> and end with SC ← 0. The timing for memory-reference instructions is kept the same for direct and indirect (a wasted T3 for direct) to keep
+the control simple.</p>
+
+<h3 id="s8-5">8.5 Register-reference instructions</h3>
+<p>Recognized by D7 = 1, I = 0. Bits 0–11 of IR say which one (each instruction has exactly one 1 in these bits); call IR(i) = B<sub>i</sub>. All are
+executed at T3, so they share the condition <b>r = D7I′T3</b>, and every one also does <b>SC ← 0</b>.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbol</th><th>Control</th><th>Microoperation</th></tr>
+<tr><td></td><td>r:</td><td>SC ← 0 (clear SC)</td></tr>
+<tr><td>CLA</td><td>rB11:</td><td>AC ← 0</td></tr>
+<tr><td>CLE</td><td>rB10:</td><td>E ← 0</td></tr>
+<tr><td>CMA</td><td>rB9:</td><td>AC ← AC′</td></tr>
+<tr><td>CME</td><td>rB8:</td><td>E ← E′</td></tr>
+<tr><td>CIR</td><td>rB7:</td><td>AC ← shr AC, AC(15) ← E, E ← AC(0)</td></tr>
+<tr><td>CIL</td><td>rB6:</td><td>AC ← shl AC, AC(0) ← E, E ← AC(15)</td></tr>
+<tr><td>INC</td><td>rB5:</td><td>AC ← AC + 1</td></tr>
+<tr><td>SPA</td><td>rB4:</td><td>If (AC(15) = 0) then (PC ← PC + 1)</td></tr>
+<tr><td>SNA</td><td>rB3:</td><td>If (AC(15) = 1) then (PC ← PC + 1)</td></tr>
+<tr><td>SZA</td><td>rB2:</td><td>If (AC = 0) then (PC ← PC + 1)</td></tr>
+<tr><td>SZE</td><td>rB1:</td><td>If (E = 0) then (PC ← PC + 1)</td></tr>
+<tr><td>HLT</td><td>rB0:</td><td>S ← 0 (S is the start-stop flip-flop)</td></tr>
+</table></div>
+<p>The skip instructions skip the next instruction by incrementing PC once more (PC already points to the next instruction). They are the conditional
+branches of the basic computer: a skip followed by a BUN is an “if”.</p>

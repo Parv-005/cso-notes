@@ -1,0 +1,71 @@
+<h2 id="s1"><span class="num">1</span>Register transfer language and microoperations</h2>
+<div class="box def"><div class="box-t">Definitions</div>
+<ul>
+<li>A digital system (such as a computer) is best described by <b>the registers it contains</b> and <b>the operations performed on the data stored in
+them</b>.</li>
+<li>A <b>microoperation</b> is an elementary operation performed on the information stored in one or more registers, completed in <b>one clock
+pulse</b>. Examples: shift, count, clear, load, add.</li>
+<li><b>Register transfer language (RTL)</b> is a symbolic notation for describing the microoperation transfers among registers. “Register transfer”
+means that a microoperation's result can replace the old contents of a register or go to another register.</li>
+</ul></div>
+<p>The internal hardware organization of a computer is specified by three things (Mano §4-1):</p>
+<ol>
+<li>the <b>set of registers</b> it contains and their functions;</li>
+<li>the <b>sequence of microoperations</b> performed on the binary information stored in the registers;</li>
+<li>the <b>control</b> that initiates the sequence of microoperations.</li>
+</ol>
+
+<h3 id="s1-1">1.1 Registers and register transfer</h3>
+<p>Registers are named by capital letters that say what they do: <b>MAR / AR</b> (memory address register), <b>PC</b> (program counter), <b>IR</b>
+(instruction register), <b>R1</b> (processor register). Bits are numbered from 0 at the right (least significant).</p>
+{{fig:F1|Fig. 1.1 — Ways of drawing a register: as one box, with each bit, with its bit numbers, or split into parts (PC(H) = bits 15–8, PC(L) = bits 7–0).|Mano Fig. 4-1 · Ch4 slides, slide 8}}
+<p><b>Register transfer:</b> <code>R2 ← R1</code> copies the contents of R1 into R2. R1 (the source) does not change; the old contents of R2 (the
+destination) are replaced. In hardware this needs a path from the outputs of R1 to the inputs of R2, and R2 must have a <b>parallel load</b>
+input.</p>
+<p>Usually the transfer should happen only under a <b>control condition</b>. This is written with a <b>control function</b> before a colon:</p>
+<p class="center"><code>P: R2 ← R1</code> &nbsp; means &nbsp; <code>if (P = 1) then (R2 ← R1)</code></p>
+<p>P is a Boolean variable from the control section. It is connected to the <b>Load</b> input of R2; the transfer happens on the clock edge at which
+P = 1.</p>
+{{fig:F2|Fig. 1.2 — Transfer from R1 to R2 when P = 1. P is made true just after the clock edge at time t; the transfer happens at the next edge, t + 1, and P is then cleared.|Mano Fig. 4-2 · Ch4 slides, slide 10}}
+<p>Reading the timing diagram: the control circuit sets P = 1 just after clock edge <i>t</i>. P stays at 1 for one clock period. The next rising
+edge (<i>t</i> + 1) finds Load = 1, so R2 loads the n bits of R1 at that instant. The control then clears P, so later edges do not load R2 again. All
+registers in the system are triggered by the <b>same clock</b>; Load decides which of them actually change.</p>
+
+<h3 id="s1-2">1.2 Basic symbols of RTL</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbol</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>Letters (and numerals)</td><td>A register</td><td>MAR, R2</td></tr>
+<tr><td>Parentheses ( )</td><td>Part of a register</td><td>R2(0–7), R2(L)</td></tr>
+<tr><td>Arrow ←</td><td>Transfer of information</td><td>R2 ← R1</td></tr>
+<tr><td>Comma ,</td><td>Separates two microoperations done <b>at the same time</b></td><td>R2 ← R1, R1 ← R2</td></tr>
+<tr><td>Colon :</td><td>Ends a control function</td><td>P: R2 ← R1</td></tr>
+<tr><td>Square brackets [ ]</td><td>Memory word at an address</td><td>DR ← M[AR]</td></tr>
+</table></div>
+<p><code>T: R2 ← R1, R1 ← R2</code> <b>exchanges</b> the two registers in one clock pulse. This works because flip-flops are edge-triggered: both
+registers read the old values before either changes.</p>
+<div class="box ex"><div class="box-t">Example — a conditional statement as RTL (Mano problem 4-3)</div>
+<p><code>if (P = 1) then (R1 ← R2) else if (Q = 1) then (R1 ← R3)</code> becomes two statements with control functions:</p>
+<pre>P:    R1 ← R2
+P′Q:  R1 ← R3</pre></div>
+<div class="box warn"><div class="box-t">Common mistake — two different values into one register at once (Mano problem 4-23)</div>
+<p>These statements are <b>wrong</b>, because one destination gets two different values in the same clock pulse:</p>
+<ul>
+<li><code>xT: AR ← AR′, AR ← 0</code> (complement and clear at once);</li>
+<li><code>yT: R1 ← R2, R1 ← R3</code> (two sources, one destination);</li>
+<li><code>zT: PC ← AR, PC ← PC + 1</code> (load and increment at once).</li>
+</ul>
+<p>Fix each by using two different control conditions (two clock pulses). A register may appear as a <b>source</b> many times in one statement, but as a
+<b>destination</b> only once.</p></div>
+
+<h3 id="s1-3">1.3 Types of microoperations</h3>
+<p>The microoperations of a digital computer fall into four groups:</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Type</th><th>What it does</th><th>RTL example</th><th>Section</th></tr>
+<tr><td><b>Register transfer</b></td><td>Copies binary information from one register to another, unchanged</td><td>R2 ← R1</td><td><a href="#s1-1">1.1</a>, <a href="#s2">2</a></td></tr>
+<tr><td><b>Arithmetic</b></td><td>Arithmetic on numbers in registers: add, subtract, increment, decrement, complement</td><td>R3 ← R1 + R2</td><td><a href="#s3">3</a></td></tr>
+<tr><td><b>Logic</b></td><td>Bit-wise operations on non-numeric data: AND, OR, XOR, complement</td><td>R1 ← R1 ⊕ R2</td><td><a href="#s4">4</a></td></tr>
+<tr><td><b>Shift</b></td><td>Shifts the bits of a register left or right (logical, circular, arithmetic)</td><td>R1 ← shl R1</td><td><a href="#s5">5</a></td></tr>
+</table></div>
+<div class="box tip"><div class="box-t">Tip — “+” and “∨”</div>
+<p>In a <b>microoperation</b>, + means arithmetic plus and ∨ means OR. In a <b>control function</b> (before the colon), + means OR. So
+<code>P + Q: R1 ← R2 + R3, R4 ← R5 ∨ R6</code> means “if P or Q, add R2 and R3 into R1, and OR R5 with R6 into R4”.</p></div>

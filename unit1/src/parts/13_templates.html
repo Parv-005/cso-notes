@@ -1,0 +1,68 @@
+<h2 id="s13"><span class="num">13</span>How to answer each question type</h2>
+<p>Unit-1 answers are marked on the <b>diagram</b> and on <b>exact RTL statements</b> with their control conditions. Use these skeletons; for a 2-mark
+mid-sem question, write steps 1–3 only.</p>
+
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 1 — “What are microoperations / register transfer / bus and memory transfer?”</div>
+<ol class="recipe">
+<li>Definition of microoperation (one clock pulse, on registers) and of RTL.</li>
+<li>Four types with one RTL example each (table of 1.3).</li>
+<li>Register transfer P: R2 ← R1 with Fig. 1.2; bus with Fig. 2.1 (k MUXes of n × 1); memory read/write with Fig. 2.3.</li>
+<li>For “explain each memory operation”: say read / write / which register gives the address, as in 17.1.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 2 — “Instruction cycle with a flowchart”</div>
+<ol class="recipe">
+<li>Definition: four phases (fetch, decode, read EA if indirect, execute), repeated.</li>
+<li>T0, T1, T2 statements exactly as in 8.3.</li>
+<li>Fig. 8.3 (D7 and I decide the path); the four T3 cases.</li>
+<li>Importance / interrupt cycle (Fig. 10.2) for 4–5 marks.</li>
+</ol></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 3 — “Find R after shl, cir, …”</div>
+<ol class="recipe">
+<li>Write the rule of each shift in one line (what enters, what is lost).</li>
+<li>A table: step, value of R, explanation. Use groups of 4 bits.</li>
+<li>Say whether each step starts from the previous result (“followed by”) or from the initial value.</li>
+<li>For ashl: check overflow with R<sub>n−1</sub> ⊕ R<sub>n−2</sub>.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 4 — “Design a bus / adder / arithmetic circuit / ALSU”</div>
+<ol class="recipe">
+<li>State the size: k MUXes of n × 1 (bus); n full adders (adder).</li>
+<li>Function table first (S lines → operation).</li>
+<li>For an arithmetic circuit: find the Y needed for each row of D = A + Y + C<sub>in</sub>, then the MUX or the gates for Y.</li>
+<li>Draw one stage (or two if asked) and say it repeats n times; label carries and select lines.</li>
+</ol></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 5 — “Basic computer: block diagram / common bus / registers / components”</div>
+<ol class="recipe">
+<li>Fig. 6.4 with the S2 S1 S0 codes on the arrows.</li>
+<li>Register table (name, bits, function).</li>
+<li>Points: bus select, LD/INR/CLR, AR → memory address, adder → AC, simultaneous transfers.</li>
+<li>For “components”: the list of 7 in 11.1; for “control unit”: Fig. 8.1.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 6 — “Computer instructions / formats / types”</div>
+<ol class="recipe">
+<li>Definition (opcode + address/operation, mode bit).</li>
+<li>Fig. 7.1: three formats with hex ranges.</li>
+<li>Lists with hex codes (table 7.1), or by purpose (table 7.3).</li>
+<li>One or two worked examples with their RTL (LDA, BSA, ISZ).</li>
+</ol></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 7 — “Register transfer statements for a new instruction / machine”</div>
+<ol class="recipe">
+<li>List the data-path limits: only AR addresses memory; the adder uses AC and DR only and writes only AC; one bus source per pulse.</li>
+<li>Write one statement per timing signal with the decoder output (D<sub>n</sub>T<sub>k</sub>), ending with SC ← 0.</li>
+<li>Put independent transfers in the same pulse (they read old values).</li>
+<li>Check with small numbers.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 8 — “Write a program / explain the assembler”</div>
+<ol class="recipe">
+<li>ORG, the code with a comment on every line, the data words with labels, END.</li>
+<li>Loops: pointer (indirect addressing) + negative counter with ISZ.</li>
+<li>Explain in 2–3 lines how it works.</li>
+<li>Assembler: LC, first pass → symbol table (Fig. 12.1), second pass → binary with four tables (Fig. 12.2), the comparison table.</li>
+</ol></div>
+</div>

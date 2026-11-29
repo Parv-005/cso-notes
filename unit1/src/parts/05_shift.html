@@ -1,0 +1,108 @@
+<h2 id="s5"><span class="num">5</span>Shift microoperations and the arithmetic logic shift unit</h2>
+<p><b>Shift microoperations</b> move the bits of a register one place left or right. They are used for serial transfer of data and, together with
+arithmetic and logic, for multiplication, division and bit manipulation. In every shift the bit at one end leaves, and a <b>serial input</b> fills the
+other end. The three kinds differ only in what that serial input is.</p>
+{{fig:F11|Fig. 5.1 — Logical shift (0 enters), circular shift (the bit that leaves comes back at the other end) and arithmetic shift right (the sign bit is copied).|Mano §4-6 and Fig. 4-11 · Ch4 slides, slides 37–44}}
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbol</th><th>Description</th><th>Serial input</th></tr>
+<tr><td><code>R ← shl R</code></td><td>Logical shift left</td><td>0 into R0; Rn−1 is lost</td></tr>
+<tr><td><code>R ← shr R</code></td><td>Logical shift right</td><td>0 into Rn−1; R0 is lost</td></tr>
+<tr><td><code>R ← cil R</code></td><td>Circular shift left (rotate)</td><td>Rn−1 goes into R0</td></tr>
+<tr><td><code>R ← cir R</code></td><td>Circular shift right (rotate)</td><td>R0 goes into Rn−1</td></tr>
+<tr><td><code>R ← ashl R</code></td><td>Arithmetic shift left (× 2)</td><td>0 into R0 (overflow check below)</td></tr>
+<tr><td><code>R ← ashr R</code></td><td>Arithmetic shift right (÷ 2)</td><td>sign bit Rn−1 is kept and copied into Rn−2</td></tr>
+</table></div>
+
+<h3 id="s5-1">5.1 Logical, circular and arithmetic shifts</h3>
+<ul>
+<li><b>Logical shift</b> transfers 0 through the serial input. Used on non-numeric data.</li>
+<li><b>Circular shift</b> (rotate) circulates the bits: the bit shifted out at one end enters at the other end, so no information is lost.</li>
+<li><b>Arithmetic shift</b> shifts a <b>signed binary number</b> (2's complement). Shift left multiplies by 2, shift right divides by 2. It must leave
+the <b>sign bit unchanged</b>.
+<ul>
+<li><b>ashr</b>: the sign bit Rn−1 stays and is also copied into Rn−2; R0 is lost. 1110 (−2) → 1111 (−1).</li>
+<li><b>ashl</b>: 0 enters R0 and every bit moves left. If the sign bit changes, the result is wrong: <b>overflow</b>. Detect it before the shift with
+an XOR: <b>V<sub>s</sub> = R<sub>n−1</sub> ⊕ R<sub>n−2</sub></b>. V<sub>s</sub> = 1 means overflow.</li>
+</ul></li>
+</ul>
+<div class="box ex"><div class="box-t">Worked example — R = 1101 1101 (Mano problem 4-21, the same pattern as the 2025 PYQ)</div>
+<p>Sequence: logical shift-left, then circular shift-right, then logical shift-right, then circular shift-left. Each step starts from the previous result.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Step</th><th>R</th><th class="l">What happened</th></tr>
+<tr><td class="l">Initial</td><td>1101 1101</td><td class="l"></td></tr>
+<tr><td class="l">shl</td><td>1011 1010</td><td class="l">left bit 1 lost, 0 enters on the right</td></tr>
+<tr><td class="l">cir</td><td>0101 1101</td><td class="l">right bit 0 goes round to the left</td></tr>
+<tr><td class="l">shr</td><td>0010 1110</td><td class="l">right bit 1 lost, 0 enters on the left</td></tr>
+<tr class="hl"><td class="l">cil</td><td>0101 1100</td><td class="l">left bit 0 goes round to the right</td></tr>
+</table></div></div>
+<div class="box ex"><div class="box-t">Example — arithmetic shifts (Mano problem 4-20)</div>
+<p>R = 1001 1100 (−100). <b>ashr</b> → 1100 1110 (−50). <b>ashl</b> → 0011 1000; before the shift R7 ⊕ R6 = 1 ⊕ 0 = 1, so there is an <b>overflow</b>
+(−200 does not fit in 8 bits; the sign changed to +).</p></div>
+
+<h3 id="s5-2">5.2 Logical shift vs arithmetic shift</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Logical shift</th><th>Arithmetic shift</th></tr>
+<tr><td>Data</td><td>Unsigned / non-numeric bit strings</td><td>Signed numbers in 2's complement</td></tr>
+<tr><td>Serial input</td><td>Always 0 at the vacated end</td><td>Right: copy of the sign bit; left: 0</td></tr>
+<tr><td>Sign bit</td><td>Treated like any other bit</td><td>Must stay unchanged</td></tr>
+<tr><td>Meaning</td><td>Moves bits (packing, masking, serial transfer)</td><td>Multiply (left) or divide (right) by 2</td></tr>
+<tr><td>Overflow</td><td>Not checked</td><td>ashl overflows if R<sub>n−1</sub> ⊕ R<sub>n−2</sub> = 1</td></tr>
+<tr><td>Example (1010 0110)</td><td>shr → 0101 0011</td><td>ashr → 1101 0011</td></tr>
+</table></div>
+
+<h3 id="s5-3">5.3 Hardware: combinational shifter</h3>
+{{fig:F12|Fig. 5.2 — 4-bit combinational circuit shifter: four 2 × 1 MUXes with one select input S. IR and IL are the serial inputs.|Mano Fig. 4-12 · Ch4 slides, slide 40}}
+<p>A bidirectional shift register with parallel load can shift, but needs a clock pulse to load and another to shift. A <b>combinational shifter</b>
+does it with no clock: the data go through the multiplexers and are loaded into the destination in one pulse. S = 0 shifts right (H3 gets the serial
+input IR), S = 1 shifts left (H0 gets IL). For a circular shift, connect IR to A0 (cir) or IL to A3 (cil).</p>
+
+<h3 id="s5-4">5.4 Arithmetic logic shift unit (ALSU)</h3>
+<div class="box def"><div class="box-t">Definition</div>
+<p>Instead of separate registers for each operation, a computer uses a few storage registers connected to one common operational unit, the
+<b>arithmetic logic unit</b>. The ALU is combinational: data from the source registers go through it and the result is loaded into the destination
+register in <b>one clock pulse</b>. Adding the shifter gives the <b>arithmetic logic shift unit</b>.</p></div>
+{{fig:F13|Fig. 5.3 — One stage of the ALSU: the arithmetic stage (Fig. 3.4) and the logic stage (Fig. 4.1) both work on bit i, and a 4 × 1 MUX picks the arithmetic result, the logic result, or a neighbouring bit for a shift.|Mano Fig. 4-13 · Ch4 slides, slide 47}}
+<p>The stage has inputs A<sub>i</sub>, B<sub>i</sub>, the carry C<sub>i</sub>, and the neighbouring bits A<sub>i+1</sub> (for shift right) and
+A<sub>i−1</sub> (for shift left). Five select inputs: S3 S2 choose the kind of operation, S1 S0 (and C<sub>in</sub>) the operation inside the arithmetic
+or logic stage. The n-bit ALSU repeats this stage n times. It gives <b>14 operations</b>:</p>
+<div class="tbl-wrap"><table class="tbl small center">
+<tr><th>S3</th><th>S2</th><th>S1</th><th>S0</th><th>C<sub>in</sub></th><th>Operation</th><th>Function</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>F = A</td><td>Transfer A</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>F = A + 1</td><td>Increment A</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>F = A + B</td><td>Addition</td></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>F = A + B + 1</td><td>Add with carry</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>F = A + B′</td><td>Subtract with borrow</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>F = A + B′ + 1</td><td>Subtraction</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>F = A − 1</td><td>Decrement A</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>F = A</td><td>Transfer A</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td>×</td><td>F = A ∧ B</td><td>AND</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>×</td><td>F = A ∨ B</td><td>OR</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>×</td><td>F = A ⊕ B</td><td>XOR</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>×</td><td>F = A′</td><td>Complement A</td></tr>
+<tr><td>1</td><td>0</td><td>×</td><td>×</td><td>×</td><td>F = shr A</td><td>Shift right A into F</td></tr>
+<tr><td>1</td><td>1</td><td>×</td><td>×</td><td>×</td><td>F = shl A</td><td>Shift left A into F</td></tr>
+</table></div>
+<p class="small muted">Mano lists S1 S0 = 00 as “transfer / increment” and 01 as “add”: the arithmetic stage in the ALSU table uses its own S1 S0 order
+(Mano Table 4-8). The circuit is the same as Fig. 3.4; only the labels of the MUX inputs differ.</p>
+<div class="box tip"><div class="box-t">How does the shift differ from arithmetic in the ALSU? (2025 mid-sem)</div>
+<p>An arithmetic operation goes through the full adders, so bit i depends on A<sub>i</sub>, B<sub>i</sub> and the carry from the lower bits. A shift
+does no computation: output bit i is simply a <b>copy of the neighbouring bit</b> A<sub>i+1</sub> (right) or A<sub>i−1</sub> (left), routed straight to
+the MUX, with no carry and no B input.</p></div>
+
+<h3 id="s5-5">5.5 Designing a smaller ALSU: 8 operations with 3 select lines</h3>
+<p>The 2025 end-sem asks for an 8-operation ALSU with selection inputs S2 S1 S0. A clean design: <b>S2 picks arithmetic or logic/shift</b>, and
+<b>S1 S0 pick one of four</b> inside each half.</p>
+<div class="tbl-wrap"><table class="tbl small center">
+<tr><th>S2</th><th>S1</th><th>S0</th><th>Y (arith.)</th><th>C<sub>in</sub></th><th>Operation</th><th>Microoperation</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>B</td><td>0</td><td>F = A + B</td><td>Add</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>B′</td><td>1</td><td>F = A + B′ + 1</td><td>Subtract</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>F = A + 1</td><td>Increment</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1s</td><td>0</td><td>F = A − 1</td><td>Decrement</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>–</td><td>–</td><td>F = A ∧ B</td><td>AND</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>–</td><td>–</td><td>F = A ∨ B</td><td>OR</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>–</td><td>–</td><td>F = shr A</td><td>Shift right</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>–</td><td>–</td><td>F = shl A</td><td>Shift left</td></tr>
+</table></div>
+<p>The input carry is not a separate select line here: from the table, C<sub>in</sub> = 1 exactly for S1 S0 = 01 and 10, so
+<b>C<sub>in</sub> = S1 ⊕ S0</b> (one XOR gate feeding stage 0).</p>
+{{fig:F14|Fig. 5.4 — One stage of the designed 8-operation ALSU. The Y-MUX and full adder give the arithmetic result Dᵢ; the L-MUX picks AND, OR, shift right or shift left (Lᵢ); a 2 × 1 MUX controlled by S2 gives Fᵢ.|Designed for these notes from Mano Figs. 4-9, 4-10, 4-13}}

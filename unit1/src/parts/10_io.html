@@ -1,0 +1,59 @@
+<h2 id="s10"><span class="num">10</span>Input-output and interrupt</h2>
+
+<h3 id="s10-1">10.1 Input-output configuration</h3>
+{{fig:F25|Fig. 10.1 — I/O configuration: the keyboard sends serial data through the receiver interface into INPR (setting FGI); OUTR sends through the transmitter interface to the printer (FGO).|Mano Fig. 5-12 · Ch5–6 slide 29}}
+<ul>
+<li>The terminal sends and receives <b>serial</b> information; each 8-bit alphanumeric code is shifted in or out through an interface.</li>
+<li><b>INPR</b> (8 bits) holds the input character; <b>FGI</b> (input flag) = 1 means a new character is in INPR and not yet taken. When a key is
+pressed, the code is shifted into INPR and FGI ← 1. The computer checks FGI; if 1, it moves INPR into AC(0–7) and clears FGI.</li>
+<li><b>OUTR</b> (8 bits) holds the output character; <b>FGO</b> (output flag) = 1 means the printer is ready for a new character. The computer checks
+FGO; if 1, it moves AC(0–7) into OUTR and clears FGO. The printer prints it and sets FGO ← 1 again.</li>
+<li>The flags are needed because the devices are much slower than the computer: they synchronize the two.</li>
+</ul>
+
+<h3 id="s10-2">10.2 Input-output instructions</h3>
+<p>Recognized by D7 = 1 and I = 1, executed at T3; condition <b>p = D7IT3</b>, and each also clears SC.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbol</th><th>Control</th><th>Microoperation</th><th>Meaning</th></tr>
+<tr><td></td><td>p:</td><td>SC ← 0</td><td>Clear SC</td></tr>
+<tr><td>INP</td><td>pB11:</td><td>AC(0–7) ← INPR, FGI ← 0</td><td>Input character</td></tr>
+<tr><td>OUT</td><td>pB10:</td><td>OUTR ← AC(0–7), FGO ← 0</td><td>Output character</td></tr>
+<tr><td>SKI</td><td>pB9:</td><td>If (FGI = 1) then (PC ← PC + 1)</td><td>Skip on input flag</td></tr>
+<tr><td>SKO</td><td>pB8:</td><td>If (FGO = 1) then (PC ← PC + 1)</td><td>Skip on output flag</td></tr>
+<tr><td>ION</td><td>pB7:</td><td>IEN ← 1</td><td>Interrupt enable on</td></tr>
+<tr><td>IOF</td><td>pB6:</td><td>IEN ← 0</td><td>Interrupt enable off</td></tr>
+</table></div>
+
+<h3 id="s10-3">10.3 Program interrupt</h3>
+<p>Checking flags in a loop (programmed I/O) wastes CPU time, because the computer is about 1000s of times faster than the terminal. With a <b>program
+interrupt</b>, the computer runs its program and the device <b>tells</b> it when it is ready: when a flag is set, the computer stops the current
+program momentarily, does the I/O transfer, and returns to the program.</p>
+<ul>
+<li><b>IEN</b> (interrupt enable) is set and cleared by ION and IOF. IEN = 0: flags are not allowed to interrupt.</li>
+<li>The <b>R</b> flip-flop (interrupt) is set during the execute phase (when T0, T1 and T2 are all 0) if IEN = 1 and a flag is 1:</li>
+</ul>
+<p class="center"><code>T0′T1′T2′(IEN)(FGI + FGO): R ← 1</code></p>
+<ul>
+<li>When R = 0 the computer goes through an instruction cycle; when R = 1 it goes through an <b>interrupt cycle</b> instead.</li>
+</ul>
+{{fig:F26|Fig. 10.2 — Flowchart for the interrupt cycle. R = 1 replaces the next fetch by an interrupt cycle that saves PC in location 0 and branches to location 1.|Mano Fig. 5-13 · Ch5–6 slide 33}}
+<p><b>The interrupt cycle</b> is a hardware implementation of a branch-and-save-return-address (like BSA) to the fixed address 0:</p>
+<pre>RT0:  AR ← 0,  TR ← PC
+RT1:  M[AR] ← TR,  PC ← 0
+RT2:  PC ← PC + 1,  IEN ← 0,  R ← 0,  SC ← 0</pre>
+<ol>
+<li>T0: AR is cleared (address 0) and PC (the return address) is saved in TR.</li>
+<li>T1: the return address is written into location 0, and PC is cleared.</li>
+<li>T2: PC becomes 1. IEN is cleared so no other interrupt happens until the service routine is done; R is cleared; SC ← 0 starts a normal
+instruction cycle, which fetches the instruction at location 1.</li>
+</ol>
+<p>Location 1 holds a branch to the <b>interrupt service routine</b>. The routine saves the registers, checks the flags, does the transfer, restores
+the registers, turns interrupts on (ION) and returns with <b>BUN 0 I</b> (indirect through location 0).</p>
+{{fig:F27|Fig. 10.3 — Demonstration of the interrupt cycle: an interrupt during the instruction at 255 saves 256 in location 0 and sets PC = 1; location 1 has BUN 1120 to the I/O program, which ends with BUN 0 I.|Mano Fig. 5-14 · Ch5–6 slide 34}}
+
+<h3 id="s10-4">10.4 Complete computer description</h3>
+<p>Putting everything together gives the flowchart of the whole computer. This is the answer to “draw the flowchart for computer operation”.</p>
+{{fig:F28|Fig. 10.4 — Flowchart for computer operation: start with SC, IEN, R cleared; R chooses the instruction cycle or the interrupt cycle; D7 and I choose the type of instruction.|Mano Fig. 5-15 · Ch5–6 slides, slides 36–37}}
+<p>All the control functions and microoperations of the basic computer (Mano Table 5-6) are the statements of sections 8.3–10.3. The fetch and decode
+statements carry <b>R′</b> (only when there is no interrupt): R′T0: AR ← PC, R′T1: IR ← M[AR], PC ← PC + 1, R′T2: decode. This table is the
+specification from which the hardware is designed in section <a href="#s11">11</a>.</p>

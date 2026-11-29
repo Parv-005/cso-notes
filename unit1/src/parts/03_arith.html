@@ -1,0 +1,58 @@
+<h2 id="s3"><span class="num">3</span>Arithmetic microoperations</h2>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbolic designation</th><th>Description</th></tr>
+<tr><td><code>R3 ← R1 + R2</code></td><td>Contents of R1 plus R2 transferred to R3 (add)</td></tr>
+<tr><td><code>R3 ← R1 − R2</code></td><td>Contents of R1 minus R2 transferred to R3 (subtract)</td></tr>
+<tr><td><code>R2 ← R2′</code></td><td>Complement the contents of R2 (1's complement)</td></tr>
+<tr><td><code>R2 ← R2′ + 1</code></td><td>2's complement the contents of R2 (negate)</td></tr>
+<tr><td><code>R3 ← R1 + R2′ + 1</code></td><td>R1 plus the 2's complement of R2 (subtraction)</td></tr>
+<tr><td><code>R1 ← R1 + 1</code></td><td>Increment R1 by one</td></tr>
+<tr><td><code>R1 ← R1 − 1</code></td><td>Decrement R1 by one</td></tr>
+</table></div>
+<p>Subtraction is done as <b>R1 + R2′ + 1</b> (add the 2's complement), so no separate subtractor is needed. Multiply and divide are not in the basic
+list: they are done as a sequence of add and shift microoperations (Unit 3), or by a separate circuit.</p>
+
+<h3 id="s3-1">3.1 Binary adder</h3>
+{{fig:F6|Fig. 3.1 — 4-bit binary adder: four full adders with the carry of each feeding the next (ripple carry).|Mano Fig. 4-6 · Ch4 slides, slide 21}}
+<p>A <b>full adder</b> adds two bits and an input carry, giving a sum bit and an output carry. An n-bit adder chains n full adders: C0 is the input
+carry, the carry out of stage i is the carry into stage i + 1, and C4 is the final output carry. With inputs A = A3…A0 and B = B3…B0 the outputs are
+S = S3…S0 and C4.</p>
+
+<h3 id="s3-2">3.2 Binary adder-subtractor</h3>
+{{fig:F7|Fig. 3.2 — 4-bit adder-subtractor: each B input passes through an XOR gate controlled by M, and M is also the input carry C0.|Mano Fig. 4-7 · Ch4 slides, slide 22}}
+<ul>
+<li><b>M = 0:</b> B ⊕ 0 = B and C0 = 0, so the circuit computes <b>A + B</b>.</li>
+<li><b>M = 1:</b> B ⊕ 1 = B′ and C0 = 1, so it computes <b>A + B′ + 1 = A − B</b>.</li>
+<li>For unsigned numbers: C4 = 1 after subtraction means A ≥ B; C4 = 0 means A &lt; B (the result is the 2's complement of B − A). For signed
+numbers, <b>overflow V = C3 ⊕ C4</b>.</li>
+</ul>
+<div class="box ex"><div class="box-t">Example — A = 0111, B = 0110</div>
+<p>M = 0: 0111 + 0110 = 1101, C4 = 0 (7 + 6 = 13). M = 1: 0111 + 1001 + 1 = 1 0001 → S = 0001, C4 = 1 (7 − 6 = 1).</p></div>
+
+<h3 id="s3-3">3.3 Binary incrementer</h3>
+{{fig:F8|Fig. 3.3 — 4-bit binary incrementer: a chain of half adders with the constant 1 into the first one.|Mano Fig. 4-8 · Ch4 slides, slide 23}}
+<p><code>R1 ← R1 + 1</code> could be done with a binary counter (count enable), but if it must be a combinational circuit, use <b>half adders</b>: one input
+of the first HA is A0, the other is fixed at 1; each carry goes to the next HA. 1111 + 1 gives 0000 with C4 = 1. (A decrementer is a 4-bit adder with B =
+1111 and C0 = 0, because adding all 1s is adding −1; this is Mano problem 4-13.)</p>
+
+<h3 id="s3-4">3.4 Arithmetic circuit</h3>
+<p>One composite circuit does all the arithmetic microoperations. It is a parallel adder whose B input is replaced by a <b>Y input chosen by a
+multiplexer</b>. The adder always computes</p>
+<p class="center"><b>D = A + Y + C<sub>in</sub></b></p>
+<p>and by choosing Y (with S1 S0) and the input carry C<sub>in</sub> we get eight operations:</p>
+{{fig:F9|Fig. 3.4 — 4-bit arithmetic circuit. Each 4 × 1 MUX gives Y = B, B′, 0 or 1 (all 1s), and each full adder computes D = A + Y + carry.|Mano Fig. 4-9 · Ch4 slides, slides 24–25}}
+<div class="tbl-wrap"><table class="tbl small center">
+<tr><th>S1</th><th>S0</th><th>C<sub>in</sub></th><th>Y</th><th>D = A + Y + C<sub>in</sub></th><th>Microoperation</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>B</td><td>A + B</td><td>Add</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>B</td><td>A + B + 1</td><td>Add with carry</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>B′</td><td>A + B′</td><td>Subtract with borrow</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>B′</td><td>A + B′ + 1</td><td>Subtract (A − B)</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>A</td><td>Transfer A</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>A + 1</td><td>Increment A</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1 (all 1s)</td><td>A − 1</td><td>Decrement A</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1 (all 1s)</td><td>A</td><td>Transfer A</td></tr>
+</table></div>
+<p><b>Why these work.</b> Y = all 1s is the 2's complement of 1 (that is, −1), so A + 1111 = A − 1. A + B′ is A − B − 1 (“subtract with borrow”), and
+adding C<sub>in</sub> = 1 completes the 2's complement to give A − B. With Y = 0 the circuit passes A (or A + 1).</p>
+<div class="box ex"><div class="box-t">Example — A = 0101 (5), B = 0011 (3)</div>
+<p>S1S0C<sub>in</sub> = 011: 0101 + 1100 + 1 = 1 0010 → D = 0010 (5 − 3 = 2). S1S0C<sub>in</sub> = 110: 0101 + 1111 = 1 0100 → D = 0100 (5 − 1 = 4).</p></div>

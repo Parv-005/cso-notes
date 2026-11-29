@@ -6,7 +6,7 @@ When a new unit is written: set ready=True here, then run  python3 build_all.py
 import html
 
 UNITS = [
-    dict(n=1, title='Basic Computer Organization and Design', ready=False,
+    dict(n=1, title='Basic Computer Organization and Design', ready=True,
          desc='Register transfer and microoperations, arithmetic logic shift unit, instructions, design and programming of the basic computer.'),
     dict(n=2, title='Microprogrammed Control and CPU', ready=False,
          desc='Address sequencing, control unit design, general register and stack organization, addressing modes.'),

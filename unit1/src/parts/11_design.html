@@ -1,0 +1,79 @@
+<h2 id="s11"><span class="num">11</span>Design of the basic computer and the accumulator logic</h2>
+
+<h3 id="s11-1">11.1 Hardware components</h3>
+<p>The basic computer is built from these components (Mano §5-9):</p>
+<ol>
+<li>A <b>memory unit</b> with 4096 words of 16 bits each.</li>
+<li><b>Nine registers:</b> AR, PC, DR, AC, IR, TR, OUTR, INPR and SC.</li>
+<li><b>Seven flip-flops:</b> I, S, E, R, IEN, FGI and FGO.</li>
+<li><b>Two decoders:</b> a 3 × 8 operation decoder and a 4 × 16 timing decoder.</li>
+<li>A <b>16-bit common bus</b>.</li>
+<li><b>Control logic gates.</b></li>
+<li>An <b>adder and logic circuit</b> connected to the input of AC.</li>
+</ol>
+<p>The memory is a standard RAM. Registers are of the type with LD, INR and CLR inputs (they can load, count and clear). The flip-flops can be D or JK.</p>
+<p><b>Control logic gates.</b> Their inputs are: the outputs of the two decoders (D0–D7, T0–T15), the I flip-flop, IR bits 0–11, AC bits 0–15 (to
+check AC = 0 and the sign), DR bits 0–15 (to check DR = 0), and the flip-flops. Their outputs are:</p>
+<ol>
+<li>signals to control the inputs of the <b>nine registers</b> (LD, INR, CLR);</li>
+<li>signals to control the <b>read and write</b> inputs of memory;</li>
+<li>signals to <b>set, clear or complement</b> the flip-flops;</li>
+<li>signals for S2, S1, S0 to <b>select a register for the bus</b>;</li>
+<li>signals to control the <b>adder and logic circuit</b>.</li>
+</ol>
+<p><b>The design method:</b> scan the table of all control functions and microoperations (section 10.4) and collect, for each control input, every
+statement that uses it. The OR of their control conditions is the Boolean function of that input.</p>
+
+<h3 id="s11-2">11.2 Control of registers and memory</h3>
+<p>Example: the control inputs of AR. The statements that change AR are</p>
+<pre>R′T0:   AR ← PC
+R′T2:   AR ← IR(0–11)
+D7′IT3: AR ← M[AR]
+RT0:    AR ← 0
+D5T4:   AR ← AR + 1</pre>
+<p>The first three are transfers from the bus (load), the fourth a clear, the fifth an increment:</p>
+<p class="center"><b>LD(AR) = R′T0 + R′T2 + D7′IT3 &nbsp;&nbsp; CLR(AR) = RT0 &nbsp;&nbsp; INR(AR) = D5T4</b></p>
+{{fig:F29|Fig. 11.1 — Control gates associated with AR: one AND gate per control condition, and an OR gate collecting the three load conditions.|Mano Fig. 5-17 · Ch5–6 slide 41}}
+<p>The memory <b>read</b> input is found the same way, from every statement containing ← M[AR]:</p>
+<p class="center"><b>Read = R′T1 + D7′IT3 + (D0 + D1 + D2 + D6)T4</b></p>
+<p>And <b>Write</b> from every M[AR] ← …: Write = D3T4 + D5T4 + D6T6 + RT1.</p>
+
+<h3 id="s11-3">11.3 Control of single flip-flops and of the common bus</h3>
+<p><b>IEN</b> changes with ION (pB7: IEN ← 1), IOF (pB6: IEN ← 0) and at the end of the interrupt cycle (RT2: IEN ← 0). With a JK flip-flop:
+J = pB7, K = pB6 + RT2, where p = D7IT3.</p>
+<p><b>Bus selection.</b> Each source of the bus is given a Boolean variable x1–x7; when x<sub>k</sub> = 1 the encoder outputs S2S1S0 = k:</p>
+<div class="tbl-wrap"><table class="tbl small center" style="max-width:520px">
+<tr><th>Active input</th><th>S2 S1 S0</th><th>Register on the bus</th></tr>
+<tr><td>none</td><td>000</td><td>None</td></tr>
+<tr><td>x1</td><td>001</td><td>AR</td></tr><tr><td>x2</td><td>010</td><td>PC</td></tr><tr><td>x3</td><td>011</td><td>DR</td></tr>
+<tr><td>x4</td><td>100</td><td>AC</td></tr><tr><td>x5</td><td>101</td><td>IR</td></tr><tr><td>x6</td><td>110</td><td>TR</td></tr>
+<tr><td>x7</td><td>111</td><td>Memory</td></tr>
+</table></div>
+<p class="center">S0 = x1 + x3 + x5 + x7 &nbsp;&nbsp; S1 = x2 + x3 + x6 + x7 &nbsp;&nbsp; S2 = x4 + x5 + x6 + x7</p>
+<p>To find x1 (AR on the bus), collect the statements with AR as a source: D4T4: PC ← AR and D5T5: PC ← AR, so <b>x1 = D4T4 + D5T5</b>. Memory goes on
+the bus exactly when it is read, so <b>x7 = Read</b> = R′T1 + D7′IT3 + (D0 + D1 + D2 + D6)T4.</p>
+{{fig:F30|Fig. 11.2 — (a) JK control of IEN. (b) The encoder that turns the seven “put X on the bus” signals into S2 S1 S0.|Mano Figs. 5-18 and 5-19 · Ch5–6 slide 42}}
+
+<h3 id="s11-4">11.4 Design of the accumulator logic</h3>
+{{fig:F31|Fig. 11.3 — Circuits associated with AC: the adder and logic circuit takes AC, DR and INPR, and its output is loaded into AC under the control gates.|Mano Fig. 5-20 · Ch5–6 slide 43}}
+<p>The statements that change AC:</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Control</th><th>Microoperation</th><th>Name</th><th>Control</th><th>Microoperation</th><th>Name</th></tr>
+<tr><td>D0T5</td><td>AC ← AC ∧ DR</td><td>AND with DR</td><td>rB9</td><td>AC ← AC′</td><td>Complement</td></tr>
+<tr><td>D1T5</td><td>AC ← AC + DR</td><td>Add with DR</td><td>rB7</td><td>AC ← shr AC, AC(15) ← E</td><td>Shift right</td></tr>
+<tr><td>D2T5</td><td>AC ← DR</td><td>Transfer from DR</td><td>rB6</td><td>AC ← shl AC, AC(0) ← E</td><td>Shift left</td></tr>
+<tr><td>pB11</td><td>AC(0–7) ← INPR</td><td>Transfer from INPR</td><td>rB11</td><td>AC ← 0</td><td>Clear</td></tr>
+<tr><td colspan="3"></td><td>rB5</td><td>AC ← AC + 1</td><td>Increment</td></tr>
+</table></div>
+<p><b>Control of the AC register:</b> clear (rB11) uses CLR, increment (rB5) uses INR, and all the others load the output of the adder and logic
+circuit, so they are ORed into LD:</p>
+{{fig:F32|Fig. 11.4 — Gate structure for the LD, INR and CLR inputs of AC. The AND-gate outputs are named after the operation they enable (AND, ADD, DR, INPR, COM, SHR, SHL).|Mano Fig. 5-21 · Ch5–6 slide 44}}
+<p><b>Adder and logic circuit:</b> 16 stages, one per bit. Each stage has seven AND gates, one OR gate and a full adder. Each AND gate passes one
+possible new value of AC(i), enabled by the matching control signal from Fig. 11.4; since only one is active at a time, the OR gate gives the input
+I<sub>i</sub> of AC(i).</p>
+{{fig:F33|Fig. 11.5 — One stage of the adder and logic circuit: seven gated choices for the new value of AC(i).|Mano Fig. 5-22 · Ch5–6 slide 45}}
+<ul>
+<li>AND: AC(i) ∧ DR(i). ADD: the sum bit of a full adder (carry from the stage below, carry out to the stage above; the last carry goes to E).</li>
+<li>DR: DR(i). INPR: INPR(i), only for bits 0–7. COM: AC(i)′.</li>
+<li>SHR: AC(i + 1) (for bit 15 it is E). SHL: AC(i − 1) (for bit 0 it is E).</li>
+</ul>

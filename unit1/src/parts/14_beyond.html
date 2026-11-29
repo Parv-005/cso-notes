@@ -1,0 +1,15 @@
+<h2 id="s14"><span class="num">14</span>Useful extras <span class="beyond-tag">beyond syllabus</span></h2>
+<div class="box beyond"><div class="box-t">Why the basic computer's numbers are what they are</div>
+<p>16-bit words: 4 bits of opcode + I and 12 bits of address. 12 address bits → 4096 words, so AR and PC are 12 bits. Opcode 111 is “used up” to
+mean “no memory operand”, which frees 12 bits to encode 12 register operations and 6 I/O operations, one bit each. That is why the instruction set is
+exactly 7 + 12 + 6 = 25 instructions.</p></div>
+<div class="box beyond"><div class="box-t">Carry vs overflow</div>
+<p>For unsigned numbers the carry out (C4, or E) shows the result did not fit. For signed 2's complement numbers it is the overflow V = C<sub>n−1</sub> ⊕
+C<sub>n</sub> that matters. The basic computer has no V flag; a program must check signs itself (Mano problem 6-20 does it for the arithmetic shift).</p></div>
+<div class="box beyond"><div class="box-t">Hardwired vs microprogrammed (preview of Unit 2)</div>
+<p>The basic computer's control is hardwired: the gate equations of section 11. Changing one instruction means redesigning gates. In microprogrammed
+control (Unit 2) each instruction's sequence of control words is stored in a control memory, so changing an instruction means changing memory
+contents. Hardwired: faster, harder to change (RISC). Microprogrammed: slower, flexible (CISC).</p></div>
+<div class="box beyond"><div class="box-t">Ripple-carry delay</div>
+<p>In the ripple adder of Fig. 3.1 the carry passes through every stage, so an n-bit add takes about n full-adder delays. Real ALUs use carry-lookahead
+adders, which compute all carries in parallel from generate (G = AB) and propagate (P = A ⊕ B) signals.</p></div>

@@ -1,0 +1,123 @@
+<!-- ===================================================================== 17.6 -->
+<h3 id="s17-6">17.6 Instruction cycle and register transfer sequences</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q1(a)</span><span class="chip warn">4 marks</span><span class="chip acc">Mid-sem 2023 Q3a</span><span class="chip acc">Mid-sem 2024 Q3a</span><span class="chip acc">Mid-sem 2025 Q5a</span><span class="chip acc">Mid-sem 2026 Q2a</span><span class="chip warn">2–2.5 marks</span></div>
+<div class="pyq-q"><p>What is the instruction cycle? Explain it (its steps) with the help of a flowchart. Discuss the importance of the instruction cycle in the overall
+functioning of a computer.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>A program in memory is executed by going through an <b>instruction cycle</b> for each instruction. Each cycle has four phases: (1) <b>fetch</b> the
+instruction from memory; (2) <b>decode</b> it; (3) read the <b>effective address</b> from memory if the address is indirect; (4) <b>execute</b> it.
+Then the cycle repeats for the next instruction until HLT.</p>
+<p><b>Steps in the basic computer</b> (SC = 0 at the start, PC = address of the instruction):</p>
+<pre>T0:      AR ← PC                                      fetch
+T1:      IR ← M[AR],  PC ← PC + 1                     fetch
+T2:      D0…D7 ← Decode IR(12–14), AR ← IR(0–11), I ← IR(15)   decode
+D7′IT3:  AR ← M[AR]                                   indirect address
+D7′I′T3: nothing                                      direct
+D7′T4…:  execute memory-reference instruction, SC ← 0
+D7I′T3:  execute register-reference instruction, SC ← 0
+D7IT3:   execute input-output instruction, SC ← 0</pre>
+<p><b>Flowchart:</b> draw <b>Fig. 8.3</b>. (For the end-sem, also say that if an interrupt is pending, R = 1 and an interrupt cycle replaces the next
+fetch: Fig. 10.2.)</p>
+<p><b>Importance:</b> it is the basic operation of a stored-program computer: the same fetch–decode–execute sequence runs <b>any</b> program loaded in
+memory; PC keeps the instructions in order and branches change it; the control unit's timing signals are organized around it; interrupts are checked
+between cycles, so the computer can respond to I/O devices; and the time of one cycle sets the speed of instruction execution.</p>
+<p class="small">For a 2-mark mid-sem answer: the definition with four phases, the T0–T2 statements, and the flowchart.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q1(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>For the instructions in the table, EA is the effective address in AR during T4. The adder and logic circuit can perform AC ← AC ⊕ DR, but cannot
+subtract directly; subtraction must use the 2's complement of the subtrahend by complementing and incrementing AC. Give the register transfer
+statements to execute each instruction starting from T4. The value in AC should not change unless the instruction changes it. You can use TR or
+exchange DR and AC. ADM (000): M[EA] ← M[EA] + AC (add AC to memory). SUB (001): AC ← AC − M[EA]. (From Mano problem 5-13.)</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Opcode 000 → D0 (ADM), 001 → D1 (SUB). The memory operand must come into DR first (the adder uses AC and DR only), and the result can be written to
+memory only from the bus.</p>
+<p><b>ADM</b> (M[EA] ← M[EA] + AC, AC unchanged):</p>
+<pre>D0T4:  DR ← M[AR]                    operand into DR
+D0T5:  DR ← AC,  AC ← AC + DR        AC = sum; DR keeps the old AC
+D0T6:  M[AR] ← AC,  AC ← DR,  SC ← 0  store the sum; restore AC</pre>
+<p>At T5 both transfers read the old values: AC goes on the bus into DR while the adder loads AC + DR into AC. At T6 AC (the sum) is on the bus for the
+memory write, while DR (the old AC) goes through the adder back into AC.</p>
+<p><b>SUB</b> (AC ← AC − M[EA] = AC + M′ + 1):</p>
+<pre>D1T4:  DR ← M[AR]                    subtrahend M into DR
+D1T5:  DR ← AC,  AC ← DR             exchange: AC = M, DR = old AC
+D1T6:  AC ← AC′                      1's complement of M
+D1T7:  AC ← AC + 1                   2's complement of M (−M)
+D1T8:  AC ← AC + DR,  SC ← 0         AC = old AC − M</pre>
+<p>Check with AC = 9, M[EA] = 4: after T5 AC = 4, DR = 9; T6, T7: AC = −4; T8: AC = 9 − 4 = 5 ✓.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2021 Q3(a), (b)</span><span class="chip warn">2 + 1 marks</span></div>
+<div class="pyq-q"><p>A computer uses a memory of 65,536 words with eight bits each. It has registers PC, AR, TR (16 bits each) and AC, DR, IR (eight bits each). A
+memory-reference instruction is three words: an 8-bit opcode (one word) and a 16-bit address (the next two words). All operands are eight bits; there
+is no indirect bit. List the microoperations for (a) fetching a memory-reference instruction and (b) placing the operand in DR. Start from T0. (Mano
+problem 5-16(c).)</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>65,536 = 2<sup>16</sup> words → 16-bit addresses, but each word is only 8 bits, so the address comes in two words (high byte first, assumed). TR (16
+bits) is used to assemble it, then moved to AR.</p>
+<pre>(a) T0:  AR ← PC                         address of the opcode
+    T1:  IR ← M[AR],  PC ← PC + 1        opcode into IR
+    T2:  AR ← PC
+    T3:  TR(8–15) ← M[AR],  PC ← PC + 1  high byte of the address
+    T4:  AR ← PC
+    T5:  TR(0–7) ← M[AR],  PC ← PC + 1   low byte of the address
+(b) T6:  AR ← TR                         effective address
+    T7:  DR ← M[AR]                      8-bit operand into DR</pre>
+<p>PC ends pointing to the next instruction (3 words later). The opcode in IR is decoded (for example at T2) to choose the execute steps from T8.</p>
+</div></details></div>
+
+<!-- ===================================================================== 17.7 -->
+<h3 id="s17-7">17.7 Programs and the assembler</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q1(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Write a symbolic program to add 100 numbers.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Write the program of section <a href="#s12-3">12.3</a> (Mano Table 6-13) with its comments: initialization (ADS → PTR, −100 → CTR, CLA), the loop
+LOP: <code>ADD PTR I</code>, <code>ISZ PTR</code>, <code>ISZ CTR</code>, <code>BUN LOP</code>, then <code>STA SUM</code>, <code>HLT</code>; the data
+words ADS (HEX 150), PTR, NBR (DEC −100), CTR, SUM; ORG 150 and the 100 operands; END.</p>
+<p>Explain: PTR is a <b>pointer</b> to the current number (used with indirect addressing), CTR is a <b>counter</b> starting at −100; ISZ increments it
+and skips BUN when it becomes 0, so the loop runs exactly 100 times.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2021 Q4a</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Write a program loop, using a pointer and a counter, that clears to 0 the contents of hexadecimal locations 500 through 5FF. (Mano problem 6-13.)</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>500 to 5FF is 100 hex = <b>256</b> locations, so the counter starts at −256.</p>
+<pre>        ORG 100
+        LDA ADS        /first address 500
+        STA PTR        /initialize pointer
+        LDA NBR        /−256
+        STA CTR        /initialize counter
+        CLA            /AC = 0
+LOP,    STA PTR I      /clear the word PTR points to
+        ISZ PTR        /next location
+        ISZ CTR        /count; skip when 256 done
+        BUN LOP        /repeat
+        HLT
+ADS,    HEX 500
+PTR,    HEX 0
+NBR,    DEC -256
+CTR,    HEX 0
+        END</pre>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2023 Q4b</span><span class="chip warn">2.5 marks</span><span class="chip acc">Mid-sem 2021 Q4b</span><span class="chip warn">1 mark</span></div>
+<div class="pyq-q"><p>Differentiate between the first pass and second pass of the assembler. / Write down the inputs and outputs of the two phases of a 2-pass
+assembler.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>A two-pass assembler scans the symbolic program twice, using a location counter LC.</p>
+<ul>
+<li><b>First pass</b> — input: the symbolic program; output: the <b>address symbol table</b> (each label with its LC value). Handles ORG (set LC) and
+END (go to pass 2); translates nothing. Draw Fig. 12.1.</li>
+<li><b>Second pass</b> — input: the symbolic program, the address symbol table, and the pseudo-instruction, MRI and non-MRI tables; output: the
+<b>binary (object) program</b> and error messages. Translates each line by table lookup. Draw Fig. 12.2.</li>
+</ul>
+<p>Then the comparison table of section <a href="#s12-2">12.2</a>. Reason for two passes: labels used before they are defined (forward references).</p>
+</div></details></div>

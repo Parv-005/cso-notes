@@ -1,0 +1,51 @@
+<section class="hero">
+<h1>Unit 1 — Basic Computer Organization and Design</h1>
+<p class="sub">Computer System Organization · ITITC303 / INITC303 · short, exam-focused notes: register transfer and microoperations, the ALSU, the
+basic computer (registers, common bus, instructions, timing, instruction cycle, interrupt), its hardware design, and programming it in assembly.
+Every diagram is drawn, there is an answer template for every kind of Unit-1 question, and every Unit-1 PYQ is solved.</p>
+<div class="chips">
+<span class="chip acc">RTL · bus · memory transfer</span><span class="chip acc">Arithmetic / logic / shift microoperations</span>
+<span class="chip acc">ALSU</span><span class="chip warn">Instruction codes · registers · common bus</span>
+<span class="chip warn">MRI / RRI / I-O instructions</span><span class="chip good">Timing · instruction cycle · interrupt</span>
+<span class="chip good">Design of basic computer · AC logic</span><span class="chip">Assembler · program loops · subroutines</span>
+<span class="chip">35 diagrams</span><span class="chip">49 solved PYQ parts</span><span class="chip">Practice + MCQs</span>
+</div>
+</section>
+
+<h2 id="s0"><span class="num">0</span>How to use these notes</h2>
+<ul>
+<li><b>Syllabus:</b> Basic Computer Organization and Design: Register Transfer and Microoperations, Arithmetic Logic Shift Unit, Computer Instructions,
+Design of Basic Computer, Programming the Basic Computer. This is Mano Chapters 4, 5 and 6, and the class slides <i>Ch4.pdf</i> and <i>Ch5 and Ch6.pdf</i>.</li>
+<li><b>How Unit 1 is examined.</b> Twice:
+<ul>
+<li>in the <b>end-sem</b> as <b>Q1</b>: three 4–5-mark parts, attempt any two (CO1);</li>
+<li>in the <b>mid-sem</b>, which covers Units 1 and 2: 10 short questions of 2–2.5 marks, about 5–6 of them from Unit 1.</li>
+</ul>
+Across the 11 papers in the folder (5 end-sem, 6 mid-sem) there are eight question types:
+<ol>
+<li><b>Microoperations and RTL</b>: types of microoperations, register transfer, bus and memory transfer, statements like R2 ← M[AR]
+(end-sem 2023, 2024, 2025, 2026; most mid-sems) (sections <a href="#s1">1</a>, <a href="#s2">2</a>).</li>
+<li><b>Instruction cycle with a flowchart</b>: asked in <b>every mid-sem from 2023 to 2026</b> and in end-sem 2024 (section <a href="#s8">8</a>).</li>
+<li><b>Shift numericals</b>: “R = 11011100, find R after shl, cir, …” (end-sem 2025, 2026), logical vs arithmetic shift (section <a href="#s5">5</a>).</li>
+<li><b>Design a circuit</b>: a bus with multiplexers, a 4-bit adder or adder-subtractor, an arithmetic circuit, the ALSU
+(end-sem 2023, 2025; mid-sem 2021, 2024, 2025, 2026) (sections <a href="#s2">2</a>, <a href="#s3">3</a>, <a href="#s5">5</a>).</li>
+<li><b>Basic computer organization</b>: the block diagram or common bus, the registers, components needed, the instruction word
+(end-sem 2021, 2023, 2025; mid-sem 2023, 2024, 2025) (section <a href="#s6">6</a>, <a href="#s11">11</a>).</li>
+<li><b>Computer instructions</b>: memory-reference, register-reference and I/O types; formats; BUN vs BSA; two- and three-address programs
+(end-sem 2023, 2024, 2026; mid-sem 2021, 2025, 2026) (sections <a href="#s7">7</a>, <a href="#s9">9</a>).</li>
+<li><b>Register transfer sequences</b> for a new instruction or a different machine (end-sem 2021, mid-sem 2021) (sections <a href="#s9">9</a>, <a href="#s17-6">17.6</a>).</li>
+<li><b>Programs and the assembler</b>: add 100 numbers, clear a block of memory, the two passes (end-sem 2021; mid-sem 2021, 2023) (section <a href="#s12">12</a>).</li>
+</ol></li>
+<li><b>How to write a Unit-1 answer</b> (section <a href="#s13">13</a> has the templates): definition → diagram (block diagram, circuit or flowchart) → the
+register transfer statements, in order, with their timing signals → a small example with numbers. RTL statements carry most of the marks in this unit:
+write them exactly, with the control condition before the colon.</li>
+<li><b>Sources:</b> the class slides <i>Ch4.pdf</i> (51 slides) and <i>Ch5 and Ch6.pdf</i> (67 slides), the Darshan University Chapter 4–6 slides, and
+Morris Mano, <i>Computer System Architecture</i>, Ch. 4 (pp. 93–124), Ch. 5 (pp. 125–173) and Ch. 6 (pp. 175–214) for the explanations. Two PYQs
+(two- and three-address programs) come from Ch. 8 §8-5, which is included in section <a href="#s7-4">7.4</a>. The slides set Mano problems 4-1, 3, 6, 8, 9,
+13, 15, 20, 21, 23 and 5-1 to 5-5, 13 to 17 as homework; they are solved in the PYQ and practice sections. Every figure names the book figure it is
+redrawn from.</li>
+<li><b>Notation:</b> boxes <span class="chip acc">Definition</span> <span class="chip good">Example</span> <span class="chip warn">Tip</span>
+<span class="chip bad">Common mistake</span> <span class="chip pur">Beyond syllabus</span>. Answers to PYQs, practice questions and MCQs are folded:
+click <b>▸ Show answer</b>, or use <b>▾ Answers</b> in the sidebar to open all of them. In the basic computer all addresses and instruction codes are
+in <b>hexadecimal</b>. A prime (′) means complement: R′T0 = “R = 0 and T0 = 1”.</li>
+</ul>

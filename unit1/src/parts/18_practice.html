@@ -1,0 +1,111 @@
+<h2 id="s18"><span class="num">18</span>Practice questions (the homework problems from the slides)</h2>
+<p>The slides set Mano problems 4-1, 3, 6, 8, 9, 13, 15, 20, 21, 23 and 5-1 to 5-5, 13 to 17. Those not already solved in the notes or PYQs are here,
+with two more trace problems in the same style. Try each one on paper first.</p>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P1 · Mano 4-1</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Show the block diagram of the hardware that implements <code>yT2: R2 ← R1, R1 ← R2</code>.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>An AND gate with inputs y and T2 gives the control signal; it drives the <b>Load</b> inputs of <b>both</b> R1 and R2. The outputs of R1 go to the
+inputs of R2 and the outputs of R2 to the inputs of R1 (n lines each), and both registers share the clock. At the clock edge with yT2 = 1 both load
+at once, so they exchange contents (edge-triggered flip-flops read the old values).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P2 · Mano 4-8, 4-9</span><span class="chip warn">3 marks</span></div>
+<div class="pyq-q"><p>Draw the hardware for (a) <code>x + yz′: AR ← AR + BR</code> and (b) <code>xyT0 + T1 + y′T2: AR ← AR + 1</code>, including the gates for the
+control functions.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) An AND gate (y, z′) and an OR gate (x, yz′) give the control signal, connected to the <b>Load</b> of AR. An n-bit binary adder has inputs AR and
+BR, and its outputs go to the inputs of AR. (Here “+” is OR in the control function and addition in the microoperation.)</p>
+<p>(b) Two AND gates (x, y, T0) and (y′, T2), and an OR gate with those two and T1. Its output drives the <b>count enable (INR)</b> of AR, which is a
+binary counter. No adder is needed.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P3 · Mano 5-3</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>For each set of active control inputs in the bus system of Fig. 6.4, give the register transfer done at the next clock edge: (a) S = 111, LD(IR),
+Read; (b) S = 110, LD(PC); (c) S = 100, LD(DR), Write; (d) S = 000, LD(AC), Add.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) <code>IR ← M[AR]</code>. (b) <code>PC ← TR</code> (bits 0–11). (c) <code>DR ← AC, M[AR] ← AC</code>. (d) <code>AC ← AC + DR</code> (the bus
+carries nothing; AC loads from the adder, E ← carry).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P4 · Mano 5-12</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>PC = 3AF, AC = 7EC3, M[3AF] = 932E, M[32E] = 09AC, M[9AC] = 8B9F (hex). (a) Which instruction is fetched and executed? (b) What binary operation
+is performed in AC? (c) Give PC, AR, DR, AC, IR, E, I, SC at the end of the instruction cycle.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) 932E = <b>1</b>001 0011 0010 1110: I = 1, opcode 001 = <b>ADD</b>, address 32E → <b>ADD 32E I</b>. EA = M[32E] = 09AC; operand = M[9AC] =
+8B9F.</p>
+<p>(b) 7EC3 + 8B9F = 1 0A62: 0111 1110 1100 0011 + 1000 1011 1001 1111 = (1) 0000 1010 0110 0010.</p>
+<p class="answer-line">(c) PC = 3B0, AR = 9AC, DR = 8B9F, AC = 0A62, IR = 932E, E = 1, I = 1, SC = 0000.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P5 · Mano 6-1</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Show AC, PC and IR (hex) after each instruction: 010 CLA; 011 ADD 016; 012 BUN 014; 013 HLT; 014 AND 017; 015 BUN 013; 016 C1A5; 017 93C6.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Instruction</th><th>AC</th><th>PC</th><th>IR</th></tr>
+<tr><td class="l">CLA</td><td>0000</td><td>011</td><td>7800</td></tr>
+<tr><td class="l">ADD 016</td><td>C1A5</td><td>012</td><td>1016</td></tr>
+<tr><td class="l">BUN 014</td><td>C1A5</td><td>014</td><td>4014</td></tr>
+<tr><td class="l">AND 017</td><td>8184</td><td>015</td><td>0017</td></tr>
+<tr><td class="l">BUN 013</td><td>8184</td><td>013</td><td>4013</td></tr>
+<tr class="hl"><td class="l">HLT</td><td>8184</td><td>014</td><td>7001</td></tr>
+</table></div>
+<p>C1A5 ∧ 93C6: 1100 0001 1010 0101 ∧ 1001 0011 1100 0110 = 1000 0001 1000 0100 = 8184.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P6 · Mano 5-14</span><span class="chip warn">3 marks</span></div>
+<div class="pyq-q"><p>Add a count register CTR to the bus (S = 000), replace ISZ by <code>LDC Address: CTR ← M[Address]</code>, and add a register-reference instruction
+ICSZ: increment CTR and skip if zero. Give the microoperations and the advantage.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<pre>LDC:   D6T4:  DR ← M[AR]
+       D6T5:  CTR ← DR,  SC ← 0          (DR on the bus, LD(CTR))
+ICSZ:  rBk:   CTR ← CTR + 1,  if (CTR = all 1s) then (PC ← PC + 1)</pre>
+<p>(ICSZ uses a free bit B<sub>k</sub> of the register-reference group and, like the others, executes at T3 with SC ← 0. CTR + 1 becomes 0 exactly
+when CTR is all 1s before the increment, so the skip is decided in the same pulse.)
+<b>Advantage:</b> the loop counter is in a register, so each pass of a loop needs no memory read and write (ISZ needs three pulses and two memory
+accesses), and loops run faster.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P7 · Mano 5-15</span><span class="chip warn">3 marks</span></div>
+<div class="pyq-q"><p>The memory becomes 65,536 × 16 (16-bit addresses). For I = 1 the instruction format stays the same (12-bit address in bits 0–11, pointing to the
+16-bit address); for I = 0 the 16-bit address is in the next word. Modify the microoperations at T2, T3 (and T4).</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>AR and PC become 16 bits. T0, T1 are unchanged (PC now points to the word after the instruction).</p>
+<pre>T2:       D0…D7 ← Decode IR(12–14), AR ← IR(0–11), I ← IR(15)
+D7′IT3:   AR ← M[AR]                  indirect: full 16-bit address
+D7′I′T3:  AR ← PC                     direct: address word follows
+D7′I′T4:  AR ← M[AR], PC ← PC + 1     read it; skip over it
+D7′IT4:   nothing                     keep both paths the same length</pre>
+<p>Execution of memory-reference instructions then starts at <b>T5</b> instead of T4.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P8 · Mano 5-17</span><span class="chip warn">3 marks</span></div>
+<div class="pyq-q"><p>A computer has 16,384 words of 40 bits. An instruction is 6 bits of opcode and 14 bits of address (no indirect bit); two instructions are packed in
+one word, and IR is 40 bits. Formulate a procedure for fetching and executing instructions.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<pre>T0:  AR ← PC
+T1:  IR ← M[AR],  PC ← PC + 1                  two instructions now in IR
+T2:  decode IR(34–39),  AR ← IR(20–33)          left instruction
+T3…: execute the left instruction
+Tk:  decode IR(14–19),  AR ← IR(0–13)           right instruction
+…:   execute the right instruction, SC ← 0      then fetch the next word</pre>
+<p>A flip-flop (say F) remembers which half is next. If the left instruction is a branch, the right one must be skipped (go straight to T0 with the
+new PC).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P9 · Mano 4-2 / 4-6</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>(a) A computer has a bus for 16 registers of 32 bits built with multiplexers: how many select inputs per MUX, what size, how many MUXes? (b) R0–R3 (8
+bits) feed R5 through 4 × 1 MUXes, with T0: R5 ← R0, …, T3: R5 ← R3 (T's mutually exclusive). How are the select and load inputs connected?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) 4 select inputs, 16 × 1 MUXes, 32 of them.</p>
+<p>(b) Eight 4 × 1 MUXes (one per bit). Select lines from an encoder of T0–T3: S1 = T2 + T3, S0 = T1 + T3. Load(R5) = T0 + T1 + T2 + T3.</p>
+</div></details></div>

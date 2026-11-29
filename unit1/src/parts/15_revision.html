@@ -1,0 +1,54 @@
+<h2 id="s15"><span class="num">15</span>One-page revision sheet</h2>
+<div class="grid2">
+<div class="box key"><div class="box-t">RTL, bus, memory</div>
+<ul class="small">
+<li>Microoperation = elementary operation on registers in one clock pulse. Types: transfer, arithmetic, logic, shift.</li>
+<li>P: R2 ← R1 (P drives load). Comma = simultaneous. A register is a destination at most once per statement.</li>
+<li>Bus for n registers × k bits: k MUXes of n × 1, log<sub>2</sub>n select lines. Or 3-state buffers + decoder.</li>
+<li>Read: DR ← M[AR]. Write: M[AR] ← R1.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Arithmetic, logic, shift</div>
+<ul class="small">
+<li>Subtract = A + B′ + 1. Adder-subtractor: XOR with M, C0 = M.</li>
+<li>Arithmetic circuit D = A + Y + C<sub>in</sub>; Y = B, B′, 0, 1s for S1S0 = 00, 01, 10, 11.</li>
+<li>16 logic functions; hardware: AND, OR, XOR, NOT + 4 × 1 MUX. Selective set ∨, complement ⊕, clear ∧B′, mask ∧, insert = mask + OR.</li>
+<li>shl/shr: 0 in. cil/cir: bit goes round. ashr: sign copied. ashl overflow if R<sub>n−1</sub> ⊕ R<sub>n−2</sub> = 1.</li>
+<li>ALSU: arithmetic + logic + shr (A<sub>i+1</sub>) + shl (A<sub>i−1</sub>) into a 4 × 1 MUX (S3 S2); 14 operations.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Basic computer</div>
+<ul class="small">
+<li>4096 × 16 memory. AR, PC 12 bits; DR, AC, IR, TR 16; INPR, OUTR 8. Flip-flops I S E R IEN FGI FGO.</li>
+<li>Bus codes: 1 AR, 2 PC, 3 DR, 4 AC, 5 IR, 6 TR, 7 memory. AR → memory address directly; adder → AC only.</li>
+<li>Formats: MRI (I + 000–110 + address), RRI 7xxx, I/O Fxxx. Direct 2 memory refs, indirect 3.</li>
+<li>MRI: AND 0/8, ADD 1/9, LDA 2/A, STA 3/B, BUN 4/C, BSA 5/D, ISZ 6/E.</li>
+<li>RRI: CLA 7800 CLE 7400 CMA 7200 CME 7100 CIR 7080 CIL 7040 INC 7020 SPA 7010 SNA 7008 SZA 7004 SZE 7002 HLT 7001.</li>
+<li>I/O: INP F800 OUT F400 SKI F200 SKO F100 ION F080 IOF F040.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Cycle and control</div>
+<ul class="small">
+<li>Hardwired: IR → 3 × 8 decoder (D0–D7), SC → 4 × 16 decoder (T0–T15), I flip-flop, control gates.</li>
+<li>T0: AR ← PC. T1: IR ← M[AR], PC ← PC + 1. T2: decode, AR ← IR(0–11), I ← IR(15).</li>
+<li>T3: D7′I AR ← M[AR]; D7I′ register-ref (r); D7I I/O (p). MRI from T4.</li>
+<li>BSA: T4 M[AR] ← PC, AR ← AR + 1; T5 PC ← AR. ISZ: T4 DR ← M; T5 DR ← DR + 1; T6 M ← DR, skip if 0.</li>
+<li>R ← 1 if T0′T1′T2′·IEN·(FGI + FGO). RT0 AR ← 0, TR ← PC; RT1 M[AR] ← TR, PC ← 0; RT2 PC ← PC + 1, IEN ← 0, R ← 0, SC ← 0.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Design</div>
+<ul class="small">
+<li>Components: memory, 9 registers, 7 flip-flops, 2 decoders, bus, control gates, adder & logic.</li>
+<li>LD(AR) = R′T0 + R′T2 + D7′IT3; CLR(AR) = RT0; INR(AR) = D5T4.</li>
+<li>Read = R′T1 + D7′IT3 + (D0 + D1 + D2 + D6)T4 = x7. x1 = D4T4 + D5T5.</li>
+<li>AC: LD = AND + ADD + DR + INPR + COM + SHR + SHL; INR = rB5; CLR = rB11.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Programming</div>
+<ul class="small">
+<li>Line = label, (comma) instruction, /comment. Pseudo: ORG, END, DEC, HEX.</li>
+<li>Pass 1: LC, address symbol table. Pass 2: pseudo, MRI, non-MRI, symbol tables → binary + errors.</li>
+<li>Loop = pointer (ADD PTR I, ISZ PTR) + negative counter (ISZ CTR, BUN LOP).</li>
+<li>Subroutine: BSA SUB; SUB, HEX 0; …; BUN SUB I.</li>
+<li>Subtract: CMA, INC, ADD. OR: De Morgan with CMA and AND.</li>
+</ul></div>
+</div>

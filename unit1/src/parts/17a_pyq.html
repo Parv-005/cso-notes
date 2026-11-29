@@ -1,0 +1,112 @@
+<h2 id="s17"><span class="num">17</span>Previous-year questions, solved</h2>
+<p>Every Unit-1 question from the papers in the folder, grouped by type and written the way it should be written in the exam. End-sem parts are 4–5
+marks; mid-sem parts are 2–2.5 marks, so write about half as much for those (the definition, the diagram and the key statements). Where several papers
+ask the same thing, one answer carries all their chips.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Paper</th><th>Unit-1 questions</th></tr>
+<tr><td>End-sem July 2026 (summer)</td><td>Q1(a) microoperations; R = 10101 after shl, shr, cil, cir · Q1(b) X = (A + B)(C + D)·E·F with two- and three-address instructions · Q1(c) memory operation in R2 ← M[AR], M[AR] ← R3, R5 ← M[R5], M[AR] ← PC, PC ← AR + 1, PC ← AR</td></tr>
+<tr><td>End-sem Nov–Dec 2025</td><td>Q1(a) microoperations, RTL; R = 11011100 after shl, cir, shr, cil · Q1(b) 8-operation ALSU with 3 selection inputs · Q1(c) block diagram of the basic computer with every component</td></tr>
+<tr><td>End-sem Nov–Dec 2024</td><td>Q1(a) instruction cycle with flowchart · Q1(b) types of computer instructions with examples · Q1(c) register transfer; shift microoperations</td></tr>
+<tr><td>End-sem Nov–Dec 2023</td><td>Q1(a) register transfer and microoperation; bus and memory transfer · Q1(b) common bus system diagram · Q1(c) memory, register and I/O instructions with examples</td></tr>
+<tr><td>End-sem Dec 2021</td><td>Q1(a) 256K × 32 memory: instruction word format · Q1(b) register transfers for ADM and SUB from T4 · Q1(c) program to add 100 numbers</td></tr>
+<tr><td>Mid-sem June 2026 (summer)</td><td>1a types of microoperations · 1b 4-bit binary adder · 2a instruction cycle steps · 2b bus for four registers with multiplexers · 3b X = (P + Q)(R + S) in two- and three-address · 4a instruction and its fields · 4b program control and memory-reference instructions</td></tr>
+<tr><td>Mid-sem Sep 2025</td><td>1a categories of microoperations · 1b ALSU; shift vs arithmetic · 2a instructions vs microoperations · 3a basic computer organization diagram · 4a multiplexer bus for 4 registers · 4b add / subtract R1 = 1100, R2 = 1101 · 5a instruction cycle and its importance · 5b instruction formats</td></tr>
+<tr><td>Mid-sem Sep 2024</td><td>1a components of the basic computer; flowchart for computer operation · 1b arithmetic microoperations with 4-bit arithmetic circuit · 2a applications of logic microoperations · 3a instruction cycle · 5a design ALSU · 5b direct vs indirect address</td></tr>
+<tr><td>Mid-sem Sep 2023</td><td>1a types of microoperations · 1b logical vs arithmetic shift · 2b purpose of IR, PC, AR · 3a instruction cycle · 4b first vs second pass of the assembler</td></tr>
+<tr><td>Mid-sem 2021</td><td>Q1 arithmetic circuit with one selection variable S · Q2 BUN vs BSA · Q3 fetch microoperations for a 65,536 × 8 computer · Q4a loop to clear 500–5FF · Q4b inputs and outputs of a 2-pass assembler</td></tr>
+</table></div>
+<div class="box note"><div class="box-t">Mid-sem questions that belong to Unit 2</div>
+<p>Each mid-sem also has Unit-2 questions, which are not in these notes: microprogram and the BSA microroutine (2021 Q5), general register
+organization (2023 2a), stack organization (2023 3b, 2024 3b, 2025 3b), addressing modes (2023 4a, 5b; 2024 4a; 2025 2b; 2026 5b), control memory and
+address sequencing (2023 5a, 2024 4b, 2026 3a), microprocessor vs microprogram (2024 2b), hardwired vs microprogrammed control (2026 5a).</p></div>
+
+<!-- ===================================================================== 17.1 -->
+<h3 id="s17-1">17.1 Microoperations, register transfer, bus and memory transfer</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q1(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>What is register transfer and microoperation? Explain bus and memory transfer with it.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Microoperation:</b> an elementary operation performed on the information stored in one or more registers during one clock pulse (shift, count,
+clear, load, add). <b>Register transfer:</b> copying the contents of one register into another, written in RTL as <code>R2 ← R1</code>; with a
+control condition, <code>P: R2 ← R1</code> (transfer only when P = 1; P drives the load input of R2). Draw Fig. 1.2 (block diagram and timing).</p>
+<p><b>Bus transfer:</b> a computer has many registers, so instead of separate paths between all of them, a <b>common bus</b> (one line per bit) is used.
+Draw Fig. 2.1: k multiplexers (one per bit) of size n × 1 for n registers; select lines S1 S0 choose the register on the bus (00 = A, 01 = B, 10 = C,
+11 = D). A transfer <code>R2 ← C</code> means <code>BUS ← C</code> (S1S0 = 10) and <code>R2 ← BUS</code> (load R2). A bus can also be made of
+three-state buffers with a decoder enabling one source (Fig. 2.2).</p>
+<p><b>Memory transfer:</b> the memory word is M, addressed by the address register: draw Fig. 2.3.</p>
+<ul>
+<li>Read: <code>DR ← M[AR]</code>: the word whose address is in AR goes to DR.</li>
+<li>Write: <code>M[AR] ← R1</code>: R1 is stored at the address in AR.</li>
+</ul>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2023 Q1a</span><span class="chip acc">Mid-sem 2025 Q1a</span><span class="chip acc">Mid-sem 2026 Q1a</span><span class="chip warn">2–2.5 marks</span></div>
+<div class="pyq-q"><p>What are microoperations? List / explain the different categories (types) of microoperations, with one RTL example for each.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>A <b>microoperation</b> is an elementary operation performed on the data stored in registers, completed in one clock pulse. The result may replace
+the register's contents or go to another register. Four types:</p>
+<ol>
+<li><b>Register transfer</b>: copy without change. <code>R2 ← R1</code>; with control, <code>P: R2 ← R1</code>.</li>
+<li><b>Arithmetic</b>: add, subtract, increment, decrement, complement. <code>R3 ← R1 + R2</code>, <code>R3 ← R1 + R2′ + 1</code>,
+<code>R1 ← R1 + 1</code>.</li>
+<li><b>Logic</b>: bit-wise AND, OR, XOR, complement on non-numeric data. <code>R1 ← R1 ⊕ R2</code> (1010 ⊕ 1100 = 0110),
+<code>R1 ← R1 ∧ R2</code>.</li>
+<li><b>Shift</b>: logical, circular, arithmetic. <code>R1 ← shl R1</code>, <code>R1 ← cir R1</code>, <code>R1 ← ashr R1</code>.</li>
+</ol>
+<p>For 2.5 marks add one line each on their hardware: bus or multiplexers (transfer), the arithmetic circuit D = A + Y + C<sub>in</sub>, the logic stage
+with a 4 × 1 MUX, and the shifter.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2025 Q2a</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Differentiate between computer instructions and micro-operations. Give a suitable example for each to highlight their relationship.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Computer instruction</th><th>Microoperation</th></tr>
+<tr><td>What</td><td>A binary code that specifies an operation for the computer</td><td>An elementary operation on registers</td></tr>
+<tr><td>Level</td><td>Programmer (machine / assembly language)</td><td>Hardware (control unit), not visible to the programmer</td></tr>
+<tr><td>Stored in</td><td>Memory, as part of a program</td><td>Not stored; generated by control signals</td></tr>
+<tr><td>Time</td><td>Several clock pulses (one instruction cycle)</td><td>One clock pulse</td></tr>
+<tr><td>Example</td><td>ADD 500</td><td>AR ← PC, DR ← M[AR], AC ← AC + DR</td></tr>
+</table></div>
+<p><b>Relationship:</b> each instruction is executed as a <b>sequence of microoperations</b>. ADD 500 (hex 1500) becomes:
+<code>T0: AR ← PC</code>; <code>T1: IR ← M[AR], PC ← PC + 1</code>; <code>T2: decode, AR ← IR(0–11)</code>; <code>D1T4: DR ← M[AR]</code>;
+<code>D1T5: AC ← AC + DR, E ← C<sub>out</sub>, SC ← 0</code>.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2026 (summer) Q1(c)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Explain the memory operation in each case: (i) R2 ← M[AR] (ii) M[AR] ← R3 (iii) R5 ← M[R5] (iv) M[AR] ← PC, PC ← AR + 1 (v) PC ← AR</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>M[X] is the memory word at the address held in register X; memory has address inputs (from the address register), data in/out, and Read / Write
+controls (Fig. 2.3). (Parts i–iii are Mano problem 4-7.)</p>
+<ol>
+<li><code>R2 ← M[AR]</code>: <b>memory read</b>. The address in AR selects a word; it is read and loaded into R2. Memory is unchanged.</li>
+<li><code>M[AR] ← R3</code>: <b>memory write</b>. R3 is placed on the data inputs and written into the word addressed by AR. The old word is lost; R3
+is unchanged.</li>
+<li><code>R5 ← M[R5]</code>: <b>read with R5 as the address register</b>. R5 supplies the address; the word read from there is loaded back into R5,
+replacing the address (like following a pointer).</li>
+<li><code>M[AR] ← PC, PC ← AR + 1</code>: a <b>memory write followed by a branch</b>, which is the BSA (branch and save return address)
+instruction. The return address in PC is stored in the word addressed by AR, and the program continues at the next word, AR + 1. Example: AR = 135,
+PC = 21: M[135] ← 21, PC ← 136. In the basic computer this needs two pulses: <code>D5T4: M[AR] ← PC, AR ← AR + 1</code> and
+<code>D5T5: PC ← AR</code>, because AR must be incremented before it is copied (draw Fig. 9.1).</li>
+<li><code>PC ← AR</code>: <b>no memory operation</b>; a register transfer that loads the effective address into PC, so the next instruction is fetched
+from there. This is BUN (branch unconditionally): <code>D4T4: PC ← AR, SC ← 0</code>.</li>
+</ol>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2025 Q4a</span><span class="chip acc">Mid-sem 2026 Q2b</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Describe a bus. A system has 4 general-purpose registers: show how a multiplexer-based bus system can be designed to transfer data between them.
+Justify why a bus structure is preferred over multiple direct connections.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>A <b>bus</b> is a set of common lines, one per bit, through which data are transferred between registers one at a time. Draw <b>Fig. 2.1</b> for
+registers A, B, C, D of n bits (4 bits drawn): <b>n multiplexers of size 4 × 1</b>; MUX i takes bit i of A, B, C, D on inputs 0–3; select lines S1 S0
+are common: 00 → A, 01 → B, 10 → C, 11 → D. The bus lines go to the inputs of all four registers; the destination is chosen by enabling its
+<b>load</b> input. Example: S1S0 = 10 and load B gives <code>B ← C</code>.</p>
+<p><b>Why a bus:</b> direct paths between every pair of 4 registers need 4 × 3 = 12 sets of n wires (and a selector at every register); a bus needs one
+set of n lines and n multiplexers. So less wiring and hardware, a simpler control (only select + load signals), and new registers are easy to add.
+The cost is that only one transfer can happen at a time.</p>
+</div></details></div>

@@ -1,0 +1,108 @@
+<h2 id="s7"><span class="num">7</span>Computer instructions</h2>
+<p>The basic computer has three 16-bit instruction formats. The opcode (bits 12–14) and the I bit (15) together tell the control which format it is.</p>
+{{fig:F19|Fig. 7.1 — Basic computer instruction formats: memory-reference, register-reference and input-output.|Mano Fig. 5-5 · Ch5–6 slides, slide 14}}
+<ul>
+<li><b>Memory-reference instruction (MRI):</b> 12-bit address, 3-bit opcode (000 to 110) and the mode bit I. Hex code 0xxx–6xxx (I = 0) or 8xxx–Exxx
+(I = 1).</li>
+<li><b>Register-reference instruction (RRI):</b> opcode 111 with I = 0 (hex <b>7xxx</b>). Bits 0–11 say which operation on AC or E; no memory operand.</li>
+<li><b>Input-output instruction:</b> opcode 111 with I = 1 (hex <b>Fxxx</b>). Bits 0–11 say which I/O operation.</li>
+</ul>
+<p>So the control checks the opcode: if it is 111, bit 15 separates register-reference from I/O; otherwise it is a memory-reference instruction and bit
+15 is the addressing mode. In RRI and I/O instructions only <b>one</b> of bits 0–11 is 1.</p>
+
+<h3 id="s7-1">7.1 The instruction set</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbol</th><th>Hex (I = 0)</th><th>Hex (I = 1)</th><th>Description</th></tr>
+<tr><th colspan="4">Memory-reference</th></tr>
+<tr><td>AND</td><td>0xxx</td><td>8xxx</td><td>AND memory word to AC</td></tr>
+<tr><td>ADD</td><td>1xxx</td><td>9xxx</td><td>Add memory word to AC (carry into E)</td></tr>
+<tr><td>LDA</td><td>2xxx</td><td>Axxx</td><td>Load memory word to AC</td></tr>
+<tr><td>STA</td><td>3xxx</td><td>Bxxx</td><td>Store contents of AC in memory</td></tr>
+<tr><td>BUN</td><td>4xxx</td><td>Cxxx</td><td>Branch unconditionally</td></tr>
+<tr><td>BSA</td><td>5xxx</td><td>Dxxx</td><td>Branch and save return address</td></tr>
+<tr><td>ISZ</td><td>6xxx</td><td>Exxx</td><td>Increment and skip if zero</td></tr>
+<tr><th colspan="4">Register-reference (7xxx)</th></tr>
+<tr><td>CLA</td><td colspan="2">7800</td><td>Clear AC</td></tr>
+<tr><td>CLE</td><td colspan="2">7400</td><td>Clear E</td></tr>
+<tr><td>CMA</td><td colspan="2">7200</td><td>Complement AC</td></tr>
+<tr><td>CME</td><td colspan="2">7100</td><td>Complement E</td></tr>
+<tr><td>CIR</td><td colspan="2">7080</td><td>Circulate right AC and E</td></tr>
+<tr><td>CIL</td><td colspan="2">7040</td><td>Circulate left AC and E</td></tr>
+<tr><td>INC</td><td colspan="2">7020</td><td>Increment AC</td></tr>
+<tr><td>SPA</td><td colspan="2">7010</td><td>Skip next instruction if AC is positive</td></tr>
+<tr><td>SNA</td><td colspan="2">7008</td><td>Skip next instruction if AC is negative</td></tr>
+<tr><td>SZA</td><td colspan="2">7004</td><td>Skip next instruction if AC is zero</td></tr>
+<tr><td>SZE</td><td colspan="2">7002</td><td>Skip next instruction if E is 0</td></tr>
+<tr><td>HLT</td><td colspan="2">7001</td><td>Halt computer</td></tr>
+<tr><th colspan="4">Input-output (Fxxx)</th></tr>
+<tr><td>INP</td><td colspan="2">F800</td><td>Input character to AC</td></tr>
+<tr><td>OUT</td><td colspan="2">F400</td><td>Output character from AC</td></tr>
+<tr><td>SKI</td><td colspan="2">F200</td><td>Skip on input flag</td></tr>
+<tr><td>SKO</td><td colspan="2">F100</td><td>Skip on output flag</td></tr>
+<tr><td>ION</td><td colspan="2">F080</td><td>Interrupt on</td></tr>
+<tr><td>IOF</td><td colspan="2">F040</td><td>Interrupt off</td></tr>
+</table></div>
+<div class="box tip"><div class="box-t">Tip — reading a hex code</div>
+<p>First hex digit 0–6: MRI, direct, opcode = that digit. 8–E: MRI, indirect, opcode = digit − 8. 7: register-reference. F: I/O. Example: <b>1024</b> = ADD
+024 (direct); <b>B124</b> = 1011 → I = 1, opcode 011 = STA, so STA 124 indirect; <b>7020</b> = INC (Mano problem 5-6).</p></div>
+
+<h3 id="s7-2">7.2 Instruction set completeness</h3>
+<p>A computer's instruction set is <b>complete</b> if it has enough instructions in each of these categories (the basic computer does, though it is
+minimal):</p>
+<ol>
+<li><b>Arithmetic, logical and shift instructions:</b> ADD, CMA, INC (with these, subtraction is CMA + INC + ADD), AND, CIR, CIL.</li>
+<li><b>Moving information to and from memory and processor registers:</b> LDA, STA.</li>
+<li><b>Program control instructions</b>, with instructions that check status conditions: BUN, BSA, ISZ, SPA, SNA, SZA, SZE.</li>
+<li><b>Input and output instructions:</b> INP, OUT (with SKI, SKO, ION, IOF for flags and interrupts).</li>
+</ol>
+<p>Missing operations (subtract, multiply, OR, XOR…) are done in software by programs (section <a href="#s12">12</a>). That keeps the hardware small
+but makes programs longer and slower.</p>
+
+<h3 id="s7-3">7.3 Types of instructions by purpose</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Type</th><th>Purpose</th><th>Basic computer examples</th></tr>
+<tr><td><b>Data transfer</b></td><td>Move data between memory and registers without changing it</td><td>LDA 500 (AC ← M[500]), STA 600</td></tr>
+<tr><td><b>Data manipulation</b> (arithmetic, logic, shift)</td><td>Compute new values</td><td>ADD 500, AND 501, CMA, INC, CIR, CIL</td></tr>
+<tr><td><b>Program control</b></td><td>Change the order of execution: branch, call, skip on a condition</td><td>BUN 300, BSA 400, ISZ CTR, SZA, SPA</td></tr>
+<tr><td><b>Input-output</b></td><td>Transfer data and control flags between the CPU and devices</td><td>INP, OUT, SKI, SKO, ION, IOF</td></tr>
+</table></div>
+<p>Classified <b>by format</b> instead, the same instructions are memory-reference, register-reference and I/O (Fig. 7.1). An instruction has
+fields for the <b>opcode</b>, the <b>address</b> (or register / I/O operation), and the <b>mode</b> (I bit: direct or indirect).</p>
+
+<h3 id="s7-4">7.4 Instruction formats by number of addresses <span class="beyond-tag">Mano §8-5, asked in 2026</span></h3>
+<p>Different CPUs have different numbers of address fields, depending on how they store operands (accumulator, general registers or a stack).
+Evaluating <b>X = (A + B) * (C + D)</b>:</p>
+<div class="grid2">
+<div class="box ex"><div class="box-t">Three-address</div>
+<pre>ADD R1, A, B    R1 ← M[A] + M[B]
+ADD R2, C, D    R2 ← M[C] + M[D]
+MUL X, R1, R2   M[X] ← R1 * R2</pre>
+<p class="small">Short programs; long instructions (three address fields).</p></div>
+<div class="box ex"><div class="box-t">Two-address</div>
+<pre>MOV R1, A       R1 ← M[A]
+ADD R1, B       R1 ← R1 + M[B]
+MOV R2, C       R2 ← M[C]
+ADD R2, D       R2 ← R2 + M[D]
+MUL R1, R2      R1 ← R1 * R2
+MOV X, R1       M[X] ← R1</pre>
+<p class="small">The first operand is also the destination. Most common in commercial computers.</p></div>
+</div>
+<div class="grid2">
+<div class="box ex"><div class="box-t">One-address (accumulator, like the basic computer)</div>
+<pre>LOAD A     AC ← M[A]
+ADD B      AC ← AC + M[B]
+STORE T    M[T] ← AC
+LOAD C     AC ← M[C]
+ADD D      AC ← AC + M[D]
+MUL T      AC ← AC * M[T]
+STORE X    M[X] ← AC</pre></div>
+<div class="box ex"><div class="box-t">Zero-address (stack)</div>
+<pre>PUSH A     TOS ← A
+PUSH B     TOS ← B
+ADD        TOS ← (A + B)
+PUSH C     TOS ← C
+PUSH D     TOS ← D
+ADD        TOS ← (C + D)
+MUL        TOS ← (C + D) * (A + B)
+POP X      M[X] ← TOS</pre></div>
+</div>

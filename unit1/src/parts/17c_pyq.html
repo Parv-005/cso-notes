@@ -1,0 +1,218 @@
+<!-- ===================================================================== 17.4 -->
+<h3 id="s17-4">17.4 Basic computer organization: components, registers, common bus</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q1(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Draw and explain the common bus system diagram.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>The basic computer has eight registers, a 4096 × 16 memory and a control unit; paths between them are provided by a <b>16-bit common bus</b>. Draw
+<b>Fig. 6.4</b> (the main mark).</p>
+<ol>
+<li><b>Source selection:</b> the outputs of seven units (AR, PC, DR, AC, IR, TR, memory) are connected to the bus through multiplexers; S2 S1 S0
+select one: 001 AR, 010 PC, 011 DR, 100 AC, 101 IR, 110 TR, 111 memory (000 none).</li>
+<li><b>Destination:</b> the bus lines go to the inputs of all registers and to memory data inputs; the register whose <b>LD</b> is enabled loads at
+the clock edge; memory is written when Write is enabled. Registers also have INR and CLR.</li>
+<li><b>Memory address</b> comes directly from AR (12 bits), so a memory access needs no bus cycle for the address. 12-bit registers use bits 0–11 of
+the bus.</li>
+<li><b>Adder and logic circuit:</b> inputs from AC, DR and INPR; output into AC (carry into E). INPR reaches AC only through it; OUTR loads from the bus
+and drives the printer.</li>
+<li><b>Simultaneous use:</b> e.g. <code>DR ← AC, AC ← DR</code> in one pulse (AC on the bus into DR; DR through the adder into AC).</li>
+</ol>
+<p>Example: <code>T0: AR ← PC</code>: S2S1S0 = 010, LD(AR) = 1. <code>T1: IR ← M[AR]</code>: S2S1S0 = 111, Read, LD(IR).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q1(c)</span><span class="chip warn">5 marks</span><span class="chip acc">Mid-sem 2025 Q3a</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Design the block diagram of a basic computer showing all major components and explain the function of each block. / Draw the basic computer
+organization diagram. Explain the function of each component such as control unit, ALU, registers, memory and I/O system.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Draw <b>Fig. 6.4</b> (registers and memory on the common bus) and, for 5 marks, the control unit <b>Fig. 8.1</b> beside it. Then one paragraph per
+block:</p>
+<ul>
+<li><b>Memory unit</b>: 4096 words × 16 bits; stores the program (instructions) and data; addressed by AR; Read puts the word on the bus (code 7),
+Write stores the bus.</li>
+<li><b>Registers</b>: AR (12, memory address), PC (12, next instruction address), DR (16, memory operand), AC (16, accumulator), IR (16, current
+instruction), TR (16, temporary), INPR / OUTR (8, I/O characters), SC (sequence counter). Flip-flops I, S, E, R, IEN, FGI, FGO.</li>
+<li><b>ALU (adder and logic circuit)</b>: does AND, ADD, transfer, complement, shift right and left on AC with DR or INPR; the result goes back to AC
+and the carry to E.</li>
+<li><b>Common bus</b>: 16 lines; S2 S1 S0 choose the source, LD inputs choose the destination.</li>
+<li><b>Control unit</b> (hardwired): IR's opcode goes to a 3 × 8 decoder (D0–D7), bit 15 to I; SC with a 4 × 16 decoder gives T0–T15; control logic
+gates combine them to produce every LD, INR, CLR, Read, Write, bus-select and ALU signal in the right clock pulse.</li>
+<li><b>I/O system</b>: keyboard → INPR with flag FGI; OUTR → printer with flag FGO (Fig. 10.1); IEN and R for interrupts.</li>
+</ul>
+<p>The blocks work in the instruction cycle: fetch (AR ← PC, IR ← M[AR], PC ← PC + 1), decode, and execute.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2024 Q1a</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>What are the components required for the design of the basic computer? Draw the flowchart for computer operation.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Components:</b> (1) a 4096 × 16 memory unit; (2) nine registers AR, PC, DR, AC, IR, TR, OUTR, INPR, SC; (3) seven flip-flops I, S, E, R, IEN,
+FGI, FGO; (4) two decoders, 3 × 8 operation and 4 × 16 timing; (5) a 16-bit common bus; (6) control logic gates; (7) an adder and logic circuit at
+the input of AC.</p>
+<p><b>Flowchart:</b> draw <b>Fig. 10.4</b>: Start (SC, IEN, R ← 0) → R? R = 0: R′T0 AR ← PC; R′T1 IR ← M[AR], PC ← PC + 1; R′T2 decode, AR ←
+IR(0–11), I ← IR(15); D7 and I select indirect fetch / MRI execute / register-reference / I/O. R = 1: RT0 AR ← 0, TR ← PC; RT1 M[AR] ← TR, PC ← 0;
+RT2 PC ← PC + 1, IEN ← 0, R ← 0, SC ← 0.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2023 Q2b</span><span class="chip warn">2.5 marks</span></div>
+<div class="pyq-q"><p>What is the purpose of the instruction register, program counter and address register?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Write the box in section <a href="#s6-3">6.3</a>, with the fetch statements to show them working together: <code>T0: AR ← PC</code> (the next
+instruction's address goes to the memory address register), <code>T1: IR ← M[AR], PC ← PC + 1</code> (the instruction is held in IR; PC moves to the
+following instruction), <code>T2: AR ← IR(0–11)</code> (AR now holds the operand address). Sizes: PC and AR 12 bits (4096 words), IR 16 bits.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q1(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>A computer uses a memory unit with 256K words of 32 bits each. A binary instruction code is stored in one word of memory. The instruction has four
+parts: an indirect bit, an operation code, a register code part to specify one of 64 registers, and an address part. (a) How many bits are in the
+operation code, register code and address part? (b) Draw the instruction word format. (c) How many bits are in the data and address inputs of the
+memory? (Mano problem 5-1.)</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<ol>
+<li>Address part: 256K = 2<sup>8</sup> × 2<sup>10</sup> = 2<sup>18</sup> words → <b>18 bits</b>.</li>
+<li>Register code: 64 = 2<sup>6</sup> registers → <b>6 bits</b>.</li>
+<li>Indirect bit: <b>1 bit</b>.</li>
+<li>Operation code: 32 − 18 − 6 − 1 = <b>7 bits</b> (up to 128 operations).</li>
+</ol>
+<pre>  31   30          24  23          18  17                      0
+| I |   Opcode (7)   | Register (6)  |       Address (18)       |
+  1         7               6                   18      = 32 bits</pre>
+<p class="answer-line">(a) opcode 7, register 6, address 18 bits · (c) data inputs = 32 bits (word length), address inputs = 18 bits.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2024 Q5b</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>What is the difference between a direct and an indirect address instruction? How many references to memory are needed for each type to bring an
+operand into a processor register? (Mano problem 5-2.)</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Direct (I = 0):</b> the address part of the instruction is the effective address of the operand. <b>Indirect (I = 1):</b> the address part
+points to a memory word that contains the effective address. Draw <b>Fig. 6.2</b> (ADD 457 direct; ADD 300 indirect with M[300] = 1350).</p>
+<p>Memory references: direct = <b>2</b> (fetch instruction, read operand); indirect = <b>3</b> (fetch instruction, read address, read operand). In
+the basic computer the extra one is <code>D7′IT3: AR ← M[AR]</code>.</p>
+</div></details></div>
+
+<!-- ===================================================================== 17.5 -->
+<h3 id="s17-5">17.5 Computer instructions and instruction formats</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q1(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>What are computer instructions? List memory, register and input-output instructions with examples.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>A <b>computer instruction</b> is a binary code that specifies a sequence of microoperations for the computer; it has an opcode and an address or
+operation part. The basic computer has 25 sixteen-bit instructions in three formats (draw <b>Fig. 7.1</b>).</p>
+<p><b>Memory-reference</b> (I bit, opcode 000–110, 12-bit address): AND, ADD, LDA, STA, BUN, BSA, ISZ. Example: <b>ADD 500</b> (hex 1500): AC ← AC +
+M[500]; <b>STA 600</b> (3600): M[600] ← AC; <b>LDA 500 I</b> (A500): AC ← M[M[500]].</p>
+<p><b>Register-reference</b> (0111, operation in bits 0–11): CLA 7800 (AC ← 0), CLE 7400, CMA 7200 (AC ← AC′), CME 7100, CIR 7080, CIL 7040, INC 7020,
+SPA 7010, SNA 7008, SZA 7004, SZE 7002, HLT 7001.</p>
+<p><b>Input-output</b> (1111, operation in bits 0–11): INP F800 (AC(0–7) ← INPR, FGI ← 0), OUT F400 (OUTR ← AC(0–7)), SKI F200, SKO F100, ION F080,
+IOF F040.</p>
+<p>(For full marks give the whole table of section 7.1, or at least 3–4 instructions of each type with their hex codes.)</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q1(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain the different types of computer instructions in a typical computer architecture, highlighting the purpose of each type. Provide examples of
+any two types of instructions.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Write the table of section <a href="#s7-3">7.3</a>: <b>data transfer</b> (move data unchanged: LDA, STA; in other machines MOV, LOAD, STORE, PUSH,
+POP), <b>data manipulation</b> (arithmetic ADD, INC; logic AND, CMA; shift CIR, CIL), <b>program control</b> (change the sequence: BUN, BSA, ISZ, skip
+instructions; in general JMP, CALL, RET), <b>input-output</b> (INP, OUT, SKI, SKO, ION, IOF). Mention that a complete instruction set needs all four
+(section 7.2).</p>
+<p><b>Examples of two types:</b></p>
+<ul>
+<li>Data transfer: <code>LDA 500</code> (2500): <code>D2T4: DR ← M[AR]; D2T5: AC ← DR</code> loads the word at 500 into AC.</li>
+<li>Program control: <code>BSA 135</code> at address 20: M[135] ← 21, PC ← 136 (subroutine call, Fig. 9.1); <code>ISZ CTR</code> increments a counter
+and skips the next instruction when it reaches 0 (loop control).</li>
+</ul>
+<p>Also mention the basic computer's grouping by format: memory-reference, register-reference, I/O (Fig. 7.1).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2026 Q4a</span><span class="chip acc">Mid-sem 2025 Q5b</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Define instruction with examples. Mention the different types of fields that are part of an instruction. / Define instruction format. Describe three
+common types of instruction formats.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>An <b>instruction</b> is a binary code that tells the computer to perform an operation (e.g. ADD 500, CLA, INP). The <b>instruction format</b> is
+the layout of its bits into fields:</p>
+<ul>
+<li><b>Operation code (opcode)</b>: the operation to perform;</li>
+<li><b>Address field</b>: a memory address or a register;</li>
+<li><b>Mode field</b>: how the address is interpreted (I bit: direct or indirect).</li>
+</ul>
+<p><b>Three formats of the basic computer</b> (Fig. 7.1): memory-reference (I | opcode 000–110 | 12-bit address), register-reference (0111 | register
+operation), input-output (1111 | I/O operation).</p>
+<p class="small">If the question means formats by number of addresses: three-address (ADD R1, A, B), two-address (ADD R1, B), one-address (ADD B, with
+AC), zero-address (ADD on a stack), section 7.4.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2026 Q4b</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>What do you mean by program control instructions and memory-reference instructions? Give any two examples for each.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Program control instructions</b> change the address in PC, and so the order in which instructions are executed (branch, subroutine call, skip on
+a condition). Examples: <b>BUN 300</b> (PC ← 300), <b>BSA 135</b> (M[135] ← PC, PC ← 136), <b>SZA</b> (skip the next instruction if AC = 0), ISZ.</p>
+<p><b>Memory-reference instructions</b> have a memory address in the instruction and operate on that memory word (opcode 000–110, I bit for direct or
+indirect). Examples: <b>LDA 500</b> (AC ← M[500]), <b>ADD 501</b> (AC ← AC + M[501]), STA, AND.</p>
+<p class="small">Note that BUN, BSA and ISZ are both: they are memory-reference in format and program control in purpose.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2021 Q2(a), (b)</span><span class="chip warn">1.5 + 1.5 marks</span></div>
+<div class="pyq-q"><p>Explain the difference between the following instructions with example: (a) BUN instruction (b) BSA instruction.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>BUN</b> (branch unconditionally, opcode 4): <code>D4T4: PC ← AR, SC ← 0</code>. The next instruction is taken from the effective address; nothing
+is saved. Example: BUN 300 at address 100 → the program continues at 300.</p>
+<p><b>BSA</b> (branch and save return address, opcode 5): <code>D5T4: M[AR] ← PC, AR ← AR + 1; D5T5: PC ← AR, SC ← 0</code>. Saves the return
+address in the effective address and continues at EA + 1: a subroutine call. Example: BSA 135 at 20 → M[135] ← 21, PC ← 136; the subroutine returns
+with BUN 135 I (draw Fig. 9.1). Then the comparison table of section 9.2.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2026 (summer) Q1(b)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Write programs to evaluate the expression X = (A + B) * (C + D) * E * F using two-address and three-address instructions.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>A, B, C, D, E, F, X are memory operands; R1, R2 are processor registers. <code>M[A]</code> means the memory word at symbolic address A.</p>
+<div class="grid2">
+<div class="box ex"><div class="box-t">Three-address instructions</div>
+<pre>ADD R1, A, B     R1 ← M[A] + M[B]
+ADD R2, C, D     R2 ← M[C] + M[D]
+MUL R1, R1, R2   R1 ← R1 * R2
+MUL R1, R1, E    R1 ← R1 * M[E]
+MUL X, R1, F     M[X] ← R1 * M[F]</pre>
+<p class="small">5 instructions; each has three address fields (two sources, one destination).</p></div>
+<div class="box ex"><div class="box-t">Two-address instructions</div>
+<pre>MOV R1, A        R1 ← M[A]
+ADD R1, B        R1 ← R1 + M[B]
+MOV R2, C        R2 ← M[C]
+ADD R2, D        R2 ← R2 + M[D]
+MUL R1, R2       R1 ← R1 * R2
+MUL R1, E        R1 ← R1 * M[E]
+MUL R1, F        R1 ← R1 * M[F]
+MOV X, R1        M[X] ← R1</pre>
+<p class="small">8 instructions; the first operand is both a source and the destination.</p></div>
+</div>
+<p>Comparison: three-address gives a shorter program but longer instructions; two-address instructions are shorter, the program longer.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2026 Q3b</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Solve the expression X = (P + Q) * (R + S) using two-address and three-address instruction formats.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Registers are called T1, T2 here so they are not confused with the variable R.</p>
+<div class="grid2">
+<div class="box ex"><div class="box-t">Three-address</div>
+<pre>ADD T1, P, Q    T1 ← M[P] + M[Q]
+ADD T2, R, S    T2 ← M[R] + M[S]
+MUL X, T1, T2   M[X] ← T1 * T2</pre></div>
+<div class="box ex"><div class="box-t">Two-address</div>
+<pre>MOV T1, P       T1 ← M[P]
+ADD T1, Q       T1 ← T1 + M[Q]
+MOV T2, R       T2 ← M[R]
+ADD T2, S       T2 ← T2 + M[S]
+MUL T1, T2      T1 ← T1 * T2
+MOV X, T1       M[X] ← T1</pre></div>
+</div>
+</div></details></div>

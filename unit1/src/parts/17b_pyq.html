@@ -1,0 +1,177 @@
+<!-- ===================================================================== 17.2 -->
+<h3 id="s17-2">17.2 Adders and arithmetic circuits</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2026 Q1b</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Design a binary adder which performs the addition of two four-bit numbers.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>A 4-bit <b>binary (ripple-carry) adder</b> is four full adders in cascade. Draw <b>Fig. 3.1</b>. Each full adder adds A<sub>i</sub>, B<sub>i</sub> and
+the carry C<sub>i</sub>, giving S<sub>i</sub> = A<sub>i</sub> ⊕ B<sub>i</sub> ⊕ C<sub>i</sub> and C<sub>i+1</sub> = A<sub>i</sub>B<sub>i</sub> +
+C<sub>i</sub>(A<sub>i</sub> ⊕ B<sub>i</sub>). C0 = 0 is the input carry; the carry of each stage goes to the next; C4 is the output carry.</p>
+<p>Example: A = 1011 (11), B = 0110 (6): S = 0001, C4 = 1 → 1 0001 = 17. It implements <code>R3 ← R1 + R2</code>.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2025 Q4b</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Assume R1 = 1100 and R2 = 1101. Design a circuit which performs the addition and subtraction of these two register contents.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Use the <b>4-bit adder-subtractor</b> (draw <b>Fig. 3.2</b>): A = R1, B = R2, and each B<sub>i</sub> goes through an XOR gate with the mode input M,
+which is also C0. M = 0: S = A + B. M = 1: S = A + B′ + 1 = A − B.</p>
+<pre>Add (M = 0):        1100 + 1101          = 1 1001   → S = 1001, C4 = 1   (12 + 13 = 25 = 11001)
+Subtract (M = 1):   1100 + 0010 + 1      = 0 1111   → S = 1111, C4 = 0   (12 − 13 = −1)</pre>
+<p>In subtraction C4 = 0 means R1 &lt; R2, and 1111 is −1 in 2's complement. RTL: <code>M′: R1 ← R1 + R2</code>, <code>M: R1 ← R1 + R2′ + 1</code>.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2024 Q1b</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Explain arithmetic micro operations with a 4-bit arithmetic circuit.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Arithmetic microoperations: add (R3 ← R1 + R2), subtract (R3 ← R1 + R2′ + 1), increment, decrement, 1's and 2's complement. They are all done by one
+<b>arithmetic circuit</b>: a 4-bit parallel adder whose second input Y is chosen by a 4 × 1 multiplexer per bit (draw <b>Fig. 3.4</b>). The output is
+<b>D = A + Y + C<sub>in</sub></b>, where S1 S0 select Y = B, B′, 0 or 1111:</p>
+<p>00: A + B (C<sub>in</sub> = 0) or A + B + 1; 01: A + B′ or A + B′ + 1 = A − B; 10: A or A + 1; 11: A − 1 or A. (Write the 8-row table of section 3.4.)</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2021 Q1(a), (b)</span><span class="chip warn">2 + 1 marks</span></div>
+<div class="pyq-q"><p>Design an arithmetic circuit with one selection variable S and two n-bit data inputs A and B. The circuit generates these four operations with the
+input carry C<sub>in</sub>: S = 0: D = A + B (C<sub>in</sub> = 0), D = A + 1 (C<sub>in</sub> = 1); S = 1: D = A − 1 (C<sub>in</sub> = 0),
+D = A + B′ + 1 (C<sub>in</sub> = 1). Draw the logic diagram for the first two stages. (Mano problem 4-15.)</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Use a parallel adder D = A + Y + C<sub>in</sub> and find which Y each case needs:</p>
+<div class="tbl-wrap"><table class="tbl small center" style="max-width:520px">
+<tr><th>S</th><th>C<sub>in</sub></th><th>D</th><th>Y needed</th></tr>
+<tr><td>0</td><td>0</td><td>A + B</td><td>B</td></tr>
+<tr><td>0</td><td>1</td><td>A + 1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>A − 1 = A + 1111</td><td>1 (all 1s)</td></tr>
+<tr><td>1</td><td>1</td><td>A + B′ + 1</td><td>B′</td></tr>
+</table></div>
+<p>Truth table of Y<sub>i</sub> in terms of S, C<sub>in</sub>, B<sub>i</sub>: Y<sub>i</sub> = 1 for (S C<sub>in</sub> B<sub>i</sub>) = 001, 100, 101, 110.
+Minimizing:</p>
+<p class="center"><b>Y<sub>i</sub> = C<sub>in</sub>′ B<sub>i</sub> + S B<sub>i</sub>′</b></p>
+<p><b>Logic diagram, stage i (draw for i = 0 and i = 1):</b> one AND gate with inputs C<sub>in</sub>′ and B<sub>i</sub>, one AND gate with inputs S and
+B<sub>i</sub>′, an OR gate giving Y<sub>i</sub>, and a full adder with inputs A<sub>i</sub>, Y<sub>i</sub> and carry C<sub>i</sub>, output D<sub>i</sub>
+and carry C<sub>i+1</sub>. The external C<sub>in</sub> is the carry into stage 0 (C0 = C<sub>in</sub>) and also goes, with S, to the Y gates of
+every stage; C1 from stage 0 is the carry into stage 1.</p>
+<p>Check: S = 1, C<sub>in</sub> = 0: Y = B + B′ = 1 ✓; S = 0, C<sub>in</sub> = 1: Y = 0 ✓.</p>
+</div></details></div>
+
+<!-- ===================================================================== 17.3 -->
+<h3 id="s17-3">17.3 Logic and shift microoperations, the ALSU</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2024 Q2a</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>What are the applications of logic micro operations? Explain with examples.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Logic microoperations manipulate individual bits or a part of a word: a pattern in B says which bits of A to change. With A = 1010, B = 1100:</p>
+<ul>
+<li><b>Selective set</b> A ← A ∨ B → 1110 (sets bits where B = 1).</li>
+<li><b>Selective complement</b> A ← A ⊕ B → 0110.</li>
+<li><b>Selective clear</b> A ← A ∧ B′ → 0010.</li>
+<li><b>Mask</b> A ← A ∧ B → 1000 (keeps only bits where B = 1).</li>
+<li><b>Insert</b>: mask the field to 0, then OR in the new bits: 0110 1010 → ∧ 0000 1111 → 0000 1010 → ∨ 1001 0000 → 1001 1010.</li>
+<li><b>Clear / compare</b> A ← A ⊕ B: all 0s if A = B.</li>
+</ul>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2023 Q1b</span><span class="chip warn">2.5 marks</span></div>
+<div class="pyq-q"><p>Differentiate between logical shift and arithmetic shift.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Write the table of section <a href="#s5-2">5.2</a> (data type, serial input, sign bit, meaning, overflow) with the example: R = 1010 0110 → shr = 0101
+0011, ashr = 1101 0011 (sign kept). ashl overflows when R<sub>n−1</sub> ⊕ R<sub>n−2</sub> = 1. Draw the logical and arithmetic panels of Fig. 5.1.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q1(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>What is register transfer? Explain shift micro operations with suitable examples.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Register transfer:</b> moving information from one register to another, written <code>R2 ← R1</code>, and under a control condition
+<code>P: R2 ← R1</code> (Fig. 1.2). It needs a path from R1's outputs to R2's inputs and a load input on R2; in a computer the path is a common bus.</p>
+<p><b>Shift microoperations</b> move bits left or right; the serial input fills the vacated end (Fig. 5.1). With R = 1001 0110:</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Microoperation</th><th class="l">Rule</th><th>Result</th></tr>
+<tr><td class="l">R ← shl R</td><td class="l">0 enters at right</td><td>0010 1100</td></tr>
+<tr><td class="l">R ← shr R</td><td class="l">0 enters at left</td><td>0100 1011</td></tr>
+<tr><td class="l">R ← cil R</td><td class="l">left bit goes to the right</td><td>0010 1101</td></tr>
+<tr><td class="l">R ← cir R</td><td class="l">right bit goes to the left</td><td>0100 1011</td></tr>
+<tr><td class="l">R ← ashr R</td><td class="l">sign kept and copied</td><td>1100 1011</td></tr>
+<tr><td class="l">R ← ashl R</td><td class="l">0 enters at right; overflow if R7 ⊕ R6 = 1</td><td>0010 1100 (overflow: 1 ⊕ 0)</td></tr>
+</table></div>
+<p>Hardware: the 4-bit combinational shifter of Fig. 5.2 (S = 0 right, S = 1 left).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q1(a)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>What are microoperations? How is a microoperation represented in Register Transfer Language (RTL)? Starting from an initial value of R = 11011100,
+determine the sequence of binary values in R after a logical shift-left, followed by a circular shift-right, followed by a logical shift-right and a
+circular shift-left.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Microoperation:</b> an elementary operation on data in registers in one clock pulse; four types: transfer, arithmetic, logic, shift.</p>
+<p><b>RTL representation:</b> registers by capital letters (R1, AR, PC); <code>←</code> for transfer; a control function and colon for the condition
+(<code>P: R2 ← R1</code>); a comma for simultaneous operations; M[AR] for memory; symbols + − for arithmetic, ∧ ∨ ⊕ for logic, shl / shr / cil / cir /
+ashl / ashr for shifts. Examples: <code>T1: R3 ← R1 + R2</code>, <code>R1 ← shl R1</code>.</p>
+<p><b>Shift sequence</b> (each step on the previous result):</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Step</th><th>R</th><th class="l">Explanation</th></tr>
+<tr><td class="l">Initial</td><td>1101 1100</td><td class="l"></td></tr>
+<tr><td class="l">shl</td><td>1011 1000</td><td class="l">MSB 1 is lost, 0 enters at the LSB</td></tr>
+<tr><td class="l">cir</td><td>0101 1100</td><td class="l">LSB 0 moves into the MSB</td></tr>
+<tr><td class="l">shr</td><td>0010 1110</td><td class="l">LSB 0 is lost, 0 enters at the MSB</td></tr>
+<tr class="hl"><td class="l">cil</td><td>0101 1100</td><td class="l">MSB 0 moves into the LSB</td></tr>
+</table></div>
+<p class="answer-line">11011100 → 10111000 → 01011100 → 00101110 → 01011100</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2026 (summer) Q1(a)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>What do you mean by microoperations? A register contains an initial value R = 10101. What will be the value of R after performing (i) logical shift
+left (ii) logical shift right (iii) circular shift left (iv) circular shift right?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Microoperations:</b> definition and the four types with one RTL example each (as in the mid-sem answer of 17.1), plus Fig. 5.1 for the
+shifts.</p>
+<p>Taking each operation <b>on the initial value</b> R = 10101 (5 bits):</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Operation</th><th>Result</th><th class="l">Explanation</th></tr>
+<tr><td class="l">(i) shl</td><td>01010</td><td class="l">MSB 1 lost, 0 into LSB</td></tr>
+<tr><td class="l">(ii) shr</td><td>01010</td><td class="l">LSB 1 lost, 0 into MSB</td></tr>
+<tr><td class="l">(iii) cil</td><td>01011</td><td class="l">MSB 1 goes round to LSB</td></tr>
+<tr><td class="l">(iv) cir</td><td>11010</td><td class="l">LSB 1 goes round to MSB</td></tr>
+</table></div>
+<p class="small">If the examiner meant one after the other: 10101 → shl 01010 → shr 00101 → cil 01010 → cir 00101. State which reading you use.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q1(b)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Design an 8-operation Arithmetic Logic Shift Unit using 3 selection inputs. Show the logic design and microoperation control.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>The ALSU is a combinational circuit that performs arithmetic, logic and shift microoperations on registers A and B in one clock pulse; the result
+goes into a destination register. With S2 S1 S0 we can choose 2<sup>3</sup> = 8 operations. <b>Choice:</b> S2 = 0 arithmetic, S2 = 1 logic or shift; S1 S0
+picks the operation within each group.</p>
+<p><b>Function table</b> (microoperation control): write the 8-row table of section <a href="#s5-5">5.5</a>: add, subtract, increment, decrement, AND,
+OR, shr, shl.</p>
+<p><b>Logic design of stage i</b> (draw <b>Fig. 5.4</b>):</p>
+<ol>
+<li><b>Arithmetic part:</b> a 4 × 1 Y-MUX (select S1 S0) gives Y<sub>i</sub> = B<sub>i</sub>, B<sub>i</sub>′, 0, 1. A full adder computes
+D<sub>i</sub> = A<sub>i</sub> + Y<sub>i</sub> + C<sub>i</sub>. The input carry of stage 0 is C<sub>in</sub> = S1 ⊕ S0 (it must be 1 for subtract and
+increment); the carries ripple from stage to stage.</li>
+<li><b>Logic/shift part:</b> an AND gate (A<sub>i</sub>B<sub>i</sub>) and an OR gate (A<sub>i</sub> + B<sub>i</sub>) feed a 4 × 1 L-MUX (select S1 S0)
+whose other inputs are A<sub>i+1</sub> (shift right) and A<sub>i−1</sub> (shift left), giving L<sub>i</sub>.</li>
+<li><b>Output:</b> a 2 × 1 MUX selected by S2 gives F<sub>i</sub> = D<sub>i</sub> (S2 = 0) or L<sub>i</sub> (S2 = 1).</li>
+</ol>
+<p>An n-bit ALSU repeats this stage n times. Serial inputs: for shr, A<sub>n</sub> (stage n − 1) = 0; for shl, A<sub>−1</sub> (stage 0) = 0.
+Microoperation control: e.g. the control unit sets S2S1S0 = 001 for <code>F ← A + B′ + 1</code>, and loads F into the destination register.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2024 Q5a</span><span class="chip acc">Mid-sem 2025 Q1b</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Design the Arithmetic Logic Shift Unit and describe it. / Explain the structure of the ALSU. How does the shift operation differ from arithmetic
+operations?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>The ALSU is one common combinational unit for arithmetic, logic and shift microoperations; its result is loaded into a register in one clock pulse.
+Draw <b>Fig. 5.3</b>: stage i has the arithmetic stage (output D<sub>i</sub>, carry chain C<sub>i</sub> → C<sub>i+1</sub>), the logic stage
+(output E<sub>i</sub>), and a 4 × 1 MUX with inputs D<sub>i</sub>, E<sub>i</sub>, A<sub>i+1</sub> (shr) and A<sub>i−1</sub> (shl). S3 S2 select which;
+S1 S0 and C<sub>in</sub> select the operation in the arithmetic or logic stage. 14 operations (table of section 5.4).</p>
+<p><b>Shift vs arithmetic:</b> arithmetic outputs come from full adders and depend on A, B and the carry from lower bits; a shift output is simply the
+neighbouring bit A<sub>i±1</sub> passed through the MUX, with no addition, no B and no carry.</p>
+</div></details></div>

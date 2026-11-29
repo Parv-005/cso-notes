@@ -1,0 +1,165 @@
+<h2 id="s12"><span class="num">12</span>Programming the basic computer</h2>
+<p>A program is a list of instructions that tells the computer what to do. The basic computer has 25 instructions (section 7.1); everything else,
+including subtraction, multiplication and OR, has to be written as programs.</p>
+
+<h3 id="s12-1">12.1 Machine language and assembly language</h3>
+<p>Programs can be written at several levels:</p>
+<ol>
+<li><b>Binary code:</b> the instructions and operands exactly as they appear in memory.</li>
+<li><b>Octal or hexadecimal code:</b> the same, written in hex (one hex digit per 4 bits). Example: 2004 = LDA 004.</li>
+<li><b>Symbolic code (assembly language):</b> symbols for the opcodes, addresses and operands, e.g. <code>LDA A</code>. Each symbolic instruction
+translates to one binary instruction. The translator is the <b>assembler</b>.</li>
+<li><b>High-level language</b> (C, Fortran): statements that each become many machine instructions. The translator is a <b>compiler</b>.</li>
+</ol>
+<p>Levels 1 and 2 are called <b>machine language</b>.</p>
+<p><b>Rules of the basic computer's assembly language.</b> Each line has three fields:</p>
+<ul>
+<li><b>Label</b> field: empty, or a symbolic address of up to three characters, terminated by a comma.</li>
+<li><b>Instruction</b> field: a machine instruction (MRI: symbol, a symbolic address, and optionally <b>I</b> for indirect; non-MRI: the symbol only)
+or a pseudo-instruction.</li>
+<li><b>Comment</b> field: empty or starting with a slash /.</li>
+</ul>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Pseudo-instruction</th><th>Information for the assembler</th></tr>
+<tr><td>ORG N</td><td>Hex number N is the memory location for the instruction or operand on the next line</td></tr>
+<tr><td>END</td><td>End of the symbolic program</td></tr>
+<tr><td>DEC N</td><td>Signed decimal number N, to be converted to binary</td></tr>
+<tr><td>HEX N</td><td>Hex number N, to be converted to binary</td></tr>
+</table></div>
+<p>A <b>pseudo-instruction</b> is not a machine instruction: it is an instruction to the assembler about how to translate the program.</p>
+<div class="box ex"><div class="box-t">Example — subtract two numbers, and its translation (Mano Tables 6-8, 6-9)</div>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Location</th><th>Hex content</th><th class="l">Symbolic program</th><th class="l">Comment</th></tr>
+<tr><td></td><td></td><td class="l">ORG 100</td><td class="l">/origin of program is 100</td></tr>
+<tr><td>100</td><td>2107</td><td class="l">LDA SUB</td><td class="l">/load subtrahend to AC</td></tr>
+<tr><td>101</td><td>7200</td><td class="l">CMA</td><td class="l">/complement AC</td></tr>
+<tr><td>102</td><td>7020</td><td class="l">INC</td><td class="l">/increment AC (now 2's complement)</td></tr>
+<tr><td>103</td><td>1106</td><td class="l">ADD MIN</td><td class="l">/add minuend</td></tr>
+<tr><td>104</td><td>3108</td><td class="l">STA DIF</td><td class="l">/store difference</td></tr>
+<tr><td>105</td><td>7001</td><td class="l">HLT</td><td class="l">/halt</td></tr>
+<tr><td>106</td><td>0053</td><td class="l">MIN, DEC 83</td><td class="l">/minuend</td></tr>
+<tr><td>107</td><td>FFE9</td><td class="l">SUB, DEC −23</td><td class="l">/subtrahend</td></tr>
+<tr><td>108</td><td>0000</td><td class="l">DIF, HEX 0</td><td class="l">/difference stored here</td></tr>
+<tr><td></td><td></td><td class="l">END</td><td class="l"></td></tr>
+</table></div>
+<p>83 − (−23) = 106. −23 is stored in 2's complement (FFE9). LDA SUB: opcode 2, address of SUB = 107, so 2107.</p></div>
+
+<h3 id="s12-2">12.2 The assembler: two passes</h3>
+<p>An <b>assembler</b> is a program that takes the symbolic program (source) and translates it into the binary program (object). The source program
+is stored in memory as a string of characters, each in 8-bit ASCII code, two characters per word; a line ends with the CR code.</p>
+<p>A <b>two-pass assembler</b> scans the whole program twice. A <b>location counter (LC)</b> keeps the address of the instruction or operand being
+processed: ORG sets it, and it is incremented after every line (it starts at 0 if there is no ORG).</p>
+<p><b>First pass:</b> builds the <b>address symbol table</b>: every label is stored with its address (the value of LC). Nothing is translated yet,
+because a label may be used before the line where it is defined (like SUB in line 2 above).</p>
+{{fig:F34|Fig. 12.1 — First pass: for each line, store a label with LC in the address symbol table; ORG sets LC; END ends the pass.|Mano Fig. 6-1 · Ch5–6 slide 53}}
+<p><b>Second pass:</b> translates each line using four tables, by <b>table lookup</b>:</p>
+<ol>
+<li><b>Pseudo-instruction table</b>: ORG, END, DEC, HEX;</li>
+<li><b>MRI table</b>: the 7 memory-reference symbols with their 3-bit opcodes;</li>
+<li><b>Non-MRI table</b>: the 18 register-reference and I/O symbols with their 16-bit codes;</li>
+<li><b>Address symbol table</b>: made in the first pass.</li>
+</ol>
+{{fig:F35|Fig. 12.2 — Second pass: pseudo-instructions are processed, MRIs are assembled from the opcode, the symbol-table address and the I bit, non-MRIs are looked up, and anything else is an error.|Mano Fig. 6-2 · Ch5–6 slide 54}}
+<p>The assembler also does <b>error diagnostics</b>: for example, an invalid instruction symbol (not in the MRI or non-MRI table), or a symbolic
+address that never appears as a label.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>First pass</th><th>Second pass</th></tr>
+<tr><td>Purpose</td><td>Assign addresses to all labels</td><td>Translate every line into binary</td></tr>
+<tr><td>Input</td><td>Symbolic (source) program</td><td>Source program + address symbol table (+ the fixed pseudo, MRI and non-MRI tables)</td></tr>
+<tr><td>Output</td><td>Address symbol table</td><td>Binary (object) program in memory, and error messages</td></tr>
+<tr><td>Uses LC to</td><td>Give each label its address</td><td>Place each translated word</td></tr>
+<tr><td>Pseudo-instructions</td><td>Only ORG (set LC) and END (go to pass 2)</td><td>All four: ORG, END, DEC and HEX (convert operand)</td></tr>
+<tr><td>Labels</td><td>Stored in the table</td><td>Ignored (already known)</td></tr>
+<tr><td>Errors found</td><td>—</td><td>Invalid symbols, undefined addresses</td></tr>
+</table></div>
+<p><b>Why two passes?</b> A forward reference (a label used before it is defined) cannot be translated in one scan: its address is not yet known.</p>
+
+<h3 id="s12-3">12.3 Program loops</h3>
+<p>A <b>program loop</b> is a sequence of instructions executed many times, each time with different data. It needs a <b>pointer</b> (the address of
+the current operand, used with indirect addressing) and a <b>counter</b> (how many times to go round, kept negative and incremented with ISZ until it
+reaches 0).</p>
+<div class="box ex"><div class="box-t">Symbolic program to add 100 numbers (Mano Table 6-13)</div>
+<pre>        ORG 100        /origin of program is HEX 100
+        LDA ADS        /load first address of operands
+        STA PTR        /store in pointer
+        LDA NBR        /load minus 100
+        STA CTR        /store in counter
+        CLA            /clear accumulator
+LOP,    ADD PTR I      /add an operand to AC
+        ISZ PTR        /increment pointer
+        ISZ CTR        /increment counter
+        BUN LOP        /repeat loop again
+        STA SUM        /store sum
+        HLT            /halt
+ADS,    HEX 150        /first address of operands
+PTR,    HEX 0          /this location reserved for a pointer
+NBR,    DEC -100       /constant to initialize counter
+CTR,    HEX 0          /this location reserved for a counter
+SUM,    HEX 0          /sum is stored here
+        ORG 150        /origin of operands is HEX 150
+        DEC 75         /first operand
+        ⋮
+        DEC 23         /last operand
+        END            /end of symbolic program</pre>
+<p><b>How it works:</b> PTR starts at 150 and CTR at −100. Each pass adds M[PTR] (indirect), then increments PTR (next operand) and CTR. While CTR ≠ 0,
+ISZ does not skip, so BUN LOP repeats. After 100 passes CTR becomes 0, ISZ skips the BUN, and the sum is stored.</p></div>
+
+<h3 id="s12-4">12.4 Programming arithmetic and logic operations</h3>
+<ul>
+<li><b>Subtraction:</b> CMA, INC, ADD (as in 12.1).</li>
+<li><b>Multiplication</b> of two positive numbers (Mano Table 6-14): shift-and-add. CIR moves the next multiplier bit into E; if it is 1, add the
+multiplicand to the partial product P; then shift the multiplicand left with CIL. A counter set to −8 runs the loop 8 times (for 8-bit numbers).</li>
+<li><b>Double-precision addition:</b> add the low halves (the carry goes into E), then CLA, CIL (puts E into AC(0)), and add both high halves.</li>
+<li><b>Logic:</b> OR is not an instruction; use De Morgan: x + y = (x′y′)′, so LDA A, CMA, STA TMP, LDA B, CMA, AND TMP, CMA.</li>
+<li><b>Shifts:</b> logical shift right = CLE, CIR. Arithmetic shift right: CLE, SPA, CME (E = sign bit), CIR.</li>
+</ul>
+
+<h3 id="s12-5">12.5 Subroutines</h3>
+<p>A <b>subroutine</b> is a set of instructions that can be used many times from different places in a program. It is called with <b>BSA</b>, which
+saves the return address in the first word of the subroutine, and it returns with an <b>indirect BUN</b> through that word.</p>
+<div class="box ex"><div class="box-t">Example — shift a number left four times (Mano Table 6-16)</div>
+<pre>        ORG 100        /main program
+100     LDA X          /load X
+101     BSA SH4        /branch to subroutine
+102     STA X          /store shifted number
+103     LDA Y          /load Y
+104     BSA SH4        /branch to subroutine again
+105     STA Y
+106     HLT
+107  X, HEX 1234
+108  Y, HEX 4321
+                       /subroutine to shift left 4 times
+109 SH4, HEX 0         /return address stored here
+10A     CIL            /circulate left once
+10B     CIL
+10C     CIL
+10D     CIL            /circulate left fourth time
+10E     AND MSK        /set AC(0–3) to zero
+10F     BUN SH4 I      /return to main program
+110 MSK, HEX FFF0      /mask operand
+        END</pre>
+<p>BSA SH4 at 101 stores 102 in SH4 (109) and jumps to 10A. BUN SH4 I jumps to the address in 109, which is 102. The second call stores 105.</p></div>
+<p><b>Parameter linkage:</b> data can be passed in AC, or placed in the words right after the BSA; the subroutine reaches them through the return
+address (with indirect addressing and ISZ on the return address to step over them).</p>
+
+<h3 id="s12-6">12.6 Input-output programming</h3>
+<div class="grid2">
+<div class="box ex"><div class="box-t">Input one character (programmed I/O)</div>
+<pre>CIF, SKI       /check input flag
+     BUN CIF   /flag = 0, check again
+     INP       /flag = 1, input character
+     OUT       /echo (print) it
+     STA CHR   /store character
+     HLT
+CHR, —         /character stored here</pre></div>
+<div class="box ex"><div class="box-t">Output one character</div>
+<pre>     LDA CHR   /load character into AC
+COF, SKO       /check output flag
+     BUN COF   /flag = 0, check again
+     OUT       /flag = 1, output character
+     HLT
+CHR, HEX 0057  /character is “W”</pre></div>
+</div>
+<p>These programs wait in a two-instruction loop until the flag is set, which wastes time. With <b>interrupts</b> (section <a href="#s10-3">10.3</a>),
+location 0 receives the return address, location 1 holds <code>BUN SRV</code>, and the service routine SRV: (1) saves AC and E, (2) checks each flag,
+(3) services the device whose flag is set, (4) restores E and AC, (5) turns interrupts on (ION), and (6) returns with <code>BUN ZRO I</code>.</p>

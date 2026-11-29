@@ -1,0 +1,96 @@
+<h2 id="s6"><span class="num">6</span>The basic computer: instruction codes, registers and common bus</h2>
+<p>Mano's <b>basic computer</b> is a small but complete computer used to show how a CPU is organized and designed. It has a 4096 × 16 memory, nine
+registers, seven flip-flops, a 16-bit common bus, 25 instructions and a hardwired control unit. Everything in sections 6–12 is about this machine.</p>
+
+<h3 id="s6-1">6.1 Instruction codes and stored program organization</h3>
+<div class="box def"><div class="box-t">Definitions</div>
+<ul>
+<li>An <b>instruction code</b> is a group of bits that tells the computer to perform a specific operation. It has an <b>operation code (opcode)</b>,
+which says what to do (add, load, branch…), and usually an <b>address</b> part, which says where the operand is.</li>
+<li>A <b>program</b> is a sequence of instructions. In a <b>stored program</b> computer, instructions and data are both kept in memory; the CPU reads
+each instruction from memory, decodes it and executes it.</li>
+<li>An <b>opcode of n bits</b> can specify up to 2<sup>n</sup> distinct operations.</li>
+</ul></div>
+{{fig:F15|Fig. 6.1 — Stored program organization: memory of 4096 16-bit words; an instruction is a 4-bit opcode and a 12-bit address; operands are 16-bit numbers; one processor register, the accumulator.|Mano Fig. 5-1 · Ch5–6 slides, slide 5}}
+<p>4096 = 2<sup>12</sup> words, so an address needs <b>12 bits</b>. A 16-bit instruction leaves 4 bits for the opcode (I bit + 3-bit opcode in the real
+format). The instruction is read from memory, the operand is read from the address in the instruction, and the operation is done between the
+operand and the <b>accumulator (AC)</b>.</p>
+
+<h3 id="s6-2">6.2 Direct and indirect address</h3>
+<p>Bit 15 of a memory-reference instruction is the <b>mode bit I</b>:</p>
+<ul>
+<li><b>Immediate</b> instruction (general idea): the address part holds the operand itself.</li>
+<li><b>Direct address</b> (I = 0): the address part is the address of the operand.</li>
+<li><b>Indirect address</b> (I = 1): the address part is the address of a memory word that holds the address of the operand.</li>
+</ul>
+<p>The address of the operand finally used is the <b>effective address (EA)</b>.</p>
+{{fig:F16|Fig. 6.2 — (a) Direct: the instruction at 22 says ADD 457, and the operand is at 457. (b) Indirect: the instruction at 35 says ADD 300 with I = 1; word 300 holds 1350, and the operand is at 1350.|Mano Fig. 5-2 · Ch5–6 slides, slide 7}}
+<div class="box key"><div class="box-t">Memory references needed to bring an operand into a register (Mano problem 5-2)</div>
+<ul>
+<li><b>Direct:</b> 2 references: one to fetch the instruction, one to read the operand.</li>
+<li><b>Indirect:</b> 3 references: fetch the instruction, read the effective address, read the operand.</li>
+</ul></div>
+
+<h3 id="s6-3">6.3 Computer registers</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbol</th><th>Bits</th><th>Name</th><th>Function</th></tr>
+<tr><td>DR</td><td>16</td><td>Data register</td><td>Holds the memory operand</td></tr>
+<tr><td>AR</td><td>12</td><td>Address register</td><td>Holds the address for memory</td></tr>
+<tr><td>AC</td><td>16</td><td>Accumulator</td><td>Processor register; holds results</td></tr>
+<tr><td>IR</td><td>16</td><td>Instruction register</td><td>Holds the instruction code being executed</td></tr>
+<tr><td>PC</td><td>12</td><td>Program counter</td><td>Holds the address of the next instruction</td></tr>
+<tr><td>TR</td><td>16</td><td>Temporary register</td><td>Holds temporary data</td></tr>
+<tr><td>INPR</td><td>8</td><td>Input register</td><td>Holds the input character</td></tr>
+<tr><td>OUTR</td><td>8</td><td>Output register</td><td>Holds the output character</td></tr>
+</table></div>
+{{fig:F17|Fig. 6.3 — Basic computer registers and memory. AR and PC are 12 bits (they hold addresses); DR, AC, IR, TR are 16 bits; INPR, OUTR are 8 bits; E is the carry flip-flop next to AC.|Mano Fig. 5-3 · Ch5–6 slides, slide 10}}
+<div class="box key"><div class="box-t">Purpose of PC, AR and IR (asked in the 2023 mid-sem)</div>
+<ul>
+<li><b>PC</b> holds the address of the <b>next instruction</b> to be read from memory. It is incremented after each fetch (PC ← PC + 1), so
+instructions run in sequence; a branch loads a new address into it.</li>
+<li><b>AR</b> holds the <b>address of the memory word</b> being read or written. It is the only register connected to the memory's address
+inputs, so every memory access first puts an address in AR.</li>
+<li><b>IR</b> holds the <b>instruction just fetched</b>, so that the control unit can decode its opcode (bits 12–14) and mode bit (15) while it
+executes.</li>
+</ul></div>
+<p>The seven flip-flops: <b>I</b> (mode bit), <b>S</b> (start/stop), <b>E</b> (extended AC: the carry), <b>R</b> (interrupt), <b>IEN</b> (interrupt
+enable), <b>FGI</b> and <b>FGO</b> (input and output flags).</p>
+
+<h3 id="s6-4">6.4 Common bus system</h3>
+<p>The registers and the memory are connected by a <b>16-bit common bus</b> instead of separate wires. This is the most-asked diagram of the unit.</p>
+{{fig:F18|Fig. 6.4 — Basic computer registers connected to a common bus. The number on each output arrow is the S2 S1 S0 code that puts that unit on the bus.|Mano Fig. 5-4 · Ch5–6 slides, slide 12}}
+<ul>
+<li><b>Bus selection:</b> the outputs of seven units go to the bus through multiplexers. S2 S1 S0 choose which one:
+<div class="tbl-wrap"><table class="tbl small center" style="max-width:420px">
+<tr><th>S2 S1 S0</th><th>Register</th><th>S2 S1 S0</th><th>Register</th></tr>
+<tr><td>000</td><td>None</td><td>100</td><td>AC</td></tr>
+<tr><td>001</td><td>AR</td><td>101</td><td>IR</td></tr>
+<tr><td>010</td><td>PC</td><td>110</td><td>TR</td></tr>
+<tr><td>011</td><td>DR</td><td>111</td><td>Memory</td></tr>
+</table></div></li>
+<li><b>Loading:</b> the bus lines go to the inputs of every register and the memory data inputs. Only the register whose <b>LD</b> (load) input is
+enabled takes the data at the next clock pulse. Memory is written when <b>Write</b> is enabled.</li>
+<li>Registers have control inputs <b>LD</b> (load), <b>INR</b> (increment) and <b>CLR</b> (clear). IR has only LD. OUTR has only LD; its output goes to
+the printer, not to the bus.</li>
+<li><b>AR to memory:</b> AR's outputs are wired directly to the memory address inputs (12 bits), so no bus cycle is needed for the address. 12-bit
+registers (AR, PC) put 0s on bus bits 12–15; when loaded from the bus they take only bits 0–11.</li>
+<li><b>Adder and logic circuit:</b> its inputs come from AC (16 bits), DR (16 bits) and INPR (8 bits). Its output goes only to AC, with the carry into
+E. So AC is loaded from the adder, not from the bus. INPR also reaches AC only through the adder.</li>
+<li><b>Simultaneous transfers.</b> Since the bus output and the adder output can be loaded at the same clock edge, <code>DR ← AC, AC ← DR</code>
+works in one pulse: AC goes on the bus (S = 100) into DR, while DR goes through the adder into AC.</li>
+</ul>
+<div class="box ex"><div class="box-t">Example — control inputs for a transfer (Mano problem 5-4)</div>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Transfer</th><th>S2 S1 S0</th><th>LD of</th><th>Memory</th><th>Adder</th></tr>
+<tr><td>AR ← PC</td><td>010</td><td>AR</td><td>–</td><td>–</td></tr>
+<tr><td>IR ← M[AR]</td><td>111</td><td>IR</td><td>Read</td><td>–</td></tr>
+<tr><td>M[AR] ← TR</td><td>110</td><td>–</td><td>Write</td><td>–</td></tr>
+<tr><td>AC ← DR, DR ← AC</td><td>100</td><td>AC and DR</td><td>–</td><td>Transfer DR</td></tr>
+</table></div></div>
+<div class="box warn"><div class="box-t">Common mistake — impossible single-pulse transfers (Mano problem 5-5)</div>
+<ul>
+<li><code>IR ← M[PC]</code>: memory can only be addressed by AR. Use <code>AR ← PC</code>, then <code>IR ← M[AR]</code>.</li>
+<li><code>AC ← AC + TR</code>: the adder adds AC and DR only. Use <code>DR ← TR</code>, then <code>AC ← AC + DR</code>.</li>
+<li><code>DR ← DR + AC</code> (AC unchanged): the adder output goes only to AC. Use <code>AC ← DR, DR ← AC</code>;
+<code>AC ← AC + DR</code>; <code>AC ← DR, DR ← AC</code>.</li>
+</ul></div>

@@ -1,0 +1,51 @@
+<h2 id="s2"><span class="num">2</span>Bus and memory transfers</h2>
+<p>A computer has many registers, and information must move between them. Separate wires from every register to every other register would need
+an enormous number of lines (with n registers of k bits: about n(n − 1)k wires). Instead a <b>common bus</b> is used.</p>
+<div class="box def"><div class="box-t">Definition — common bus</div>
+<p>A <b>bus</b> is a set of common lines, one for each bit of a register, through which binary information is transferred <b>one register at a time</b>.
+Control signals decide which register drives the bus (the source) and which register loads from it (the destination).</p></div>
+
+<h3 id="s2-1">2.1 Bus built with multiplexers</h3>
+{{fig:F3|Fig. 2.1 — Bus system for four 4-bit registers. MUX i collects bit i of every register; the select lines S1 S0 are common to all multiplexers.|Mano Fig. 4-3 · Ch4 slides, slide 13}}
+<ul>
+<li>There are as many multiplexers as bits in a register (here <b>4</b>), and each MUX has as many data inputs as there are registers (here
+<b>4 × 1</b>).</li>
+<li>MUX i takes bit i of every register: MUX 0 gets A0, B0, C0, D0 on inputs 0–3.</li>
+<li>The same select lines S1 S0 go to all multiplexers, so all four bits of the <b>same</b> register reach the bus together.</li>
+</ul>
+<div class="tbl-wrap"><table class="tbl small center" style="max-width:360px">
+<tr><th>S1</th><th>S0</th><th>Register on the bus</th></tr>
+<tr><td>0</td><td>0</td><td>A</td></tr><tr><td>0</td><td>1</td><td>B</td></tr>
+<tr><td>1</td><td>0</td><td>C</td></tr><tr><td>1</td><td>1</td><td>D</td></tr>
+</table></div>
+<p><b>General rule:</b> a bus for <b>n registers of k bits</b> needs <b>k multiplexers</b>, each <b>n × 1</b>, with <b>log<sub>2</sub>n select
+lines</b>. Example (slide 15): 8 registers of 16 bits → 16 multiplexers of size 8 × 1 with 3 select lines. Mano 4-6: 16 registers of 32 bits → 32
+multiplexers of size 16 × 1 with 4 select lines.</p>
+<p><b>Transfer through the bus.</b> <code>R2 ← C</code> means: select C (S1 S0 = 10) so C is on the bus, and enable the <b>load</b> input of
+R2. Written in full, <code>BUS ← C, R2 ← BUS</code>.</p>
+
+<h3 id="s2-2">2.2 Three-state bus buffers</h3>
+<p>A bus can also be built with <b>three-state gates</b>. A three-state gate has three output states: logic 1, logic 0, and <b>high impedance</b>. In the
+high-impedance state the output behaves like an open circuit: it is effectively disconnected, so it neither drives nor loads the line. So many
+outputs can be wired to the same bus line as long as <b>only one</b> is enabled at a time.</p>
+{{fig:F4|Fig. 2.2 — (a) Three-state buffer: C = 1 passes A, C = 0 disconnects the output. (b) One bus line: the decoder enables exactly one buffer, so one register's bit drives the line.|Mano Figs. 4-4 and 4-5 · Ch4 slides, slides 16–18}}
+<ul>
+<li>One bus line needs one buffer per register; a decoder makes sure only one buffer is on.</li>
+<li>When the enable input E of the decoder is 0, all outputs are 0 and the bus line is in high impedance (no register selected).</li>
+<li>For a bus of k lines: k such circuits share <b>one</b> decoder.</li>
+</ul>
+
+<h3 id="s2-3">2.3 Memory transfers</h3>
+<p>A memory word is written <b>M</b>; the word is selected by an address, which must be specified with it in square brackets. The address is normally
+in the address register <b>AR</b>, and the data go through a data register <b>DR</b>.</p>
+{{fig:F5|Fig. 2.3 — Memory unit: the address comes from AR, the data come in from (or go out to) a register, and Read / Write say which way.|Mano §4-3 and Fig. 2-12}}
+<ul>
+<li><b>Read</b> (memory → register): <code>Read: DR ← M[AR]</code>. The word at the address in AR is copied into DR.</li>
+<li><b>Write</b> (register → memory): <code>Write: M[AR] ← R1</code>. R1 is stored at the address in AR.</li>
+</ul>
+<div class="box ex"><div class="box-t">Example — explain each memory operation (Mano problem 4-7)</div>
+<ul>
+<li><code>R2 ← M[AR]</code>: memory <b>read</b>; the word at the address held in AR is placed in R2.</li>
+<li><code>M[AR] ← R3</code>: memory <b>write</b>; R3 is stored in the word addressed by AR.</li>
+<li><code>R5 ← M[R5]</code>: R5 is used as the <b>address</b>; the word read from that address replaces R5 itself (the old address is lost).</li>
+</ul></div>

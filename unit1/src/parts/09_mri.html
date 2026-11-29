@@ -1,0 +1,48 @@
+<h2 id="s9"><span class="num">9</span>Memory-reference instructions</h2>
+<p>For a memory-reference instruction, the effective address is in AR by the end of T3 (placed there at T2, or at T3 if indirect). Execution starts at
+<b>T4</b>. Opcode 000–110 gives D0–D6.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbol</th><th>Decoder</th><th>Symbolic description</th></tr>
+<tr><td>AND</td><td>D0</td><td>AC ← AC ∧ M[AR]</td></tr>
+<tr><td>ADD</td><td>D1</td><td>AC ← AC + M[AR], E ← C<sub>out</sub></td></tr>
+<tr><td>LDA</td><td>D2</td><td>AC ← M[AR]</td></tr>
+<tr><td>STA</td><td>D3</td><td>M[AR] ← AC</td></tr>
+<tr><td>BUN</td><td>D4</td><td>PC ← AR</td></tr>
+<tr><td>BSA</td><td>D5</td><td>M[AR] ← PC, PC ← AR + 1</td></tr>
+<tr><td>ISZ</td><td>D6</td><td>M[AR] ← M[AR] + 1; if M[AR] + 1 = 0 then PC ← PC + 1</td></tr>
+</table></div>
+
+<h3 id="s9-1">9.1 Execution of each instruction</h3>
+<p>The adder adds AC and <b>DR</b> only, so an operand must first be read from memory into DR (memory cannot go directly into the adder).</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Instruction</th><th>Register transfers</th><th>Notes</th></tr>
+<tr><td><b>AND</b> to AC</td><td><code>D0T4: DR ← M[AR]</code><br><code>D0T5: AC ← AC ∧ DR, SC ← 0</code></td><td>Logic AND of AC and the memory word.</td></tr>
+<tr><td><b>ADD</b> to AC</td><td><code>D1T4: DR ← M[AR]</code><br><code>D1T5: AC ← AC + DR, E ← C<sub>out</sub>, SC ← 0</code></td><td>Carry goes into E.</td></tr>
+<tr><td><b>LDA</b>: load to AC</td><td><code>D2T4: DR ← M[AR]</code><br><code>D2T5: AC ← DR, SC ← 0</code></td><td>No direct bus path into AC, so via DR and the adder.</td></tr>
+<tr><td><b>STA</b>: store AC</td><td><code>D3T4: M[AR] ← AC, SC ← 0</code></td><td>AC on the bus (100), memory write.</td></tr>
+<tr><td><b>BUN</b>: branch unconditionally</td><td><code>D4T4: PC ← AR, SC ← 0</code></td><td>The next instruction is fetched from the effective address.</td></tr>
+<tr><td><b>BSA</b>: branch and save return address</td><td><code>D5T4: M[AR] ← PC, AR ← AR + 1</code><br><code>D5T5: PC ← AR, SC ← 0</code></td><td>Used to call subroutines.</td></tr>
+<tr><td><b>ISZ</b>: increment and skip if zero</td><td><code>D6T4: DR ← M[AR]</code><br><code>D6T5: DR ← DR + 1</code><br><code>D6T6: M[AR] ← DR, if (DR = 0) then (PC ← PC + 1), SC ← 0</code></td><td>Memory cannot be incremented directly, so via DR. Used as a loop counter with a negative starting value.</td></tr>
+</table></div>
+
+<h3 id="s9-2">9.2 BUN and BSA</h3>
+<p><b>BUN</b> (branch unconditionally) transfers control to the instruction at the effective address: PC ← EA. It is a plain jump; no return address is
+kept.</p>
+<p><b>BSA</b> (branch and save return address) is how a subroutine is called. It stores the return address (the address of the next instruction,
+already in PC) in the first word of the subroutine, and starts executing from the word after it:</p>
+<p class="center"><code>M[AR] ← PC, PC ← AR + 1</code></p>
+{{fig:F23|Fig. 9.1 — BSA 135 at address 20: PC = 21 is stored in location 135, and execution continues at 136. The subroutine ends with BUN 135 I (indirect), which jumps to the address stored in 135, that is back to 21.|Mano Fig. 5-10 · Ch5–6 slides, slide 26}}
+<p>It cannot be done in one clock pulse: PC ← AR + 1 would need AR incremented and copied to PC at once. So at T4 the return address is stored and AR
+is incremented; at T5 PC ← AR. The return uses an <b>indirect</b> BUN to the first word of the subroutine.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>BUN</th><th>BSA</th></tr>
+<tr><td>Purpose</td><td>Jump (goto)</td><td>Subroutine call</td></tr>
+<tr><td>Operation</td><td>PC ← EA</td><td>M[EA] ← PC, PC ← EA + 1</td></tr>
+<tr><td>Return address</td><td>Not saved</td><td>Saved in M[EA]</td></tr>
+<tr><td>Memory write</td><td>No</td><td>Yes</td></tr>
+<tr><td>Clock pulses after T3</td><td>1 (T4)</td><td>2 (T4, T5)</td></tr>
+<tr><td>Example</td><td>BUN 300: next instruction from 300</td><td>BSA 135 at 20: M[135] ← 21, continue at 136</td></tr>
+</table></div>
+
+<h3 id="s9-3">9.3 Control flowchart</h3>
+{{fig:F24|Fig. 9.2 — Flowchart for the memory-reference instructions. Each box is one clock pulse, labelled with its control condition.|Mano Fig. 5-11 · Ch5–6 slide 27}}
