@@ -1,0 +1,58 @@
+<h2 id="s7"><span class="num">7</span>Instruction formats</h2>
+<p>An instruction is divided into <b>fields</b>. The most common are:</p>
+<ol>
+<li>an <b>operation code</b> field: the operation to perform;</li>
+<li>an <b>address</b> field: a memory address or a processor register;</li>
+<li>a <b>mode</b> field: how the operand or the effective address is found (section 8).</li>
+</ol>
+<p>The number of address fields depends on the internal organization of the CPU registers:</p>
+<ul>
+<li><b>Single accumulator</b> organization (like the basic computer): one-address instructions, e.g. ADD X: AC ← AC + M[X].</li>
+<li><b>General register</b> organization: two or three addresses, e.g. ADD R1, R2, R3: R1 ← R2 + R3; MOV R1, R2.</li>
+<li><b>Stack</b> organization: zero-address arithmetic (ADD pops two and pushes the sum), PUSH X and POP X have one address.</li>
+</ul>
+<p>Evaluating <b>X = (A + B) * (C + D)</b> in each format:</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Three-address</th><th>Two-address</th><th>One-address</th><th>Zero-address</th><th>RISC (load/store)</th></tr>
+<tr><td><pre style="margin:0">ADD R1, A, B
+ADD R2, C, D
+MUL X, R1, R2</pre></td>
+<td><pre style="margin:0">MOV R1, A
+ADD R1, B
+MOV R2, C
+ADD R2, D
+MUL R1, R2
+MOV X, R1</pre></td>
+<td><pre style="margin:0">LOAD A
+ADD B
+STORE T
+LOAD C
+ADD D
+MUL T
+STORE X</pre></td>
+<td><pre style="margin:0">PUSH A
+PUSH B
+ADD
+PUSH C
+PUSH D
+ADD
+MUL
+POP X</pre></td>
+<td><pre style="margin:0">LOAD R1, A
+LOAD R2, B
+LOAD R3, C
+LOAD R4, D
+ADD R1, R1, R2
+ADD R3, R3, R4
+MUL R1, R1, R3
+STORE X, R1</pre></td></tr>
+</table></div>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Format</th><th>Advantage</th><th>Disadvantage</th></tr>
+<tr><td>Three-address</td><td>Shortest programs</td><td>Long instructions (three addresses to encode)</td></tr>
+<tr><td>Two-address</td><td>Most common in commercial computers; a good compromise</td><td>One operand is overwritten</td></tr>
+<tr><td>One-address</td><td>Short instructions; simple accumulator hardware</td><td>Long programs; temporaries go to memory</td></tr>
+<tr><td>Zero-address</td><td>Very short instructions; natural for RPN</td><td>Many instructions; all data pass through the stack</td></tr>
+<tr><td>RISC</td><td>Only LOAD/STORE touch memory; fast register-to-register operations</td><td>More instructions than CISC</td></tr>
+</table></div>
+<p class="small muted">The same topic with two more PYQs (X = (A + B)(C + D)·E·F) is solved in Unit 1, section 7.4 and 17.5, because those papers asked it in Q1.</p>

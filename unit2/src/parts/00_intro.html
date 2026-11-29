@@ -1,0 +1,40 @@
+<section class="hero">
+<h1>Unit 2 — Microprogrammed Control and the CPU</h1>
+<p class="sub">Computer System Organization · ITITC303 / INITC303 · short, exam-focused notes: control memory, address sequencing, the microprogram
+example, design of the control unit and the microprogram sequencer; then the CPU: general register organization, stacks and reverse Polish notation,
+instruction formats, addressing modes and program control. Every diagram is drawn, and every Unit-2 PYQ is solved.</p>
+<div class="chips">
+<span class="chip acc">Control memory · CAR · SBR</span><span class="chip acc">Address sequencing · mapping</span>
+<span class="chip acc">Microinstruction format · microprogram</span><span class="chip warn">Sequencer · hardwired vs microprogrammed</span>
+<span class="chip good">General register organization</span><span class="chip good">Stack · RPN</span>
+<span class="chip good">Addressing modes</span><span class="chip">Program control · RISC/CISC</span>
+<span class="chip">17 diagrams</span><span class="chip">31 solved PYQ parts</span><span class="chip">Practice + MCQs</span>
+</div>
+</section>
+
+<h2 id="s0"><span class="num">0</span>How to use these notes</h2>
+<ul>
+<li><b>Syllabus:</b> Microprogrammed Control: Address Sequencing, Design of Control Unit, Central Processing Unit, General Register Organization, Stack
+Organization, Addressing Modes. This is Mano Chapter 7 (all of it) and Chapter 8 §8-1 to §8-5. The class slides <i>Ch8.pdf</i> also cover §8-6 to
+§8-8 (data transfer and manipulation, program control, RISC); these are in section <a href="#s9">9</a> in short form.</li>
+<li><b>How Unit 2 is examined.</b> In the <b>end-sem</b> as <b>Q2</b> (three 4–5-mark parts, attempt any two, CO2), and in the <b>mid-sem</b> (Units 1 and
+2), about 4–5 short questions of 2–2.5 marks. Across the 11 papers there are six question types:
+<ol>
+<li><b>Addressing modes</b>, explain or compute the effective address: the most-asked Unit-2 topic (end-sem 2021, 2023, 2026; mid-sem 2023, 2024, 2025, 2026) (section <a href="#s8">8</a>).</li>
+<li><b>Address sequencing</b> and the control memory, with Fig. 2.1 (end-sem 2024, 2026; mid-sem 2023, 2024, 2026) (section <a href="#s2">2</a>).</li>
+<li><b>Stack organization</b>: register and memory stack, PUSH/POP, RPN evaluation (end-sem 2023, 2025, 2026; mid-sem 2023, 2024, 2025) (section <a href="#s6">6</a>).</li>
+<li><b>Design / working of the microprogrammed control unit</b>: organization, flowchart, decoders, sequencer, hardwired vs microprogrammed (end-sem
+2023, 2024, 2025; mid-sem 2024, 2026) (sections <a href="#s1">1</a>, <a href="#s4">4</a>).</li>
+<li><b>Writing microprograms</b>: convert symbols to RTL/binary, routines for ADM, SUB, BSA (end-sem 2021, mid-sem 2021) (section <a href="#s3">3</a>).</li>
+<li><b>General register organization</b> with the control word (end-sem 2024, mid-sem 2023) (section <a href="#s5">5</a>).</li>
+</ol></li>
+<li><b>How to write a Unit-2 answer</b> (section <a href="#s10">10</a>): definition → the block diagram (control organization, address selection,
+register set, stack) → how it works in numbered steps → a worked example (a microinstruction in binary, a control word, an RPN evaluation, an EA
+table).</li>
+<li><b>Sources:</b> the class slides <i>Ch7.pdf</i> (24 slides) and <i>Ch8.pdf</i> (61 slides), the teacher's <i>microprogrammed control.pdf</i> (56
+slides), the Darshan Chapter 7 and 8 slides, and Morris Mano, <i>Computer System Architecture</i>, Ch. 7 (pp. 215–242) and Ch. 8 (pp. 243–300). Every
+figure names the book figure it is redrawn from. The basic computer of Unit 1 is referred to as “Unit 1”.</li>
+<li><b>Notation:</b> boxes <span class="chip acc">Definition</span> <span class="chip good">Example</span> <span class="chip warn">Tip</span>
+<span class="chip bad">Common mistake</span> <span class="chip pur">Beyond syllabus</span>. Answers are folded: click <b>▸ Show answer</b>, or use
+<b>▾ Answers</b> in the sidebar.</li>
+</ul>

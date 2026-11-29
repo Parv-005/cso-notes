@@ -1,0 +1,37 @@
+<h2 id="s9"><span class="num">9</span>Data transfer, program control, RISC and CISC <span class="beyond-tag">in the slides, not asked</span></h2>
+<p>The class slides <i>Ch8.pdf</i> continue past the syllabus list with Mano §8-6 to §8-8. No PYQ has asked these yet, so here is the short version.</p>
+
+<h3 id="s9-1">9.1 Data transfer and data manipulation instructions</h3>
+<ul>
+<li><b>Data transfer</b> (move without change): LD load, ST store, MOV move, XCH exchange, IN, OUT, PUSH, POP.</li>
+<li><b>Arithmetic:</b> INC, DEC, ADD, SUB, MUL, DIV, ADDC (add with carry), SUBB (subtract with borrow), NEG (2's complement).</li>
+<li><b>Logical and bit manipulation:</b> CLR, COM, AND, OR, XOR, CLRC, SETC, COMC (carry), EI, DI (interrupt enable/disable).</li>
+<li><b>Shift:</b> SHR, SHL (logical), SHRA, SHLA (arithmetic), ROR, ROL (rotate), RORC, ROLC (rotate through carry).</li>
+</ul>
+
+<h3 id="s9-2">9.2 Program control and status bits</h3>
+<p>Program control instructions change PC: BR / JMP (branch), SKP (skip), CALL, RET, CMP and TST (compare and test: set status bits without storing the
+result). Conditional branches test the <b>status bits</b> (condition codes, flags) set by the last ALU operation:</p>
+{{fig:F17|Fig. 9.1 — Status register bits produced by an 8-bit ALU.|Mano Fig. 8-8 · Ch8 slides, slide 24}}
+<ul>
+<li><b>C</b> (carry) = output carry C8. <b>S</b> (sign) = F7. <b>Z</b> (zero) = 1 if the result is 0. <b>V</b> (overflow) = C7 ⊕ C8.</li>
+<li>Conditional branches: BZ / BNZ (Z), BC / BNC (C), BP / BM (S), BV / BNV (V), and comparisons such as BHI, BLO (unsigned) and BGT, BLT (signed)
+after A − B.</li>
+<li><b>Subroutine call and return</b> use a stack: <code>CALL: SP ← SP − 1, M[SP] ← PC, PC ← EA</code>; <code>RET: PC ← M[SP], SP ← SP + 1</code>.
+Nested and recursive calls work naturally.</li>
+<li><b>Program interrupt:</b> like a call, but started by a signal, not an instruction; the CPU saves PC and the status (the PSW, program status word) and
+branches to a service routine. Types: <b>external</b> (I/O devices, timers, power failure), <b>internal</b> or <b>traps</b> (overflow, divide by zero,
+invalid opcode, stack overflow: caused by the program), and <b>software</b> interrupts (a special call instruction, e.g. to switch to supervisor mode).</li>
+</ul>
+
+<h3 id="s9-3">9.3 RISC and CISC</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>CISC (complex instruction set computer)</th><th>RISC (reduced instruction set computer)</th></tr>
+<tr><td>Large number of instructions (100–250)</td><td>Relatively few instructions</td></tr>
+<tr><td>Many addressing modes (5–20)</td><td>Few addressing modes</td></tr>
+<tr><td>Variable-length instruction formats</td><td>Fixed-length, easily decoded formats</td></tr>
+<tr><td>Instructions that operate on memory</td><td>Memory accessed only by LOAD and STORE</td></tr>
+<tr><td>Usually microprogrammed control</td><td>Hardwired control</td></tr>
+<tr><td>Several cycles per instruction</td><td>One instruction per cycle (pipelined)</td></tr>
+<tr><td>Few registers</td><td>Many registers; overlapped register windows for fast procedure calls</td></tr>
+</table></div>

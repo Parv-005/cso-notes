@@ -5,6 +5,7 @@ Unit-wise study notes with diagrams and fully solved previous-year questions. Op
 | Unit | Folder | Topic |
 |---|---|---|
 | 1 | `unit1/` | Basic computer: RTL and microoperations, ALSU, instructions, common bus, instruction cycle, interrupt, design, assembly programming |
+| 2 | `unit2/` | Microprogrammed control (control memory, address sequencing, microprogram, sequencer) and CPU (general registers, stack/RPN, instruction formats, addressing modes) |
 | 3 | `unit3/` | Computer arithmetic: add/subtract, Booth, array multiplier, division, floating point, BCD |
 | 4 | `unit4/` | I/O organization: interface, asynchronous transfer, modes of transfer, interrupts, priority interrupt, DMA |
 | 5 | `unit5/` | Memory organization (slides 1–25): hierarchy, main/auxiliary/associative memory, cache mapping, virtual memory, page replacement |

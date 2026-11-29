@@ -1,0 +1,143 @@
+<h2 id="s14"><span class="num">14</span>Previous-year questions, solved</h2>
+<p>Every Unit-2 question from the papers in the folder, grouped by type. End-sem parts are 4–5 marks; mid-sem parts are 2–2.5 marks (write the
+definition, the diagram and the key points). Where several papers ask the same thing, one answer carries all their chips.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Paper</th><th>Unit-2 questions</th></tr>
+<tr><td>End-sem July 2026 (summer)</td><td>Q2(a) addressing modes; EA for direct, immediate, relative, register indirect (instruction at 400, address 500, R1 = 200) · Q2(b) address sequencing · Q2(c) stack; evaluate (3*5) + (4*2)</td></tr>
+<tr><td>End-sem Nov–Dec 2025</td><td>Q2(a) flowchart of a microprogram control unit · Q2(b) control signals, decoder logic and instruction format · Q2(c) memory stack vs register stack; (3 + 4)[10(2 + 6) + 8] in RPN</td></tr>
+<tr><td>End-sem Nov–Dec 2024</td><td>Q2(a) address sequencing and its types · Q2(b) general register organization and addressing modes · Q2(c) design of the control unit</td></tr>
+<tr><td>End-sem Nov–Dec 2023</td><td>Q2(a) control unit of the basic computer · Q2(b) six addressing modes · Q2(c) stack organisation</td></tr>
+<tr><td>End-sem Dec 2021</td><td>Q2(a) READ, INCPC; ARTPC, DRTAC, WRITE to register transfers · Q2(b) microprogram for ADM and SUB · Q2(c) direct, immediate, relative, indexed modes</td></tr>
+<tr><td>Mid-sem June 2026 (summer)</td><td>3a address sequencing · 5a hardwired vs microprogrammed · 5b four addressing modes</td></tr>
+<tr><td>Mid-sem Sep 2025</td><td>2b addressing modes; indirect addressing in hardware · 3b stack; PUSH and POP microoperations</td></tr>
+<tr><td>Mid-sem Sep 2024</td><td>2b microprocessor vs microprogram · 3b stack organization · 4a addressing modes · 4b control memory; address sequencing</td></tr>
+<tr><td>Mid-sem Sep 2023</td><td>2a general register organization · 3b stack organization · 4a addressing modes · 5a address sequencing with circuit · 5b direct vs indirect addressing</td></tr>
+<tr><td>Mid-sem 2021</td><td>Q5(a) define microprogram · Q5(b) symbolic microprogram for BSA</td></tr>
+</table></div>
+
+<!-- ===================================================================== 14.1 -->
+<h3 id="s14-1">14.1 The microprogrammed control unit</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q2(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Draw and explain the control unit of the basic computer system.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Q2 is the Unit-2 question, so describe the <b>microprogrammed control unit</b>, and mention the hardwired one in a line.</p>
+<p>Draw <b>Fig. 1.1</b> (organization) and <b>Fig. 2.1</b> (selection of the next address). Explain:</p>
+<ol>
+<li><b>Control memory</b> (ROM) holds the microprogram: one routine per machine instruction plus the fetch routine.</li>
+<li><b>CAR</b> holds the address of the next microinstruction; the word read out (held in the control data register) is the <b>control word</b> that
+enables the microoperations in the processor.</li>
+<li>The <b>sequencer</b> loads CAR from: the incrementer (next in sequence), the branch address in the microinstruction (if the selected status bit is
+1), the <b>mapping logic</b> (opcode → start of its routine), or the <b>SBR</b> (return from subroutine).</li>
+<li>Cycle: fetch routine (AR ← PC; DR ← M[AR], PC ← PC + 1; map), effective address (INDRCT subroutine if I = 1), execute routine, jump back to
+fetch.</li>
+</ol>
+<p>In the hardwired basic computer of Unit 1 (Fig. 8.1) the same signals come from a 3 × 8 opcode decoder, a sequence counter with a 4 × 16 timing
+decoder, and control logic gates. Add the hardwired vs microprogrammed table of section 1.3 if time allows.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q2(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain the design of the control unit in computer architecture. What are the key components and functions of the control unit, and how does it
+facilitate instruction execution within the CPU?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>The control unit initiates the sequence of microoperations for each instruction. It can be hardwired or microprogrammed (one line each, section 1.3).
+Describe the microprogrammed design:</p>
+<ul>
+<li>Draw <b>Fig. 4.2</b> (sequencer with control memory) and write the <b>key components</b> box of section 4.2: control memory, CAR, pipeline register,
+sequencer (incrementer, MUX 1, MUX 2, input logic), SBR, mapping logic, field decoders.</li>
+<li><b>Microinstruction format</b> (Fig. 3.2b): F1 F2 F3 encoded fields, each decoded by a 3 × 8 decoder into control signals (Fig. 4.1); CD and BR
+choose the next address.</li>
+<li><b>Functions / how it executes an instruction:</b> fetch routine brings the instruction (AR ← PC, DR ← M[AR], PC ← PC + 1); MAP jumps to the
+instruction's routine; INDRCT computes the EA if I = 1; the routine's microinstructions generate the control signals in order (e.g. ADD: READ, then
+ADD); the last one jumps to FETCH.</li>
+</ul>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q2(a)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Draw a detailed flowchart showing the working of a microprogram control unit, including control memory and sequencing logic.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Draw <b>Fig. 2.3</b> (the flowchart) and, beside it, <b>Fig. 2.1</b> or Fig. 4.2 to show the hardware. Explain the steps:</p>
+<ol>
+<li>On power-on CAR is loaded with the address of the fetch routine (64).</li>
+<li>Each clock pulse: the control memory outputs the microinstruction at CAR; its F1, F2, F3 fields are decoded and the microoperations happen.</li>
+<li>The <b>sequencing logic</b> finds the next address from BR and CD: <b>JMP</b> → CAR ← AD if the status bit selected by CD is 1, else CAR + 1;
+<b>CALL</b> → same, and SBR ← CAR + 1; <b>RET</b> → CAR ← SBR; <b>MAP</b> → CAR ← 0 opcode 00 (the routine of the fetched instruction).</li>
+<li>Repeat. Example: FETCH (64–66) ends with MAP; for ADD (opcode 0000) CAR = 0; word 0 calls INDRCT if I = 1; words 1–2 read and add; word 2 jumps back
+to 64.</li>
+</ol>
+<p>Input logic of the sequencer: S1 = I1, S0 = I1I0 + I1′T, L = I1′I0T (Table of section 4.2).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2025 Q2(b)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Explain how control signals, decoder logic, and the instruction format coordinate data transfer and execution, with a diagram.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<ol>
+<li><b>Instruction format</b> (Fig. 3.2a): I | opcode (4) | address (11). After fetch, the opcode in DR(11–14) is <b>mapped</b> to the control-memory address
+of its routine; the address part goes to AR (DRTAR); the I bit (DR(15)) is a status bit tested by CD = I.</li>
+<li><b>Microinstruction format</b> (Fig. 3.2b): three 3-bit microoperation fields F1 F2 F3, CD, BR, AD. Encoding mutually exclusive operations in
+fields keeps the word short (9 bits for 21 operations).</li>
+<li><b>Decoder logic</b> (draw <b>Fig. 4.1</b>): each field drives a 3 × 8 decoder; each output is one <b>control signal</b>. Example: F1 outputs 5
+(DRTAR) and 6 (PCTAR) are ORed into Load AR, and output 5 selects DR instead of PC in AR's MUX; ADD, AND, DRTAC select the ALU function and load AC.</li>
+<li><b>Coordination, step by step for ADD:</b> PCTAR (AR ← PC) → READ, INCPC (DR ← M[AR], PC ← PC + 1) → DRTAR + MAP (AR ← address, CAR ← 0) → READ
+(DR ← operand) → ADD (AC ← AC + DR), JMP FETCH. At every clock edge, only the registers whose control signals are active change.</li>
+</ol>
+<p>For a general-register CPU the same idea is the 14-bit control word SELA | SELB | SELD | OPR (Fig. 5.1): the three select fields drive the two MUXes
+and the destination decoder, and OPR the ALU.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2026 Q5a</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Differentiate between hardwired control and microprogrammed control.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Write the table of section <a href="#s1-3">1.3</a> (how signals are made, speed, flexibility, design complexity, cost, examples) and draw Fig. 1.2.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2024 Q2b</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>What is the difference between a microprocessor and a microprogram? Is it possible to design a microprocessor without a microprogram? Are all
+microprogrammed computers also microprocessors? (Mano problem 7-1.)</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Write the box in section <a href="#s1-3">1.3</a>: microprocessor = CPU on one chip (hardware); microprogram = sequence of microinstructions in control
+memory (control unit firmware). Yes, a microprocessor can be hardwired (8085, RISC chips). No, a microprogrammed computer need not be a microprocessor
+(IBM 360/370 mainframes).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2021 Q5(a)</span><span class="chip warn">1 mark</span></div>
+<div class="pyq-q"><p>Define microprogram.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>A <b>microprogram</b> is a sequence of microinstructions stored in the control memory of a microprogrammed control unit; each microinstruction
+specifies the microoperations for one clock pulse and how to find the next microinstruction. Each machine instruction is executed by its own
+microprogram routine (e.g. FETCH: PCTAR; READ, INCPC; DRTAR, MAP).</p>
+</div></details></div>
+
+<!-- ===================================================================== 14.2 -->
+<h3 id="s14-2">14.2 Address sequencing and control memory</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q2(a)</span><span class="chip warn">4 marks</span><span class="chip pur">End-sem 2026 (summer) Q2(b)</span><span class="chip warn">5 marks</span><span class="chip acc">Mid-sem 2026 Q3a</span><span class="chip acc">Mid-sem 2023 Q5a</span><span class="chip acc">Mid-sem 2024 Q4b</span><span class="chip warn">2–2.5 marks</span></div>
+<div class="pyq-q"><p>What is address sequencing? Describe its types and their role in program control flow. / Discuss address sequencing in detail. / Explain address
+sequencing with a circuit diagram. / What is control memory? Describe address sequencing.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Control memory</b> (for 2024 mid): the memory in a microprogrammed control unit (usually ROM) that stores the microprogram; each word is a
+microinstruction. It is separate from main memory and cannot be changed by the user.</p>
+<p><b>Address sequencing</b> is the way the control unit decides the address of the next microinstruction to read from control memory. Microinstructions
+are stored in routines; the hardware must step through a routine and branch between routines. The steps for one instruction: initial address → fetch
+routine → EA routine (if indirect) → mapping to the instruction's routine → execute → branch back to fetch.</p>
+<p><b>Types (the four capabilities):</b></p>
+<ol>
+<li><b>Increment</b> CAR: next microinstruction in sequence (within a routine).</li>
+<li><b>Branch</b>: unconditional, or conditional on a status bit (carry, sign, zero, mode bit I). A MUX selects the status bit; 1 → load the branch
+address, 0 → increment. Gives decisions inside microprograms.</li>
+<li><b>Mapping</b> the opcode to the routine's address, e.g. 0 xxxx 00 (Fig. 2.2): how control reaches the right routine for each instruction.</li>
+<li><b>Subroutine call and return</b>: SBR (or a stack) saves CAR + 1; common sequences (EA computation) are shared.</li>
+</ol>
+<p><b>Circuit:</b> draw <b>Fig. 2.1</b> and explain the four paths into CAR through the multiplexers (incrementer, branch address, mapping logic, SBR). For
+5 marks add the sequencer details (Fig. 4.2: MUX 1 choices, MUX 2 test, S1 = I1, S0 = I1I0 + I1′T, L = I1′I0T).</p>
+<p><b>Role in control flow:</b> address sequencing is what lets the control unit carry out the instruction cycle: fetch, decode (map), get operands,
+execute, and return to fetch, and make decisions on conditions, without fixed wiring for each instruction.</p>
+</div></details></div>

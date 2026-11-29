@@ -1,0 +1,124 @@
+<h2 id="s3"><span class="num">3</span>Microprogram example</h2>
+<p>Mano microprograms a small computer, similar to (but not the same as) the basic computer. Writing the microcode for the control memory is called
+<b>microprogramming</b>.</p>
+
+<h3 id="s3-1">3.1 Computer configuration</h3>
+{{fig:F6|Fig. 3.1 — Computer hardware configuration: main memory 2048 × 16, processor registers AR, PC, DR, AC, and a control unit with CAR, SBR and a 128 × 20 control memory.|Mano Fig. 7-4 · Ch7 slides, slide 9}}
+<ul>
+<li><b>Two memories:</b> main memory 2048 × 16 (11-bit addresses) and control memory 128 × 20 (7-bit addresses).</li>
+<li><b>Processor registers:</b> PC and AR (11 bits), DR and AC (16 bits). <b>Control registers:</b> CAR and SBR (7 bits).</li>
+<li>Transfers go through <b>multiplexers</b>, not a common bus: DR loads from AC, PC or memory; AR loads from PC or DR; PC loads only from AR. Memory
+is addressed by AR, written from DR, and read into DR. The ALU works on AC and DR and puts the result in AC.</li>
+<li>There is <b>no instruction register</b>: the fetched instruction stays in DR.</li>
+</ul>
+
+<h3 id="s3-2">3.2 Instruction and microinstruction formats</h3>
+{{fig:F7|Fig. 3.2 — (a) The computer instruction: I, 4-bit opcode, 11-bit address. (b) The 20-bit microinstruction.|Mano Figs. 7-5 and 7-6 · Ch7 slides, slides 10–11}}
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Symbol</th><th>Opcode</th><th>Description</th></tr>
+<tr><td>ADD</td><td>0000</td><td>AC ← AC + M[EA]</td></tr>
+<tr><td>BRANCH</td><td>0001</td><td>If (AC &lt; 0) then (PC ← EA)</td></tr>
+<tr><td>STORE</td><td>0010</td><td>M[EA] ← AC</td></tr>
+<tr><td>EXCHANGE</td><td>0011</td><td>AC ← M[EA], M[EA] ← AC</td></tr>
+</table></div>
+<p>The microinstruction has four parts: <b>F1, F2, F3</b> (3 bits each, microoperations), <b>CD</b> (2 bits, the condition for branching), <b>BR</b>
+(2 bits, the type of branch) and <b>AD</b> (7 bits, the branch address). Each F field encodes 7 microoperations (000 = none), so 21 in all; one
+microinstruction can do up to three, one from each field.</p>
+
+<h3 id="s3-3">3.3 Symbols and binary codes (Table 7-1)</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Code</th><th>F1</th><th>Symbol</th><th>F2</th><th>Symbol</th><th>F3</th><th>Symbol</th></tr>
+<tr><td>000</td><td>None</td><td>NOP</td><td>None</td><td>NOP</td><td>None</td><td>NOP</td></tr>
+<tr><td>001</td><td>AC ← AC + DR</td><td>ADD</td><td>AC ← AC − DR</td><td>SUB</td><td>AC ← AC ⊕ DR</td><td>XOR</td></tr>
+<tr><td>010</td><td>AC ← 0</td><td>CLRAC</td><td>AC ← AC ∨ DR</td><td>OR</td><td>AC ← AC′</td><td>COM</td></tr>
+<tr><td>011</td><td>AC ← AC + 1</td><td>INCAC</td><td>AC ← AC ∧ DR</td><td>AND</td><td>AC ← shl AC</td><td>SHL</td></tr>
+<tr><td>100</td><td>AC ← DR</td><td>DRTAC</td><td>DR ← M[AR]</td><td>READ</td><td>AC ← shr AC</td><td>SHR</td></tr>
+<tr><td>101</td><td>AR ← DR(0–10)</td><td>DRTAR</td><td>DR ← AC</td><td>ACTDR</td><td>PC ← PC + 1</td><td>INCPC</td></tr>
+<tr><td>110</td><td>AR ← PC</td><td>PCTAR</td><td>DR ← DR + 1</td><td>INCDR</td><td>PC ← AR</td><td>ARTPC</td></tr>
+<tr><td>111</td><td>M[AR] ← DR</td><td>WRITE</td><td>DR(0–10) ← PC</td><td>PCTDR</td><td>Reserved</td><td></td></tr>
+</table></div>
+<div class="grid2">
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>CD</th><th>Condition</th><th>Symbol</th></tr>
+<tr><td>00</td><td>Always = 1</td><td>U (unconditional)</td></tr>
+<tr><td>01</td><td>DR(15)</td><td>I (indirect bit)</td></tr>
+<tr><td>10</td><td>AC(15)</td><td>S (sign of AC)</td></tr>
+<tr><td>11</td><td>AC = 0</td><td>Z (zero)</td></tr>
+</table></div>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>BR</th><th>Symbol</th><th>Function</th></tr>
+<tr><td>00</td><td>JMP</td><td>CAR ← AD if condition = 1; else CAR ← CAR + 1</td></tr>
+<tr><td>01</td><td>CALL</td><td>CAR ← AD, SBR ← CAR + 1 if condition = 1; else CAR ← CAR + 1</td></tr>
+<tr><td>10</td><td>RET</td><td>CAR ← SBR</td></tr>
+<tr><td>11</td><td>MAP</td><td>CAR(2–5) ← DR(11–14), CAR(0, 1, 6) ← 0</td></tr>
+</table></div>
+</div>
+<p>Transfer symbols have five letters: two for the source, T, two for the destination (DRTAC = DR to AC). Two microoperations from the <b>same</b> F field
+cannot be in one microinstruction (e.g. DRTAC and WRITE are both F1).</p>
+
+<h3 id="s3-4">3.4 Symbolic microinstructions and the fetch routine</h3>
+<p>Each line of a symbolic microprogram has five fields: <b>label</b> (ends with a colon), <b>microoperations</b> (one to three symbols, separated by
+commas; NOP for none), <b>CD</b> (U, I, S or Z), <b>BR</b> (JMP, CALL, RET, MAP), and <b>AD</b> (a label, NEXT for the next address, or empty for RET
+and MAP). <b>ORG</b> gives the origin of a routine.</p>
+<p>The <b>fetch routine</b> is at address 64 (the first 64 words hold the 16 routines, four words each):</p>
+<pre>AR ← PC
+DR ← M[AR],  PC ← PC + 1
+AR ← DR(0–10),  CAR(2–5) ← DR(11–14),  CAR(0, 1, 6) ← 0</pre>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Symbolic</th><th>Address</th><th>F1</th><th>F2</th><th>F3</th><th>CD</th><th>BR</th><th>AD</th></tr>
+<tr><td class="l">ORG 64<br>FETCH: PCTAR U JMP NEXT</td><td>1000000</td><td>110</td><td>000</td><td>000</td><td>00</td><td>00</td><td>1000001</td></tr>
+<tr><td class="l">READ, INCPC U JMP NEXT</td><td>1000001</td><td>000</td><td>100</td><td>101</td><td>00</td><td>00</td><td>1000010</td></tr>
+<tr><td class="l">DRTAR U MAP</td><td>1000010</td><td>101</td><td>000</td><td>000</td><td>00</td><td>11</td><td>0000000</td></tr>
+</table></div>
+<p>The MAP branch goes to 0xxxx00, where xxxx is the opcode: ADD at 0, BRANCH at 4, STORE at 8, EXCHANGE at 12, the others at 16, 20, …, 60.</p>
+
+<h3 id="s3-5">3.5 Symbolic microprogram (Table 7-2)</h3>
+<pre>        ORG 0
+ADD:    NOP           I   CALL  INDRCT
+        READ          U   JMP   NEXT
+        ADD           U   JMP   FETCH
+        ORG 4
+BRANCH: NOP           S   JMP   OVER
+        NOP           U   JMP   FETCH
+OVER:   NOP           I   CALL  INDRCT
+        ARTPC         U   JMP   FETCH
+        ORG 8
+STORE:  NOP           I   CALL  INDRCT
+        ACTDR         U   JMP   NEXT
+        WRITE         U   JMP   FETCH
+        ORG 12
+EXCHANGE: NOP         I   CALL  INDRCT
+        READ          U   JMP   NEXT
+        ACTDR, DRTAC  U   JMP   NEXT
+        WRITE         U   JMP   FETCH
+        ORG 64
+FETCH:  PCTAR         U   JMP   NEXT
+        READ, INCPC   U   JMP   NEXT
+        DRTAR         U   MAP
+INDRCT: READ          U   JMP   NEXT
+        DRTAR         U   RET</pre>
+<ul>
+<li><b>INDRCT</b> (indirect address subroutine, at 67): read the word at AR (it holds the effective address) and move it to AR, then return. Each routine
+starts with <code>NOP I CALL INDRCT</code>: the call happens only if I = 1.</li>
+<li><b>ADD:</b> read the operand into DR, add, return to FETCH.</li>
+<li><b>BRANCH:</b> if S = 0 (AC not negative) go back to fetch; if S = 1 go to OVER, get the EA, and load it into PC.</li>
+<li><b>STORE:</b> DR ← AC, then write DR into memory.</li>
+<li><b>EXCHANGE:</b> read the operand, swap AC and DR in one microinstruction (edge-triggered registers), write DR (the old AC) back.</li>
+</ul>
+
+<h3 id="s3-6">3.6 Binary microprogram (Table 7-3, part)</h3>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Routine</th><th>Decimal</th><th>Binary</th><th>F1</th><th>F2</th><th>F3</th><th>CD</th><th>BR</th><th>AD</th></tr>
+<tr><td class="l">ADD</td><td>0</td><td>0000000</td><td>000</td><td>000</td><td>000</td><td>01</td><td>01</td><td>1000011</td></tr>
+<tr><td></td><td>1</td><td>0000001</td><td>000</td><td>100</td><td>000</td><td>00</td><td>00</td><td>0000010</td></tr>
+<tr><td></td><td>2</td><td>0000010</td><td>001</td><td>000</td><td>000</td><td>00</td><td>00</td><td>1000000</td></tr>
+<tr><td></td><td>3</td><td>0000011</td><td>000</td><td>000</td><td>000</td><td>00</td><td>00</td><td>1000000</td></tr>
+<tr><td class="l">BRANCH</td><td>4</td><td>0000100</td><td>000</td><td>000</td><td>000</td><td>10</td><td>00</td><td>0000110</td></tr>
+<tr><td></td><td>5</td><td>0000101</td><td>000</td><td>000</td><td>000</td><td>00</td><td>00</td><td>1000000</td></tr>
+<tr><td></td><td>6</td><td>0000110</td><td>000</td><td>000</td><td>000</td><td>01</td><td>01</td><td>1000011</td></tr>
+<tr><td></td><td>7</td><td>0000111</td><td>000</td><td>000</td><td>110</td><td>00</td><td>00</td><td>1000000</td></tr>
+<tr><td class="l">INDRCT</td><td>67</td><td>1000011</td><td>000</td><td>100</td><td>000</td><td>00</td><td>00</td><td>1000100</td></tr>
+<tr><td></td><td>68</td><td>1000100</td><td>101</td><td>000</td><td>000</td><td>00</td><td>10</td><td>0000000</td></tr>
+</table></div>
+<p>Unused word 3 is set to jump to FETCH (64), in case noise ever sends CAR there. With a ROM, this binary list is the truth table used to make the
+chip; changing the instruction set means making a new ROM (or rewriting a writable control memory).</p>

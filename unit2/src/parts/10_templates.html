@@ -1,0 +1,49 @@
+<h2 id="s10"><span class="num">10</span>How to answer each question type</h2>
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 1 — “Addressing modes / compute the EA”</div>
+<ol class="recipe">
+<li>Definition of addressing mode and EA; the two reasons.</li>
+<li>Each mode: name, rule (EA = …), one-line example.</li>
+<li>The numerical example (Fig. 8.1 + table), or the given numbers in a table.</li>
+<li>Relative mode: use PC <b>after</b> fetch (next instruction's address).</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 2 — “Address sequencing / control memory”</div>
+<ol class="recipe">
+<li>Control memory, routine, CAR: one line each.</li>
+<li>Steps for one instruction (fetch → EA → map → execute → fetch).</li>
+<li>The four capabilities, each with its role.</li>
+<li>Fig. 2.1 and the four paths into CAR; mapping Fig. 2.2.</li>
+</ol></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 3 — “Stack organization / RPN evaluation”</div>
+<ol class="recipe">
+<li>LIFO, SP, PUSH, POP.</li>
+<li>Register stack Fig. 6.1 with the PUSH/POP microoperations and FULL/EMTY.</li>
+<li>Memory stack Fig. 6.2 (grows downward) and its PUSH/POP.</li>
+<li>For an expression: RPN conversion step by step, then a stack-snapshot figure or a table, and the final value.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 4 — “Microprogrammed control unit: design / working / vs hardwired”</div>
+<ol class="recipe">
+<li>Definitions (control word, microinstruction, microprogram, control memory).</li>
+<li>Fig. 1.1 organization; Fig. 4.2 sequencer (or Fig. 2.3 flowchart).</li>
+<li>Microinstruction format and field decoding (Fig. 3.2b, Fig. 4.1).</li>
+<li>Example: the fetch routine or the ADD routine; the comparison table if asked.</li>
+</ol></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">Type 5 — “Write a microprogram / convert symbols”</div>
+<ol class="recipe">
+<li>Look up each symbol's field and code in Table 7-1; one symbol per F field only.</li>
+<li>Routine start = opcode × 4 (ORG); first line <code>NOP I CALL INDRCT</code>.</li>
+<li>READ before using the operand; memory can be written only from DR (WRITE).</li>
+<li>End with <code>U JMP FETCH</code>; if more than 4 words, jump to address 69 or above.</li>
+</ol></div>
+<div class="box key"><div class="box-t">Type 6 — “General register organization”</div>
+<ol class="recipe">
+<li>Why registers (memory is slow).</li>
+<li>Fig. 5.1: two MUXes, A/B buses, ALU, decoder for the destination.</li>
+<li>Control word SELA | SELB | SELD | OPR with the encoding tables.</li>
+<li>One or two examples in binary (R1 ← R2 − R3 = 010 011 001 00101).</li>
+</ol></div>
+</div>

@@ -1,0 +1,65 @@
+<h2 id="s8"><span class="num">8</span>Addressing modes</h2>
+<div class="box def"><div class="box-t">Definition</div>
+<p>The <b>addressing mode</b> specifies a rule for interpreting or modifying the address field of the instruction before the operand is actually
+referenced. The <b>effective address (EA)</b> is the memory address obtained from that computation: the address of the operand, or, in a branch, the
+address to which control goes.</p></div>
+<p><b>Why addressing modes are used:</b></p>
+<ol>
+<li>to give programming flexibility: pointers to memory, counters for loop control, indexing of data, program relocation;</li>
+<li>to reduce the number of bits in the address field of the instruction.</li>
+</ol>
+<p>The mode is given by a separate <b>mode field</b>, or is combined with the opcode. During decoding, the control unit finds the operation, the mode and
+the location of the operands.</p>
+
+<h3 id="s8-1">8.1 The ten modes</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Mode</th><th>Rule</th><th>Example</th><th>Use</th></tr>
+<tr><td><b>Implied</b></td><td>Operand is implicit in the opcode; no address field</td><td>CMA (complement AC); zero-address ADD on a stack</td><td>Accumulator and stack instructions</td></tr>
+<tr><td><b>Immediate</b></td><td>Operand is in the instruction itself (operand field)</td><td>MOV R1, #25 → R1 ← 25</td><td>Initializing registers to constants</td></tr>
+<tr><td><b>Register</b></td><td>Operand is in a CPU register named in the instruction (k bits → 2<sup>k</sup> registers)</td><td>ADD R1, R2</td><td>Fast operands, short instructions</td></tr>
+<tr><td><b>Register indirect</b></td><td>The register holds the <b>address</b> of the operand: EA = R</td><td>LOAD (R1) → AC ← M[R1]</td><td>Pointers; fewer address bits than a full address</td></tr>
+<tr><td><b>Autoincrement / autodecrement</b></td><td>Register indirect, then the register is incremented after (or decremented before) the access</td><td>LOAD (R1)+ → AC ← M[R1], R1 ← R1 + 1</td><td>Stepping through arrays, stacks</td></tr>
+<tr><td><b>Direct</b></td><td>EA = address part of the instruction</td><td>LOAD 500 → AC ← M[500]</td><td>Simple variables; branch target</td></tr>
+<tr><td><b>Indirect</b></td><td>The address part points to a word that holds the EA: EA = M[address]</td><td>LOAD @500 → AC ← M[M[500]]</td><td>Pointers in memory, returning from subroutines</td></tr>
+<tr><td><b>Relative</b></td><td>EA = PC + address part (a signed number); PC is already incremented</td><td>BR 24 at 825 → EA = 826 + 24 = 850</td><td>Branches near the instruction; short address field; relocatable code</td></tr>
+<tr><td><b>Indexed</b></td><td>EA = index register XR + address part (the address part is the start of an array)</td><td>LOAD 500(XR) → AC ← M[500 + XR]</td><td>Arrays: change XR to reach each element</td></tr>
+<tr><td><b>Base register</b></td><td>EA = base register + address part (the address part is a displacement)</td><td>LOAD 20(BR) → AC ← M[BR + 20]</td><td>Program relocation: only the base register changes when a program moves</td></tr>
+</table></div>
+<div class="box tip"><div class="box-t">Indexed vs base register</div>
+<p>They are computed the same way. The difference is how they are used: an <b>index</b> register holds an index relative to the address in the
+instruction (the array start); a <b>base</b> register holds a base address and the instruction gives a displacement from it.</p></div>
+
+<h3 id="s8-2">8.2 Numerical example</h3>
+{{fig:F16|Fig. 8.1 — (a) Instruction format with a mode field. (b) A two-word “load to AC” instruction at 200–201 with address field 500; PC = 200, R1 = 400, XR = 100.|Mano Figs. 8-6 and 8-7 · Ch8 slides, slides 15–18}}
+<p>PC = 202 after the two-word instruction is fetched (this matters for relative mode).</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Addressing mode</th><th class="l">Working</th><th>Effective address</th><th>Content of AC</th></tr>
+<tr><td class="l">Direct</td><td class="l">EA = 500</td><td>500</td><td>800</td></tr>
+<tr><td class="l">Immediate</td><td class="l">operand is the second word</td><td>201</td><td>500</td></tr>
+<tr><td class="l">Indirect</td><td class="l">EA = M[500]</td><td>800</td><td>300</td></tr>
+<tr><td class="l">Relative</td><td class="l">EA = 500 + 202</td><td>702</td><td>325</td></tr>
+<tr><td class="l">Indexed</td><td class="l">EA = 500 + XR = 500 + 100</td><td>600</td><td>900</td></tr>
+<tr><td class="l">Register</td><td class="l">operand is in R1</td><td>—</td><td>400</td></tr>
+<tr><td class="l">Register indirect</td><td class="l">EA = R1</td><td>400</td><td>700</td></tr>
+<tr><td class="l">Autoincrement</td><td class="l">EA = R1, then R1 = 401</td><td>400</td><td>700</td></tr>
+<tr><td class="l">Autodecrement</td><td class="l">R1 = 399 first, EA = R1</td><td>399</td><td>450</td></tr>
+</table></div>
+
+<h3 id="s8-3">8.3 Direct vs indirect, and indirect addressing in hardware</h3>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Direct</th><th>Indirect</th></tr>
+<tr><td>Address field holds</td><td>The operand's address (EA)</td><td>The address of a word that holds the EA</td></tr>
+<tr><td>EA</td><td>EA = address</td><td>EA = M[address]</td></tr>
+<tr><td>Memory references for the operand</td><td>1 (2 with the fetch)</td><td>2 (3 with the fetch)</td></tr>
+<tr><td>Speed</td><td>Faster</td><td>Slower</td></tr>
+<tr><td>Addressable range</td><td>Limited by the address field</td><td>A full memory word: can reach all of memory</td></tr>
+<tr><td>Example</td><td>ADD 457: operand at 457</td><td>ADD I 300, M[300] = 1350: operand at 1350</td></tr>
+</table></div>
+<p><b>How indirect addressing is implemented in hardware:</b> a mode bit I (or mode field) in the instruction is tested by the control unit after
+decoding. If I = 1, the control performs an extra memory read with the address part, and loads the word read into the address register:</p>
+<ul>
+<li>hardwired (basic computer, Unit 1): <code>D7′IT3: AR ← M[AR]</code>, one extra timing step;</li>
+<li>microprogrammed (section 3): every routine starts with <code>NOP I CALL INDRCT</code>; the subroutine INDRCT does <code>READ</code> (DR ← M[AR])
+then <code>DRTAR</code> (AR ← DR) and returns.</li>
+</ul>
+<p>After this, AR holds the effective address and the instruction executes exactly as for direct mode.</p>

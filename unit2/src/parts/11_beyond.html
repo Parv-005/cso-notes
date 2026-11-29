@@ -1,0 +1,11 @@
+<h2 id="s11"><span class="num">11</span>Useful extras <span class="beyond-tag">beyond syllabus</span></h2>
+<div class="box beyond"><div class="box-t">Horizontal vs vertical microprogramming</div>
+<p><b>Horizontal</b> microinstructions have one bit per control signal: long words, many operations in parallel, no decoders. <b>Vertical</b>
+microinstructions encode signals in fields (like F1 F2 F3): short words, decoders needed, less parallelism. Mano's example is vertical (encoded).</p></div>
+<div class="box beyond"><div class="box-t">Clock speed with and without the pipeline register (Mano 7-4)</div>
+<p>Delays: next address 40 ns, load CAR 10 ns, ROM 40 ns, load control data register 10 ns, microoperations 40 ns. With the pipeline register, reading
+the next word overlaps the current microoperations: the clock period is the longest stage, 50 ns → <b>20 MHz</b>. Without it, everything is in series:
+40 + 10 + 40 + 40 = 130 ns → <b>7.7 MHz</b>.</p></div>
+<div class="box beyond"><div class="box-t">Infix to RPN by algorithm (shunting-yard)</div>
+<p>Scan left to right: output operands at once; push operators on an operator stack, but first pop (to the output) operators of higher or equal
+precedence; “(” is pushed, “)” pops until “(”. At the end pop everything. This is how compilers do it.</p></div>

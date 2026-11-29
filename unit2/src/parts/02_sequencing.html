@@ -1,0 +1,54 @@
+<h2 id="s2"><span class="num">2</span>Address sequencing</h2>
+<p>Microinstructions are stored in control memory in groups; each group is a <b>routine</b>. Each computer instruction has its own routine. The
+hardware that chooses the address of the next microinstruction must be able to step through a routine and to branch from one routine to another.</p>
+<p><b>Steps the control goes through for one instruction</b> (Mano §7-2):</p>
+<ol>
+<li>At power-on an <b>initial address</b> is loaded into CAR: the first microinstruction of the <b>fetch routine</b>. The fetch routine runs by
+incrementing CAR; at its end the instruction is in the instruction register.</li>
+<li>The control goes to the routine that computes the <b>effective address</b>; it is reached by a branch on the mode bits (e.g. indirect).</li>
+<li>The opcode bits are transformed into the control-memory address of that instruction's routine: the <b>mapping</b> process.</li>
+<li>The routine executes the instruction, by incrementing CAR and sometimes branching on status bits; it may call <b>subroutines</b>.</li>
+<li>At the end, an <b>unconditional branch</b> returns to the first address of the fetch routine.</li>
+</ol>
+<div class="box key"><div class="box-t">The four address sequencing capabilities</div>
+<ol>
+<li><b>Incrementing</b> of the control address register.</li>
+<li><b>Unconditional branch or conditional branch</b>, depending on status bit conditions.</li>
+<li>A <b>mapping</b> process from the bits of the instruction to an address for control memory.</li>
+<li>A facility for <b>subroutine call and return</b>.</li>
+</ol></div>
+{{fig:F3|Fig. 2.1 — Selection of address for control memory. CAR can be loaded from four sources: the incrementer, the branch address in the microinstruction, the mapping logic, or the subroutine register.|Mano Fig. 7-2 · Ch7 slides, slide 7}}
+<p><b>How Fig. 2.1 works:</b> the microinstruction has bits for microoperations, bits that select a status bit, and a branch address. The multiplexers
+load CAR from one of four paths:</p>
+<ul>
+<li><b>Incrementer</b> (CAR + 1): the next microinstruction in sequence.</li>
+<li><b>Branch address</b> from the microinstruction: a jump, used when the selected status bit is 1 (or always, for an unconditional branch).</li>
+<li><b>Mapping logic</b>: the start of the routine for the instruction in the instruction register.</li>
+<li><b>Subroutine register (SBR)</b>: the return address when a subroutine returns.</li>
+</ul>
+
+<h3 id="s2-1">2.1 Conditional branching</h3>
+<p>The <b>status bits</b> are special bits that give information such as the carry out of the adder, the sign bit of a number, the mode bits of an
+instruction, and I/O status. The <b>branch logic</b> tests one of them and decides between branching and incrementing. It is built with a
+<b>multiplexer</b>: with 8 status bits, 3 bits of the microinstruction select one. If the selected bit is 1, the branch address is loaded into CAR;
+if 0, CAR is incremented. An <b>unconditional branch</b> is made by fixing one MUX input at 1 and selecting it.</p>
+
+<h3 id="s2-2">2.2 Mapping of instructions</h3>
+<p>Mapping is a special branch to the first word of an instruction's routine; the “status bits” for this branch are the opcode bits. Example: a 4-bit
+opcode (16 instructions) and a 128-word control memory (7-bit addresses):</p>
+{{fig:F4|Fig. 2.2 — Simple mapping: a 0 in the most significant bit, the four opcode bits, then two 0s. Each routine gets four words.|Mano Fig. 7-3 · Ch7 slides, slide 8}}
+<ul>
+<li>Address = 0 xxxx 00: each routine starts at a multiple of 4 (opcode × 4), so it has <b>four microinstructions</b>. A longer routine continues in
+addresses 1000000–1111111 (64–127).</li>
+<li>More general mapping uses a <b>mapping ROM</b> (or a PLD): the opcode is the ROM address and the ROM output is the control-memory address. Any routine
+can then be placed anywhere, and new instructions are easy to add.</li>
+</ul>
+
+<h3 id="s2-3">2.3 Subroutines</h3>
+<p>Many routines share the same sequence (for example, the effective-address computation is common to all memory-reference instructions). That sequence
+is written once as a <b>subroutine</b>. A call stores the incremented CAR in the subroutine register SBR and branches; a return loads CAR from SBR. Return
+addresses cannot be stored in the ROM (it cannot be written), so an external register is needed; a <b>LIFO register stack</b> allows nested calls.</p>
+
+<h3 id="s2-4">2.4 Working of the control unit as a flowchart</h3>
+<p>Combining all of this with the microinstruction format of section 3 (BR field: JMP, CALL, RET, MAP) gives the flowchart asked in 2025:</p>
+{{fig:F5|Fig. 2.3 — Flowchart of a microprogrammed control unit: each clock pulse reads one microinstruction, executes its microoperations and loads the next address chosen by the BR and CD fields.|Drawn for these notes from Mano §7-2, §7-3 and Table 7-1}}

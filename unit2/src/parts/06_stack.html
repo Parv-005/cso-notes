@@ -1,0 +1,78 @@
+<h2 id="s6"><span class="num">6</span>Stack organization</h2>
+<div class="box def"><div class="box-t">Definition</div>
+<p>A <b>stack</b> (last-in, first-out, <b>LIFO</b>) is a storage device in which the item stored last is the first one retrieved, like a stack of trays.
+It is a memory unit with an address register that can only count: the <b>stack pointer (SP)</b>, which always points at the top item. The two
+operations are <b>PUSH</b> (insert on top) and <b>POP</b> (remove from top). Nothing actually moves: they are done by incrementing or decrementing SP and
+reading or writing the word it points to.</p></div>
+
+<h3 id="s6-1">6.1 Register stack</h3>
+{{fig:F11|Fig. 6.1 — A 64-word register stack holding A, B, C (C on top, SP = 3). FULL and EMTY are one-bit flags; DR holds the data going in or out.|Mano Fig. 8-3 · Ch8 slides, slide 7}}
+<ul>
+<li>64 words → SP has <b>6 bits</b>. 63 + 1 = 0 and 0 − 1 = 63, because SP keeps only six bits.</li>
+<li>Initially SP = 0, EMTY = 1, FULL = 0. The first item goes to address 1; the last (64th) goes to address 0.</li>
+</ul>
+<div class="grid2">
+<div class="box ex"><div class="box-t">PUSH (if FULL = 0)</div>
+<pre>SP ← SP + 1                    increment stack pointer
+M[SP] ← DR                     write item on top
+If (SP = 0) then (FULL ← 1)    stack full?
+EMTY ← 0                       not empty any more</pre></div>
+<div class="box ex"><div class="box-t">POP (if EMTY = 0)</div>
+<pre>DR ← M[SP]                     read top item
+SP ← SP − 1                    decrement stack pointer
+If (SP = 0) then (EMTY ← 1)    stack empty?
+FULL ← 0                       not full any more</pre></div>
+</div>
+<p>A push when FULL = 1 (overflow) or a pop when EMTY = 1 (underflow) is an error.</p>
+
+<h3 id="s6-2">6.2 Memory stack</h3>
+<p>A stack can also be a part of main memory, with a processor register as SP. Memory is divided into a program segment (addressed by PC), a data segment
+(addressed by AR) and a stack segment (addressed by SP).</p>
+{{fig:F12|Fig. 6.2 — Computer memory with program, data and stack segments. The stack starts at 4000 and grows towards lower addresses (down to 3000).|Mano Fig. 8-4 · Ch8 slides, slide 8}}
+<div class="grid2">
+<div class="box ex"><div class="box-t">PUSH (stack grows downward)</div>
+<pre>SP ← SP − 1
+M[SP] ← DR</pre></div>
+<div class="box ex"><div class="box-t">POP</div>
+<pre>DR ← M[SP]
+SP ← SP + 1</pre></div>
+</div>
+<ul>
+<li>SP starts at 4001; the first item goes to 4000, the next to 3999, and so on up to 3000.</li>
+<li>Most computers have no hardware check for overflow or underflow; it can be done with two registers holding the limits (3000 and 4001), comparing SP
+after each push and pop.</li>
+<li>Which comes first (memory access or SP update), and increment or decrement, depends on the direction the stack grows and on whether SP points at the
+top item or at the next empty place.</li>
+<li><b>Advantage:</b> the CPU can refer to the stack without giving an address, because the address is always in SP and is updated automatically. Used for
+subroutine return addresses, interrupts, and evaluating expressions.</li>
+</ul>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Register stack</th><th>Memory stack</th></tr>
+<tr><td>Built from</td><td>A separate set of registers (e.g. 64 words)</td><td>A portion of main memory</td></tr>
+<tr><td>Size</td><td>Small, fixed</td><td>Large, set by the programmer</td></tr>
+<tr><td>Speed</td><td>Fast (registers)</td><td>Slower (memory accesses)</td></tr>
+<tr><td>PUSH</td><td>SP ← SP + 1, M[SP] ← DR</td><td>SP ← SP − 1, M[SP] ← DR (grows downward)</td></tr>
+<tr><td>POP</td><td>DR ← M[SP], SP ← SP − 1</td><td>DR ← M[SP], SP ← SP + 1</td></tr>
+<tr><td>Full / empty</td><td>FULL and EMTY flags in hardware</td><td>Usually not checked; limit registers if needed</td></tr>
+<tr><td>Cost</td><td>Extra hardware</td><td>Uses existing memory</td></tr>
+</table></div>
+
+<h3 id="s6-3">6.3 Reverse Polish notation</h3>
+<p>Ordinary expressions are written in <b>infix</b> notation (operator between operands: A + B); a computer would have to scan back and forth to find the
+next operation. Polish notation avoids this:</p>
+<ul>
+<li><b>Infix:</b> A + B &nbsp; <b>Prefix (Polish):</b> + A B &nbsp; <b>Postfix (reverse Polish, RPN):</b> A B +</li>
+<li>RPN needs no parentheses, and suits a stack: scan left to right; push each operand; for each operator, pop the top two, operate, push the result.</li>
+</ul>
+<p><b>Converting to RPN:</b> follow the precedence: innermost parentheses first, then * and / before + and −; write each operator just after its two
+operands. Examples:</p>
+<ul>
+<li>A * B + C * D → <b>A B * C D * +</b></li>
+<li>(A + B) * [C * (D + E) + F] → <b>A B + D E + C * F + *</b></li>
+</ul>
+
+<h3 id="s6-4">6.4 Evaluating an expression with a stack</h3>
+<p>(3 * 4) + (5 * 6) → RPN <b>3 4 * 5 6 * +</b>:</p>
+{{fig:F13|Fig. 6.3 — Stack operations to evaluate 3 * 4 + 5 * 6. Each column is the stack after one symbol; the green cell is the top.|Mano Fig. 8-5 · Ch8 slides, slide 10}}
+<p>Each operator uses the two topmost items, pops the stack, and puts the result in place of the lower operand. The final result (42) is left on top.
+In a stack computer these are zero-address instructions: PUSH 3, PUSH 4, MUL, PUSH 5, PUSH 6, MUL, ADD.</p>

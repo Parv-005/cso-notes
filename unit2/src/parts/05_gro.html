@@ -1,0 +1,77 @@
+<h2 id="s5"><span class="num">5</span>The CPU and general register organization</h2>
+<p>The <b>CPU</b> does the bulk of the data processing. It has three major parts: the <b>register set</b> (stores intermediate data during
+instruction execution), the <b>ALU</b> (performs the microoperations) and the <b>control unit</b> (supervises transfers among registers and tells the
+ALU which operation to do). From the programmer's view, the CPU is described by its register set, instruction formats, addressing modes and instruction
+set.</p>
+
+<h3 id="s5-1">5.1 Why general registers</h3>
+<p>Programs need places to keep pointers, counters, return addresses, temporary results and partial products. Keeping them in memory is slow, because a
+memory access is the most time-consuming operation. Keeping them in <b>processor registers</b> is faster. With many registers, the most efficient
+arrangement is a <b>common bus system</b> with one common ALU for all arithmetic, logic and shift microoperations.</p>
+
+<h3 id="s5-2">5.2 Bus organization for seven registers</h3>
+{{fig:F10|Fig. 5.1 — Register set with common ALU (a) and its 14-bit control word (b). Two multiplexers form buses A and B; the ALU output goes back to every register, and a decoder chooses which one loads.|Mano Fig. 8-2 · Ch8 slides, slide 4}}
+<ul>
+<li>The output of each register R1–R7 goes to <b>two multiplexers</b> that form the <b>A bus</b> and <b>B bus</b>. SELA and SELB choose a register (or
+the external input) for each bus.</li>
+<li>The buses are the two inputs of the <b>ALU</b>; OPR chooses the operation.</li>
+<li>The ALU result goes to the output and to the inputs of all registers. A <b>3 × 8 decoder</b> driven by SELD enables the load input of exactly one
+destination register.</li>
+<li>All four selections are set at the start of the clock cycle; the data pass through the MUXes and ALU during the cycle and are loaded into the
+destination at the next clock edge: the whole microoperation takes one clock pulse.</li>
+</ul>
+<p>Example, <code>R1 ← R2 + R3</code>: SELA = R2 (A bus), SELB = R3 (B bus), OPR = ADD, SELD = R1.</p>
+
+<h3 id="s5-3">5.3 Control word</h3>
+<p>The 14 selection bits together form the <b>control word</b>: SELA (3) | SELB (3) | SELD (3) | OPR (5).</p>
+<div class="grid2">
+<div class="tbl-wrap"><table class="tbl small center">
+<tr><th>Code</th><th>SELA</th><th>SELB</th><th>SELD</th></tr>
+<tr><td>000</td><td>Input</td><td>Input</td><td>None</td></tr>
+<tr><td>001</td><td>R1</td><td>R1</td><td>R1</td></tr>
+<tr><td>010</td><td>R2</td><td>R2</td><td>R2</td></tr>
+<tr><td>011</td><td>R3</td><td>R3</td><td>R3</td></tr>
+<tr><td>100</td><td>R4</td><td>R4</td><td>R4</td></tr>
+<tr><td>101</td><td>R5</td><td>R5</td><td>R5</td></tr>
+<tr><td>110</td><td>R6</td><td>R6</td><td>R6</td></tr>
+<tr><td>111</td><td>R7</td><td>R7</td><td>R7</td></tr>
+</table></div>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>OPR</th><th>Operation</th><th>Symbol</th></tr>
+<tr><td>00000</td><td>Transfer A</td><td>TSFA</td></tr>
+<tr><td>00001</td><td>Increment A</td><td>INCA</td></tr>
+<tr><td>00010</td><td>Add A + B</td><td>ADD</td></tr>
+<tr><td>00101</td><td>Subtract A − B</td><td>SUB</td></tr>
+<tr><td>00110</td><td>Decrement A</td><td>DECA</td></tr>
+<tr><td>01000</td><td>AND A and B</td><td>AND</td></tr>
+<tr><td>01010</td><td>OR A and B</td><td>OR</td></tr>
+<tr><td>01100</td><td>XOR A and B</td><td>XOR</td></tr>
+<tr><td>01110</td><td>Complement A</td><td>COMA</td></tr>
+<tr><td>10000</td><td>Shift right A</td><td>SHRA</td></tr>
+<tr><td>11000</td><td>Shift left A</td><td>SHLA</td></tr>
+</table></div>
+</div>
+<p>SELA or SELB = 000 selects the external input; SELD = 000 loads no register (the result appears only at the output).</p>
+
+<h3 id="s5-4">5.4 Examples of microoperations</h3>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th class="l">Microoperation</th><th>SELA</th><th>SELB</th><th>SELD</th><th>OPR</th><th>Control word</th></tr>
+<tr><td class="l">R1 ← R2 − R3</td><td>R2</td><td>R3</td><td>R1</td><td>SUB</td><td>010 011 001 00101</td></tr>
+<tr><td class="l">R4 ← R4 ∨ R5</td><td>R4</td><td>R5</td><td>R4</td><td>OR</td><td>100 101 100 01010</td></tr>
+<tr><td class="l">R6 ← R6 + 1</td><td>R6</td><td>–</td><td>R6</td><td>INCA</td><td>110 000 110 00001</td></tr>
+<tr><td class="l">R7 ← R1</td><td>R1</td><td>–</td><td>R7</td><td>TSFA</td><td>001 000 111 00000</td></tr>
+<tr><td class="l">Output ← R2</td><td>R2</td><td>–</td><td>None</td><td>TSFA</td><td>010 000 000 00000</td></tr>
+<tr><td class="l">Output ← Input</td><td>Input</td><td>–</td><td>None</td><td>TSFA</td><td>000 000 000 00000</td></tr>
+<tr><td class="l">R4 ← shl R4</td><td>R4</td><td>–</td><td>R4</td><td>SHLA</td><td>100 000 100 11000</td></tr>
+<tr><td class="l">R5 ← 0</td><td>R5</td><td>R5</td><td>R5</td><td>XOR</td><td>101 101 101 01100</td></tr>
+</table></div>
+<p>A register is cleared with XOR (x ⊕ x = 0). An unused field is set to 000. The most efficient way to produce such long control words in sequence is
+to store them in a <b>control memory</b>: this is exactly microprogrammed control (sections 1–4).</p>
+<div class="box key"><div class="box-t">How general registers help addressing modes and execution (2024 end-sem)</div>
+<ul>
+<li>With many registers, an instruction can name a register in a few bits, giving the <b>register</b> and <b>register indirect</b> modes, and
+<b>autoincrement/autodecrement</b> for walking through arrays; any register can serve as an <b>index</b> or <b>base</b> register (section 8).</li>
+<li>Operands and addresses held in registers need <b>no memory access</b>, so instructions execute faster and are shorter (two- and three-address
+register instructions, section 7).</li>
+<li>Each register-to-register microoperation completes in <b>one clock cycle</b> through the two buses and the ALU.</li>
+</ul></div>

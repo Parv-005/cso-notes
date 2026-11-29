@@ -1,0 +1,75 @@
+<!-- ===================================================================== 14.3 -->
+<h3 id="s14-3">14.3 Writing microprograms</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q2(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Convert the following symbolic microoperations to register transfer statements: (a) READ, INCPC (b) ARTPC, DRTAC, WRITE. (Mano problem 7-12.)</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Using Table 7-1 (section 3.3):</p>
+<p><b>(a) READ, INCPC</b>: READ is F2 = 100 (DR ← M[AR]); INCPC is F3 = 101 (PC ← PC + 1).</p>
+<pre>DR ← M[AR],  PC ← PC + 1          F1 F2 F3 = 000 100 101</pre>
+<p>This is the second microinstruction of the fetch routine.</p>
+<p><b>(b) ARTPC, DRTAC, WRITE</b>: ARTPC is F3 = 110 (PC ← AR); DRTAC is F1 = 100 (AC ← DR); WRITE is F1 = 111 (M[AR] ← DR).</p>
+<p>DRTAC and WRITE are <b>both in field F1</b>, and a microinstruction can hold only one F1 code, so these three cannot be one microinstruction. The
+register transfers are <code>PC ← AR, AC ← DR, M[AR] ← DR</code>; they must be split into two microinstructions:</p>
+<pre>ARTPC, DRTAC:   PC ← AR,  AC ← DR      100 000 110
+WRITE:          M[AR] ← DR             111 000 000</pre>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2021 Q2(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Write the symbolic microprogram for each routine: ADM (opcode 0100): M[EA] ← M[EA] + AC (add AC to memory); SUB (opcode 0101): AC ← AC − M[EA]
+(subtract memory from AC). (From Mano problem 7-16; AC must not change unless the instruction changes it.)</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Mapping 0 xxxx 00: ADM (0100) starts at 0 0100 00 = <b>16</b>; SUB (0101) at 0 0101 00 = <b>20</b>. Each routine has 4 words; ADM needs more, so it
+continues at 69 (words 69–127 are free; INDRCT is at 67–68).</p>
+<pre>        ORG 16
+ADM:    NOP            I   CALL  INDRCT     /EA into AR if indirect
+        READ           U   JMP   NEXT       /DR ← M[EA]
+        DRTAC, ACTDR   U   JMP   NEXT       /AC ← M[EA], DR ← old AC
+        ADD            U   JMP   ADM1       /AC ← M[EA] + AC
+        ORG 69
+ADM1:   DRTAC, ACTDR   U   JMP   NEXT       /AC ← old AC, DR ← sum
+        WRITE          U   JMP   FETCH      /M[EA] ← sum
+
+        ORG 20
+SUB:    NOP            I   CALL  INDRCT
+        READ           U   JMP   NEXT       /DR ← M[EA]
+        SUB            U   JMP   FETCH      /AC ← AC − DR</pre>
+<p><b>Why it works:</b> the exchange <code>DRTAC, ACTDR</code> (F1 = 100, F2 = 101) is legal in one microinstruction because the two are in different
+fields and registers are edge-triggered. In ADM the sum is formed in AC, then swapped into DR (the only register memory can be written from), which also
+restores the old AC. SUB is direct because F2 = 001 is AC ← AC − DR.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Mid-sem 2021 Q5(b)</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Write the symbolic microprogram routine for the BSA (branch and save return address) instruction. (Mano problem 7-18.)</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>BSA: M[EA] ← PC, PC ← EA + 1. Using the computer of section 3 (assume BSA has opcode 0100, so its routine starts at 16):</p>
+<pre>        ORG 16
+BSA:    NOP            I   CALL  INDRCT     /EA into AR if indirect
+        PCTDR, ARTPC   U   JMP   NEXT       /DR(0–10) ← PC, PC ← AR (= EA)
+        WRITE, INCPC   U   JMP   FETCH      /M[EA] ← DR, PC ← EA + 1</pre>
+<p>PCTDR (F2 = 111) and ARTPC (F3 = 110) are in different fields, so the return address is copied into DR while PC gets EA in the same microinstruction;
+then WRITE (F1) stores it and INCPC (F3) makes PC = EA + 1. Only three microinstructions.</p>
+</div></details></div>
+
+<!-- ===================================================================== 14.4 -->
+<h3 id="s14-4">14.4 General register organization</h3>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q2(b)</span><span class="chip warn">4 marks</span><span class="chip acc">Mid-sem 2023 Q2a</span><span class="chip warn">2.5 marks</span></div>
+<div class="pyq-q"><p>Discuss the concept of general register organization. How does it facilitate addressing modes, and what impact does this have on instruction
+execution? / Explain general register organization with hardware implementation.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Concept:</b> instead of keeping intermediate values in memory (slow), the CPU has a set of general-purpose registers connected by a bus system to
+one common ALU.</p>
+<p><b>Hardware</b> (draw <b>Fig. 5.1</b>): seven registers R1–R7; each output goes to two multiplexers forming buses A and B (selected by SELA, SELB);
+the ALU (operation OPR) combines A and B; the result goes to all register inputs and a 3 × 8 decoder (SELD) loads one of them. One microoperation per
+clock cycle.</p>
+<p><b>Control word:</b> SELA (3) | SELB (3) | SELD (3) | OPR (5) = 14 bits. Example <code>R1 ← R2 − R3</code>: 010 011 001 00101 (Tables of
+section 5.3).</p>
+<p><b>Addressing modes and execution</b> (end-sem): write the box in section <a href="#s5-4">5.4</a>: register, register indirect, autoincrement,
+indexed and base modes become possible with a few bits per operand; operands in registers avoid memory accesses, so instructions are shorter and faster;
+two- and three-address instructions become practical.</p>
+</div></details></div>

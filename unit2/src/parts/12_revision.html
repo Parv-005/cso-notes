@@ -1,0 +1,35 @@
+<h2 id="s12"><span class="num">12</span>One-page revision sheet</h2>
+<div class="grid2">
+<div class="box key"><div class="box-t">Microprogrammed control</div>
+<ul class="small">
+<li>Control word → microinstruction (control word + next-address info) → microprogram (routine per instruction) in control memory (ROM).</li>
+<li>Organization: sequencer → CAR → ROM → control data (pipeline) register → control word.</li>
+<li>Hardwired: fast, rigid, RISC. Microprogrammed: slower, flexible, CISC.</li>
+<li>Address sequencing: increment, branch (conditional on status bit via MUX), mapping (0 opcode 00), subroutine (SBR).</li>
+</ul></div>
+<div class="box key"><div class="box-t">Microprogram example</div>
+<ul class="small">
+<li>Memory 2048 × 16; control memory 128 × 20; AR, PC 11 bits; DR, AC 16; CAR, SBR 7.</li>
+<li>Microinstruction: F1 F2 F3 (3 each) CD (2) BR (2) AD (7). CD: U I S Z. BR: JMP CALL RET MAP.</li>
+<li>FETCH (64): PCTAR; READ, INCPC; DRTAR, MAP. INDRCT (67): READ; DRTAR, RET.</li>
+<li>Routines at opcode × 4: ADD 0, BRANCH 4, STORE 8, EXCHANGE 12.</li>
+<li>Sequencer: MUX1 inputs 0 inc, 1 AD, 2 SBR, 3 MAP. S1 = I1, S0 = I1I0 + I1′T, L = I1′I0T.</li>
+</ul></div>
+</div>
+<div class="grid2">
+<div class="box key"><div class="box-t">CPU, registers, stack</div>
+<ul class="small">
+<li>CPU = register set + ALU + control. 7 registers, MUX A, MUX B, ALU, 3 × 8 decoder.</li>
+<li>Control word SELA SELB SELD OPR (3 3 3 5). 000 = input / none. R1 ← R2 − R3 = 010 011 001 00101.</li>
+<li>Register stack PUSH: SP ← SP + 1, M[SP] ← DR, FULL if SP = 0, EMTY ← 0. POP: DR ← M[SP], SP ← SP − 1, EMTY if SP = 0, FULL ← 0.</li>
+<li>Memory stack (downward): PUSH SP ← SP − 1, M[SP] ← DR; POP DR ← M[SP], SP ← SP + 1.</li>
+<li>RPN: operator after operands; evaluate with push / operate.</li>
+</ul></div>
+<div class="box key"><div class="box-t">Formats and addressing</div>
+<ul class="small">
+<li>Fields: opcode, address, mode. 3-, 2-, 1-, 0-address; RISC load/store.</li>
+<li>Implied, immediate, register, register indirect (EA = R), auto ±, direct (EA = A), indirect (EA = M[A]), relative (PC + A), indexed (XR + A), base (BR + A).</li>
+<li>Example (PC = 202, R1 = 400, XR = 100, A = 500): 800, 500, 300, 325, 900, 400, 700, 700, 450.</li>
+<li>Indirect in hardware: extra read when I = 1 (D7′IT3: AR ← M[AR]; or CALL INDRCT).</li>
+</ul></div>
+</div>

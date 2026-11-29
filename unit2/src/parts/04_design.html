@@ -1,0 +1,51 @@
+<h2 id="s4"><span class="num">4</span>Design of the control unit</h2>
+<p>The bits of a microinstruction are divided into <b>fields</b>, each with its own function: control bits that start microoperations, bits that say
+how to find the next address, and an address field for branching. Grouping <b>mutually exclusive</b> control signals into a field and <b>encoding</b> it
+(k bits → 2<sup>k</sup> microoperations) makes the microinstruction shorter, but needs a <b>decoder</b> per field outside the control memory, which adds
+delay.</p>
+
+<h3 id="s4-1">4.1 Decoding of the microoperation fields</h3>
+{{fig:F8|Fig. 4.1 — Decoding of microoperation fields: each 3-bit field goes to a 3 × 8 decoder, and each decoder output drives the circuit for one microoperation.|Mano Fig. 7-7 · Ch7 slides, slide 20}}
+<ul>
+<li>F1, F2 and F3 each go to a <b>3 × 8 decoder</b>; output n of decoder F1 is active when F1 = n.</li>
+<li><b>Load AR:</b> F1 = 101 (DRTAR) and F1 = 110 (PCTAR) both load AR, so outputs 5 and 6 are ORed into the load input of AR. Output 5 also drives the
+<b>select</b> of AR's multiplexer: 1 → from DR(0–10), 0 → from PC.</li>
+<li><b>ALU:</b> outputs such as ADD (F1 = 001), DRTAC (F1 = 100) and AND (F2 = 011) select the operation of the arithmetic logic shift unit, and the
+same signals (ORed) load AC. They replace the gate outputs AND, ADD, DR of the basic computer's AC logic (Unit 1, Fig. 11.4).</li>
+<li>So the <b>control signals</b> come from the decoders, the <b>microinstruction format</b> says which bits form each field, and the data move at the
+clock edge through the paths the decoders enable.</li>
+</ul>
+
+<h3 id="s4-2">4.2 Microprogram sequencer</h3>
+<p>The basic parts of a microprogrammed control unit are the <b>control memory</b> and the circuit that selects the next address, the
+<b>microprogram sequencer</b>. Its job: present an address to the control memory so the next microinstruction can be read. Commercial sequencers are ICs
+with an internal register stack (4–8 levels) for nested subroutines.</p>
+{{fig:F9|Fig. 4.2 — Microprogram sequencer: MUX 1 chooses CAR's next value (incremented CAR, AD, SBR or the mapped opcode); MUX 2 tests the status bit chosen by CD; the input logic turns BR and the test result T into S1, S0 and L.|Mano Fig. 7-8 · Ch7 slides, slide 21}}
+<ol>
+<li><b>MUX 1</b> (four 7-bit inputs) loads CAR: 0 = CAR + 1 (incrementer), 1 = AD from the microinstruction, 2 = SBR, 3 = external address from the
+mapping logic.</li>
+<li><b>MUX 2</b> selects the status bit named by CD (1, I, S, Z); its output is the <b>test</b> variable T.</li>
+<li>The <b>input logic</b> takes I1 I0 (the BR field) and T, and produces S1 S0 (select for MUX 1) and L (load SBR, for a call).</li>
+<li>The <b>incrementer</b> is a combinational circuit (half adders), not a counter; its output goes to MUX 1 and to SBR.</li>
+</ol>
+<div class="tbl-wrap"><table class="tbl small center">
+<tr><th>BR</th><th>I1</th><th>I0</th><th>T</th><th>S1</th><th>S0</th><th>L</th><th>Operation</th></tr>
+<tr><td rowspan="2">00</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>JMP, condition false: CAR ← CAR + 1</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>JMP, condition true: CAR ← AD</td></tr>
+<tr><td rowspan="2">01</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>CALL, false: CAR ← CAR + 1</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>CALL, true: CAR ← AD, SBR ← CAR + 1</td></tr>
+<tr><td>10</td><td>1</td><td>0</td><td>×</td><td>1</td><td>0</td><td>0</td><td>RET: CAR ← SBR</td></tr>
+<tr><td>11</td><td>1</td><td>1</td><td>×</td><td>1</td><td>1</td><td>0</td><td>MAP: CAR ← mapped opcode</td></tr>
+</table></div>
+<p class="center"><b>S1 = I1 &nbsp;&nbsp; S0 = I1I0 + I1′T &nbsp;&nbsp; L = I1′I0T</b></p>
+<p>This needs three AND gates, one OR gate and an inverter.</p>
+<div class="box key"><div class="box-t">Key components of the control unit (2024 end-sem)</div>
+<ul>
+<li><b>Control memory</b> (ROM): stores the microprogram.</li>
+<li><b>CAR</b>: address of the current microinstruction. <b>Control data / pipeline register</b>: holds it while the next one is found.</li>
+<li><b>Sequencer</b>: incrementer, MUX 1, MUX 2 (status test), input logic, <b>SBR</b> (or a stack) for return addresses.</li>
+<li><b>Mapping logic</b>: opcode → routine address.</li>
+<li><b>Field decoders</b>: turn F1, F2, F3 into the individual control signals for registers, memory and the ALU.</li>
+</ul>
+<p>Functions: fetch the instruction, decode it (map), compute the effective address, generate the control signals for every microoperation in the
+correct order, test status conditions, and return to fetch.</p></div>

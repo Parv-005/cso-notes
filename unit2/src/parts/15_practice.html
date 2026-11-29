@@ -1,0 +1,101 @@
+<h2 id="s15"><span class="num">15</span>Practice questions (a step harder than the PYQs)</h2>
+<p>Mano Chapter 7 and 8 problems and one GTU question from the Darshan slides. Try each one first.</p>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P1 · Mano 7-7, 7-11</span><span class="chip warn">3 marks</span></div>
+<div class="pyq-q"><p>(a) Using the mapping of Fig. 2.2, give the first microinstruction address for opcodes 0010, 1011, 1111. (b) Give the 9-bit microoperation field for:
+AC ← AC + 1, DR ← DR + 1; PC ← PC + 1, DR ← M[AR]; DR ← AC, AC ← DR.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) 0 0010 00 = 8; 0 1011 00 = 44; 0 1111 00 = 60.</p>
+<p>(b) INCAC (F1 011) + INCDR (F2 110) → <b>011 110 000</b>. READ (F2 100) + INCPC (F3 101) → <b>000 100 101</b>. DRTAC (F1 100) + ACTDR (F2 101) →
+<b>100 101 000</b>.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P2 · Mano 7-14</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>What does this routine do? Convert it to binary.</p>
+<pre>ORG 40
+NOP  S  JMP  FETCH
+NOP  Z  JMP  FETCH
+NOP  I  CALL INDRCT
+ARTPC U JMP  FETCH</pre></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>If AC is negative (S = 1) or zero (Z = 1), nothing happens (back to fetch); otherwise PC ← EA. So it is <b>branch if AC is positive and non-zero</b>
+(BPNZ; opcode 1010, since 40 = 0 1010 00).</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Address</th><th>F1</th><th>F2</th><th>F3</th><th>CD</th><th>BR</th><th>AD</th></tr>
+<tr><td>0101000</td><td>000</td><td>000</td><td>000</td><td>10</td><td>00</td><td>1000000</td></tr>
+<tr><td>0101001</td><td>000</td><td>000</td><td>000</td><td>11</td><td>00</td><td>1000000</td></tr>
+<tr><td>0101010</td><td>000</td><td>000</td><td>000</td><td>01</td><td>01</td><td>1000011</td></tr>
+<tr><td>0101011</td><td>000</td><td>000</td><td>110</td><td>00</td><td>00</td><td>1000000</td></tr>
+</table></div>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P3 · Mano 7-6</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>The control memory of Fig. 2.1 has 4096 words of 24 bits. How many bits are in CAR? In each of the four MUX inputs? How many multiplexers, and of
+what size?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>4096 = 2<sup>12</sup> → CAR has 12 bits; each input is 12 bits; 12 multiplexers of size 4 × 1 (one per bit, four sources).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P4 · Mano 8-3</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>Give the control words for: R1 ← R2 + R3; R4 ← R4′; R5 ← R5 − 1; R6 ← shl R1; R7 ← Input.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<pre>R1 ← R2 + R3     010 011 001 00010
+R4 ← R4′         100 000 100 01110
+R5 ← R5 − 1      101 000 101 00110
+R6 ← shl R1      001 000 110 11000
+R7 ← Input       000 000 111 00000</pre>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P5 · Mano 8-5, 8-15</span><span class="chip warn">2 marks</span></div>
+<div class="pyq-q"><p>(a) SP = 000000 in the 64-word stack of Fig. 6.1. How many items are there? (b) A one-word relative-mode branch is at address 750 and must branch to
+500. What is the address field (in decimal)?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>(a) Either 0 (EMTY = 1) or 64 (FULL = 1): the flags tell which. (b) PC = 751 after fetch: 500 − 751 = <b>−251</b> (stored in 2's complement).</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">P6 · GTU (Darshan slides)</span><span class="chip warn">5 marks</span></div>
+<div class="pyq-q"><p>Write programs for X = [A * (B + C) − D] / (E + F * G) using (i) three-address, (ii) one-address, (iii) zero-address instructions.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Three-address</th><th>One-address</th><th>Zero-address</th></tr>
+<tr><td><pre style="margin:0">ADD R1, B, C
+MUL R1, A, R1
+SUB R1, R1, D
+MUL R2, F, G
+ADD R2, E, R2
+DIV X, R1, R2</pre></td>
+<td><pre style="margin:0">LOAD B
+ADD C
+MUL A
+SUB D
+STORE T1
+LOAD F
+MUL G
+ADD E
+STORE T2
+LOAD T1
+DIV T2
+STORE X</pre></td>
+<td><pre style="margin:0">PUSH A
+PUSH B
+PUSH C
+ADD
+MUL
+PUSH D
+SUB
+PUSH E
+PUSH F
+PUSH G
+MUL
+ADD
+DIV
+POP X</pre></td></tr>
+</table></div>
+<p>The zero-address program is the RPN A B C + * D − E F G * + / with PUSH for operands.</p>
+</div></details></div>
