@@ -398,7 +398,7 @@ answer template for every kind of Unit-4 question, and every Unit-4 PYQ is solve
 <span class="chip acc">I/O interface · isolated vs memory-mapped</span><span class="chip acc">Strobe · handshaking</span>
 <span class="chip acc">Serial transfer · UART · FIFO</span><span class="chip warn">Programmed / interrupt-initiated I/O</span>
 <span class="chip warn">Types of interrupts</span><span class="chip good">Daisy chain · parallel priority · priority encoder</span>
-<span class="chip good">DMA controller · DMA transfer</span><span class="chip">IOP</span><span class="chip">24 diagrams</span><span class="chip">12 solved PYQ parts</span><span class="chip">Practice + MCQs</span>
+<span class="chip good">DMA controller · DMA transfer</span><span class="chip">IOP</span><span class="chip">24 diagrams</span><span class="chip">15 solved PYQ parts</span><span class="chip">Practice + MCQs</span>
 </div>
 </section>
 
@@ -408,12 +408,12 @@ answer template for every kind of Unit-4 question, and every Unit-4 PYQ is solve
 Access (DMA). The class slides also cover the <b>I/O interface</b> and the <b>I/O processor</b>, and the 2026 paper asked about the I/O interface, so both are
 included (sections <a href="#s1">1</a> and <a href="#s9">9</a>).</li>
 <li><b>How Unit 4 is examined.</b> Only in the <b>end-sem</b>, as <b>Q4</b>: three 4–5-mark parts, attempt any two (CO4/CO5). The mid-sems stop at Unit 2.
-Across the four papers there are only six question types:
+Across the five end-sem papers there are only six question types:
 <ol>
-<li><b>Priority interrupt</b>: daisy chain, priority encoder, or “design a priority interrupt system for 3 devices”. <b>Asked in every paper</b> (section <a href="#s7">7</a>).</li>
-<li><b>DMA</b>: the controller, the transfer, BR/BG, timing (2024, 2025, 2026) (section <a href="#s8">8</a>).</li>
-<li><b>Asynchronous data transfer</b>: strobe and handshaking, with timing diagrams (2021, 2024, 2025) (section <a href="#s2">2</a>).</li>
-<li><b>Modes of transfer</b>: programmed I/O vs interrupt-initiated I/O (2024, 2025, 2026) (section <a href="#s5">5</a>).</li>
+<li><b>Priority interrupt</b>: daisy chain, priority encoder, or “design a priority interrupt system for 3 devices”. <b>Asked in 2021, 2024, 2025 and 2026</b> (section <a href="#s7">7</a>).</li>
+<li><b>DMA</b>: the controller, the transfer, BR/BG, timing (2023, 2024, 2025, 2026) (section <a href="#s8">8</a>).</li>
+<li><b>Asynchronous data transfer</b>: strobe and handshaking, with timing diagrams (2021, 2023, 2024, 2025) (section <a href="#s2">2</a>).</li>
+<li><b>Modes of transfer</b>: programmed I/O vs interrupt-initiated I/O (2023, 2024, 2025, 2026) (section <a href="#s5">5</a>).</li>
 <li><b>4 × 4 FIFO buffer</b> circuit (2021) (section <a href="#s4">4</a>).</li>
 <li><b>Need for an I/O interface</b> (2026) (section <a href="#s1">1</a>).</li>
 </ol></li>
@@ -1377,9 +1377,10 @@ Where two questions overlap, the first answer has the theory in full and the lat
 <tr><td>End-sem July 2026 (summer)</td><td>Q4(a) need of I/O interface + DMA in detail · Q4(b) programmed I/O and interrupt-initiated I/O · Q4(c) priority interrupt system, design for 3 devices</td></tr>
 <tr><td>End-sem Nov–Dec 2025</td><td>Q4(a) two ways of asynchronous transfer + programmed vs interrupt-initiated I/O · Q4(b) priority interrupt system, design for 3 devices · Q4(c) complete working of DMA with timing and block diagram; DMA busy</td></tr>
 <tr><td>End-sem Nov–Dec 2024 (ITITC07)</td><td>Q4(a) priority interrupt and priority encoder · Q4(b) DMA transfer and DMA controller with circuit diagram · Q4(c) modes of data transfer + asynchronous transfer</td></tr>
+<tr><td>End-sem Nov–Dec 2023 (ITITC07)</td><td>Q4(a) method of asynchronous data transfer · Q4(b) modes of data transfer · Q4(c) DMA transfer with circuit diagram and DMA controller</td></tr>
 <tr><td>End-sem Dec 2021 (ITITC07)</td><td>Q4(a) strobe control method · Q4(b) 4 × 4 FIFO buffer circuit · Q4(c) daisy-chaining priority</td></tr>
 </table></div>
-<p class="muted small">The mid-sem papers cover only Units 1–2 and have no Unit-4 questions. The 2025 Q4(b) and 2026 Q4(c) are word-for-word the same, so they share one answer.</p>
+<p class="muted small">The mid-sem papers (including Sep 2023) cover only Units 1–2 and have no Unit-4 questions. The 2025 Q4(b) and 2026 Q4(c) are word-for-word the same, and 2023 Q4(c) is the 2024 Q4(b) DMA question reworded, so each pair shares one answer.</p>
 
 <!-- ===================================================================== 14.1 -->
 <h3 id="s14-1">14.1 Asynchronous data transfer</h3>
@@ -1442,6 +1443,32 @@ reliable; a timeout detects a faulty unit.</p>
 <p class="answer-line">Interrupt-initiated I/O is far more efficient because the CPU does useful work instead of busy-waiting on the flag.</p>
 </div></details></div>
 
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q4(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain method of asynchronous data transfer.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Asynchronous transfer:</b> when two units (CPU and an interface, or interface and device) have <b>no common clock</b>, control signals must tell the
+receiver when valid data is on the bus. There are two methods.</p>
+<p><b>1. Strobe control</b> (draw Fig. 2.1 and 2.2): a single control line.</p>
+<ul>
+<li><b>Source-initiated:</b> the source puts data on the bus, then raises the strobe; the destination loads the data on the strobe's falling edge
+(e.g. CPU memory write).</li>
+<li><b>Destination-initiated:</b> the destination raises the strobe to request data; the source puts the data on the bus (e.g. CPU memory read).</li>
+<li>Drawback: no acknowledgement, so the initiator cannot know the transfer succeeded.</li>
+</ul>
+<p><b>2. Handshaking</b> (draw Fig. 2.3: block + timing): two control lines, <i>data valid</i> (source → destination) and <i>data accepted</i>
+(destination → source).</p>
+<ol>
+<li>Source places data on the bus and enables data valid.</li>
+<li>Destination accepts the data and enables data accepted.</li>
+<li>Source disables data valid and invalidates the data.</li>
+<li>Destination disables data accepted; back to the initial state.</li>
+</ol>
+<p>In the destination-initiated form (Fig. 2.4) the destination first raises <i>ready for data</i>. Handshaking lets each unit work at its own speed (the
+slower one sets the rate) and is reliable; a dead unit is caught by a <b>timeout</b>.</p>
+<p class="answer-line">If marks allow, add asynchronous serial transfer: idle line 1, start bit 0, character bits, stop bit(s) 1 (Fig. 3.1).</p>
+</div></details></div>
+
 <!-- ===================================================================== 14.2 -->
 <h3 id="s14-2">14.2 Modes of transfer</h3>
 
@@ -1494,6 +1521,28 @@ the block <b>directly between the device and memory</b>, interrupting the CPU at
 <li><b>Handshaking:</b> two lines, data valid and data accepted. Source places data + data valid ↑ → destination takes it + data accepted ↑ → source data
 valid ↓ → destination data accepted ↓. Draw Fig. 2.3. Each unit works at its own rate; a timeout detects a dead unit.</li>
 </ul>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q4(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain modes of data transfer.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Data to and from peripherals ultimately comes from or goes to memory. It can be transferred in three modes:</p>
+<p><b>1. Programmed I/O</b> (draw Fig. 5.1 and the flowchart Fig. 5.2): each transfer is done by I/O instructions in the program. The CPU repeatedly reads
+the interface status register and checks the flag; when F = 1 it reads the data register and stores the word in memory. Simple and needs the least
+hardware, but the CPU busy-waits: with a 1 µs check and a 100 bytes/s device it checks the flag 10,000 times per byte.</p>
+<p><b>2. Interrupt-initiated I/O:</b> the interface monitors the device and sends an <b>interrupt request</b> when it is ready. The CPU, meanwhile running
+other programs, finishes its current instruction, saves PC on the stack, runs the service routine that does the transfer, and returns. The branch address
+comes from a fixed location (non-vectored) or from the device (vectored interrupt).</p>
+<p><b>3. Direct memory access (DMA):</b> for fast block devices. The CPU gives the DMA controller the starting address and word count; the controller takes
+the buses (BR / BG) and transfers each word <b>directly between the device and memory</b>, interrupting the CPU only when the block is done.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Programmed</th><th>Interrupt-initiated</th><th>DMA</th></tr>
+<tr><td>CPU involvement</td><td>Continuous polling</td><td>Only in the service routine</td><td>Only set-up and final interrupt</td></tr>
+<tr><td>Data path</td><td>Device → CPU → memory</td><td>Device → CPU → memory</td><td>Device → memory</td></tr>
+<tr><td>Speed / efficiency</td><td>Slowest, wastes CPU time</td><td>Better</td><td>Fastest</td></tr>
+<tr><td>Hardware</td><td>Least</td><td>Interrupt logic</td><td>DMA controller</td></tr>
+</table></div>
 </div></details></div>
 
 <!-- ===================================================================== 14.3 -->
@@ -1621,8 +1670,9 @@ restores everything and returns.</li>
 <h3 id="s14-5">14.5 Direct memory access</h3>
 
 <div class="pyq">
-<div class="pyq-h"><span class="chip pur">End-sem 2024 Q4(b)</span><span class="chip warn">4 marks</span></div>
-<div class="pyq-q"><p>Explain Direct Memory Access (DMA) transfer and the role of the DMA controller in computer systems. Illustrate with a simple circuit diagram.</p></div>
+<div class="pyq-h"><span class="chip pur">End-sem 2024 Q4(b)</span><span class="chip pur">End-sem 2023 Q4(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain Direct Memory Access (DMA) transfer and the role of the DMA controller in computer systems. Illustrate with a simple circuit diagram.</p>
+<p class="small"><i>2023 wording:</i> Explain Direct Memory Access Transfer with Circuit Diagram. Explain DMA Controller also.</p></div>
 <details><summary>Show answer</summary><div class="ans">
 <p><b>DMA:</b> for fast devices such as disks, passing every word through the CPU is too slow. In DMA the CPU is removed from the path and a <b>DMA
 controller</b> takes over the buses to transfer data <b>directly between the I/O device and memory</b>.</p>

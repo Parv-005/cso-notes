@@ -6,9 +6,10 @@ Where two questions overlap, the first answer has the theory in full and the lat
 <tr><td>End-sem July 2026 (summer)</td><td>Q4(a) need of I/O interface + DMA in detail · Q4(b) programmed I/O and interrupt-initiated I/O · Q4(c) priority interrupt system, design for 3 devices</td></tr>
 <tr><td>End-sem Nov–Dec 2025</td><td>Q4(a) two ways of asynchronous transfer + programmed vs interrupt-initiated I/O · Q4(b) priority interrupt system, design for 3 devices · Q4(c) complete working of DMA with timing and block diagram; DMA busy</td></tr>
 <tr><td>End-sem Nov–Dec 2024 (ITITC07)</td><td>Q4(a) priority interrupt and priority encoder · Q4(b) DMA transfer and DMA controller with circuit diagram · Q4(c) modes of data transfer + asynchronous transfer</td></tr>
+<tr><td>End-sem Nov–Dec 2023 (ITITC07)</td><td>Q4(a) method of asynchronous data transfer · Q4(b) modes of data transfer · Q4(c) DMA transfer with circuit diagram and DMA controller</td></tr>
 <tr><td>End-sem Dec 2021 (ITITC07)</td><td>Q4(a) strobe control method · Q4(b) 4 × 4 FIFO buffer circuit · Q4(c) daisy-chaining priority</td></tr>
 </table></div>
-<p class="muted small">The mid-sem papers cover only Units 1–2 and have no Unit-4 questions. The 2025 Q4(b) and 2026 Q4(c) are word-for-word the same, so they share one answer.</p>
+<p class="muted small">The mid-sem papers (including Sep 2023) cover only Units 1–2 and have no Unit-4 questions. The 2025 Q4(b) and 2026 Q4(c) are word-for-word the same, and 2023 Q4(c) is the 2024 Q4(b) DMA question reworded, so each pair shares one answer.</p>
 
 <!-- ===================================================================== 14.1 -->
 <h3 id="s14-1">14.1 Asynchronous data transfer</h3>
@@ -69,4 +70,30 @@ reliable; a timeout detects a faulty unit.</p>
 <tr><td>Use</td><td>Small, dedicated, low-speed systems</td><td>General-purpose systems with slow devices</td></tr>
 </table></div>
 <p class="answer-line">Interrupt-initiated I/O is far more efficient because the CPU does useful work instead of busy-waiting on the flag.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q4(a)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain method of asynchronous data transfer.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p><b>Asynchronous transfer:</b> when two units (CPU and an interface, or interface and device) have <b>no common clock</b>, control signals must tell the
+receiver when valid data is on the bus. There are two methods.</p>
+<p><b>1. Strobe control</b> (draw Fig. 2.1 and 2.2): a single control line.</p>
+<ul>
+<li><b>Source-initiated:</b> the source puts data on the bus, then raises the strobe; the destination loads the data on the strobe's falling edge
+(e.g. CPU memory write).</li>
+<li><b>Destination-initiated:</b> the destination raises the strobe to request data; the source puts the data on the bus (e.g. CPU memory read).</li>
+<li>Drawback: no acknowledgement, so the initiator cannot know the transfer succeeded.</li>
+</ul>
+<p><b>2. Handshaking</b> (draw Fig. 2.3: block + timing): two control lines, <i>data valid</i> (source → destination) and <i>data accepted</i>
+(destination → source).</p>
+<ol>
+<li>Source places data on the bus and enables data valid.</li>
+<li>Destination accepts the data and enables data accepted.</li>
+<li>Source disables data valid and invalidates the data.</li>
+<li>Destination disables data accepted; back to the initial state.</li>
+</ol>
+<p>In the destination-initiated form (Fig. 2.4) the destination first raises <i>ready for data</i>. Handshaking lets each unit work at its own speed (the
+slower one sets the rate) and is reliable; a dead unit is caught by a <b>timeout</b>.</p>
+<p class="answer-line">If marks allow, add asynchronous serial transfer: idle line 1, start bit 0, character bits, stop bit(s) 1 (Fig. 3.1).</p>
 </div></details></div>

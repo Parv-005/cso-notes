@@ -47,6 +47,22 @@ carry 0 → c5c4c3c2 = 1101, c6 = 0.</p>
 <p class="answer-line">Product c6…c0 = 0110111 = 55 = 11 × 5 ✓.</p>
 </div></details></div>
 
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q3(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain 3-bit array multipliers circuit for binary numbers of 4 bits.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>This is the 2024 Q3(b) question in other words (a 3-bit multiplier times a 4-bit multiplicand). Write that answer: definition, j × k = 12 AND gates,
+(j − 1) = 2 four-bit adders, j + k = 7 product bits, Fig. 5.2, and the three working steps. Use a different example to show you can apply it:</p>
+<p><b>Example:</b> multiplicand b = <b>1101</b> (13), multiplier a = <b>011</b> (3).</p>
+<ol>
+<li>Row a0 = 1 → 1101. <b>c0 = 1</b>.</li>
+<li>Adder 1: augend = 0 a0b3 a0b2 a0b1 = 0110; addend = row a1 = 1 → 1101. Sum = 0110 + 1101 = <b>1</b> 0011 → <b>c1 = 1</b>; it passes carry 1 and sum bits
+001 → 1001.</li>
+<li>Adder 2: augend = 1001; addend = row a2 = 0 → 0000. Sum = 1001, carry 0 → <b>c5 c4 c3 c2 = 1001</b>, <b>c6 = 0</b>.</li>
+</ol>
+<p class="answer-line">Product c6…c0 = 0100111 = 39 = 13 × 3 ✓.</p>
+</div></details></div>
+
 <!-- ===================================================================== 14.3 -->
 <h3 id="s14-3">14.3 Division algorithms</h3>
 
@@ -97,4 +113,33 @@ SC = 5. Expected 26 ÷ 5 = 5 remainder 1.</p>
 <tr class="hl"><td></td><td class="l">Result</td><td></td><td>R = 00001</td><td>Q = 00101</td><td></td></tr>
 </table></div>
 <p class="answer-line">Quotient = 101 (5), remainder = 1. Check: 5 × 5 + 1 = 26 = 11010 ✓.</p>
+</div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q3(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain division algorithm using flowchart.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Signed-magnitude division follows long-hand division, but the partial remainder is shifted <b>left</b>, the divisor is subtracted by adding its 2's
+complement, and the end carry E shows which number was larger. Hardware: dividend in <b>AQ</b>, divisor in <b>B</b>, carry flip-flop E, sequence counter SC
+(same registers as multiplication, Fig. 3.1).</p>
+<p><b>Flowchart</b> (draw Fig. 6.1) explained:</p>
+<ol>
+<li><b>Sign and counter:</b> Qs ← As ⊕ Bs, SC ← n − 1.</li>
+<li><b>Divide-overflow check:</b> EA ← A + B̄ + 1. E = 1 (A ≥ B) → restore, DVF ← 1, stop: the quotient would not fit (this also catches B = 0).
+E = 0 → restore EA ← A + B, DVF ← 0, continue.</li>
+<li><b>Loop:</b> shl EAQ. If E = 1 the remainder is surely ≥ B: A ← A + B̄ + 1 and Q<sub>n</sub> ← 1. If E = 0: EA ← A + B̄ + 1; then E = 1 →
+Q<sub>n</sub> ← 1, E = 0 → restore EA ← A + B (Q<sub>n</sub> stays 0).</li>
+<li>SC ← SC − 1; repeat while SC ≠ 0. <b>Quotient in Q, remainder in A.</b></li>
+</ol>
+<p><b>Example</b> (4-bit, magnitudes): 1011 ÷ 0011 (11 ÷ 3). B̄ + 1 = 1101; A = 0000 &lt; B, so no overflow.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Step</th><th class="l">Operation</th><th>E</th><th>A</th><th>Q</th></tr>
+<tr><td></td><td class="l">Initial</td><td></td><td>0000</td><td>1011</td></tr>
+<tr><td>1</td><td class="l">shl → 0001 0110; A + 1101 = 1110, E = 0 → restore, Q<sub>n</sub> = 0</td><td>0</td><td>0001</td><td>0110</td></tr>
+<tr><td>2</td><td class="l">shl → 0010 1100; A + 1101 = 1111, E = 0 → restore</td><td>0</td><td>0010</td><td>1100</td></tr>
+<tr><td>3</td><td class="l">shl → 0101 1000; A + 1101 = 1 0010, E = 1 → Q<sub>n</sub> = 1</td><td>1</td><td>0010</td><td>1001</td></tr>
+<tr><td>4</td><td class="l">shl → 0101 0010; A + 1101 = 1 0010, E = 1 → Q<sub>n</sub> = 1</td><td>1</td><td>0010</td><td>0011</td></tr>
+<tr class="hl"><td></td><td class="l">Result</td><td></td><td>R = 0010</td><td>Q = 0011</td></tr>
+</table></div>
+<p class="answer-line">Quotient 3, remainder 2 (3 × 3 + 2 = 11 ✓). Mention the comparison and non-restoring methods in one line each if time allows.</p>
 </div></details></div>

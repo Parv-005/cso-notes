@@ -55,3 +55,21 @@ in the tag, (2) the tag directory size.</p></div>
 <p><b>Tag directory</b> = number of lines × tag bits = 64 × 4 = <b>256 bits = 32 bytes</b>.</p>
 <p class="answer-line">(1) 4 tag bits · (2) tag directory = 256 bits (32 bytes). If one valid bit per line is included, 64 × 5 = 320 bits.</p>
 </div></details></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q5(c)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>A two-way set-associative cache memory unit with a capacity of 16 KB is built using a block size of 8 words. The word length is 32 bits. The physical
+address space is 4 GB. The number of bits in the TAG, SET fields are?</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Assume byte-addressable memory (word = 32 bits = 4 bytes).</p>
+<ol>
+<li><b>Address bits:</b> 4 GB = 2<sup>32</sup> bytes → <b>32 bits</b>.</li>
+<li><b>Block size</b> = 8 words × 4 bytes = 32 bytes = 2<sup>5</sup> → <b>offset (word) field = 5 bits</b>.</li>
+<li><b>Cache lines</b> = 16 KB ÷ 32 B = 2<sup>14</sup> ÷ 2<sup>5</sup> = <b>512 lines</b>.</li>
+<li><b>Sets</b> = 512 ÷ 2 = <b>256</b> → <b>SET field = log<sub>2</sub>256 = 8 bits</b>.</li>
+<li><b>TAG</b> = 32 − 8 − 5 = <b>19 bits</b>.</li>
+</ol>
+<pre>| TAG 19 | SET 8 | OFFSET 5 |   = 32 bits</pre>
+<p class="answer-line">TAG = 19 bits, SET = 8 bits. (If the memory is word-addressable instead: 2<sup>30</sup> words → 30-bit address, offset 3 bits, SET still 8,
+TAG still 19. The answer is the same either way.)</p>
+</div></details></div>

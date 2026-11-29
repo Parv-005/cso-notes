@@ -52,6 +52,28 @@ valid ↓ → destination data accepted ↓. Draw Fig. 2.3. Each unit works at i
 </ul>
 </div></details></div>
 
+<div class="pyq">
+<div class="pyq-h"><span class="chip pur">End-sem 2023 Q4(b)</span><span class="chip warn">4 marks</span></div>
+<div class="pyq-q"><p>Explain modes of data transfer.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Data to and from peripherals ultimately comes from or goes to memory. It can be transferred in three modes:</p>
+<p><b>1. Programmed I/O</b> (draw Fig. 5.1 and the flowchart Fig. 5.2): each transfer is done by I/O instructions in the program. The CPU repeatedly reads
+the interface status register and checks the flag; when F = 1 it reads the data register and stores the word in memory. Simple and needs the least
+hardware, but the CPU busy-waits: with a 1 µs check and a 100 bytes/s device it checks the flag 10,000 times per byte.</p>
+<p><b>2. Interrupt-initiated I/O:</b> the interface monitors the device and sends an <b>interrupt request</b> when it is ready. The CPU, meanwhile running
+other programs, finishes its current instruction, saves PC on the stack, runs the service routine that does the transfer, and returns. The branch address
+comes from a fixed location (non-vectored) or from the device (vectored interrupt).</p>
+<p><b>3. Direct memory access (DMA):</b> for fast block devices. The CPU gives the DMA controller the starting address and word count; the controller takes
+the buses (BR / BG) and transfers each word <b>directly between the device and memory</b>, interrupting the CPU only when the block is done.</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th></th><th>Programmed</th><th>Interrupt-initiated</th><th>DMA</th></tr>
+<tr><td>CPU involvement</td><td>Continuous polling</td><td>Only in the service routine</td><td>Only set-up and final interrupt</td></tr>
+<tr><td>Data path</td><td>Device → CPU → memory</td><td>Device → CPU → memory</td><td>Device → memory</td></tr>
+<tr><td>Speed / efficiency</td><td>Slowest, wastes CPU time</td><td>Better</td><td>Fastest</td></tr>
+<tr><td>Hardware</td><td>Least</td><td>Interrupt logic</td><td>DMA controller</td></tr>
+</table></div>
+</div></details></div>
+
 <!-- ===================================================================== 14.3 -->
 <h3 id="s14-3">14.3 FIFO buffer</h3>
 
