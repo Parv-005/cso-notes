@@ -374,3 +374,6 @@ table.pr td.hit{color:var(--good)}
 .fx-hl{fill:var(--good-bg);stroke:var(--good)}
 .fx-dash{fill:none;stroke:var(--faint);stroke-dasharray:5 4}
 .ring{fill:none;stroke:var(--ink);stroke-width:1.2}
+
+/* figures repeated inside solved answers */
+.ans .fig-rep{margin:12px auto 16px}

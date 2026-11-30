@@ -366,3 +366,6 @@ pre.calc{display:inline-block;min-width:220px;vertical-align:top}
 .unit-pager .pg-t{font-weight:650;color:var(--accent)}
 @media (max-width:640px){.unit-pager{grid-template-columns:1fr}.unit-pager .pg.empty{display:none}.unit-pager .next,.unit-pager .home{text-align:left}}
 @media print{.unit-pager,.unit-nav{display:none}}
+
+/* figures repeated inside solved answers */
+.ans .fig-rep{margin:12px auto 16px}

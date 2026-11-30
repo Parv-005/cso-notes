@@ -13,6 +13,7 @@ sys.path.insert(0, BASE)
 import figures
 sys.path.insert(0, os.path.dirname(os.path.dirname(BASE)))  # cso-notes/ for units.py
 import units
+import figrefs
 
 UNIT = 4
 
@@ -27,6 +28,7 @@ def fig(arg):
 
 
 def expand(text):
+    text = figrefs.inline(text, UNIT)
     return re.sub(r'\{\{fig:([^}]+)\}\}', lambda m: fig(m.group(1)), text)
 
 
