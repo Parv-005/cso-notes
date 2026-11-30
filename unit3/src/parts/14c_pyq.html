@@ -31,7 +31,7 @@ align dividend (if A ≥ B: shr A, a ← a + 1, so divide overflow cannot occur)
 <details><summary>Show answer</summary><div class="ans">
 <p><b>Fixed point:</b> the binary point is at a fixed position (integer or fraction); negative numbers in 2's complement. <b>Floating point:</b> m × r<sup>e</sup>
 with a signed-magnitude mantissa and biased exponent; the point “floats” with the exponent.</p>
-<p>Write the comparison table of section 7.6 (representation, range, precision, add/subtract, multiply/divide, overflow, hardware, use).</p>
+{{inc:tbl:s7-6}}
 <p><b>Example — fixed point (2's complement, 5 bits):</b> (+6) + (−9) = 00110 + 10111 = 11101 = −3, one microoperation, no alignment. (+12) + (+7) = 01100 +
 00111 = 10011 → carry into sign 1, out 0 → V = 1 → overflow: the fixed range (−16 … +15) is small.</p>
 <p><b>Example — floating point:</b> .5372400×10<sup>2</sup> + .1580000×10<sup>−1</sup> needs alignment (second mantissa shifted right 3 places) → .5373980×10<sup>2</sup>.
@@ -48,7 +48,8 @@ normalization and more complex hardware.</p>
 <div class="pyq-h"><span class="chip pur">End-sem 2021 Q3(a)</span><span class="chip warn">4 marks</span></div>
 <div class="pyq-q"><p>Draw the flowchart for addition and subtraction with signed-magnitude data. Also show the hardware required.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p><b>Rule</b> (or write Table 10-1): for addition, if the signs are alike add the magnitudes; if they differ subtract the smaller from the larger and give the
+{{inc:tbl:s2-1}}
+<p><b>Rule:</b> for addition, if the signs are alike add the magnitudes; if they differ subtract the smaller from the larger and give the
 result the sign of the larger. For subtraction, change the sign of B and add. If A = B the result is +0.</p>
 <p><b>Hardware</b> (draw Fig. 2.1): registers A and B with sign flip-flops As and Bs; a complementer controlled by M (M = 0 passes B, M = 1 gives B̄; M also drives
 the input carry, so the adder gives A + B̄ + 1 = A − B); a parallel adder whose sum goes to A and carry to E; AVF records add overflow.</p>
@@ -70,7 +71,9 @@ the input carry, so the adder gives A + B̄ + 1 = A − B); a parallel adder who
 <div class="pyq-q"><p>Draw and explain the BCD adder and subtractor.</p></div>
 <details><summary>Show answer</summary><div class="ans">
 <p><b>BCD adder.</b> Two BCD digits and a carry are added in a 4-bit binary adder, giving K Z8 Z4 Z2 Z1 in the range 0–19. Sums above 9 are not valid BCD and
-must be corrected by adding 0110. From the table (write the rows 9–19 of section 8.1) the correction/carry condition is</p>
+must be corrected by adding 0110 (Mano Table 10-4):</p>
+{{bcdtable}}
+<p>From the table, the correction/carry condition is</p>
 <p class="center"><b>C = K + Z8·Z4 + Z8·Z2</b></p>
 <p>A second 4-bit adder adds 0 C C 0 to Z8 Z4 Z2 Z1 to give S8 S4 S2 S1; C is the decimal output carry. Draw Fig. 8.1. Example: 97 + 99 →
 1 0011 0000 → add 0110 0110 → 1 1001 0110 = 196.</p>

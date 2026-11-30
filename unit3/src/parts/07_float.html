@@ -66,7 +66,7 @@ complement and change the sign.</li>
 <ul>
 <li>Either operand 0 → <code>AC ← 0</code>.</li>
 <li>Exponents: <code>a ← q</code>, <code>a ← a + b</code>, <code>a ← a − bias</code> (the bias was counted twice).</li>
-<li>Mantissas: fixed-point shift-add multiplication (section 3).</li>
+<li>Mantissas: fixed-point shift-add multiplication.</li>
 <li>Normalize: two normalized fractions give a product ≥ 0.25, so <b>at most one left shift</b>: if A1 = 0, <code>shl AQ, a ← a − 1</code>. The mantissa can never overflow.</li>
 </ul>
 <p><b>Division — five parts:</b> (1) check for zeros, (2) initialize registers and evaluate the sign, (3) align the dividend, (4) subtract the exponents,
@@ -77,7 +77,7 @@ complement and change the sign.</li>
 <li><code>Qs ← As ⊕ Bs, Q ← 0, SC ← n − 1</code>.</li>
 <li><b>Align the dividend:</b> if A ≥ B, shift A right and increment its exponent so that A &lt; B — so <b>divide overflow can never occur</b> in floating point.</li>
 <li>Exponents: <code>a ← a + b̄ + 1</code> (a − b), then <code>a ← a + bias</code> (bias cancelled), <code>q ← a</code>.</li>
-<li>Mantissas: fixed-point restoring division (section 6). Quotient in QR.</li>
+<li>Mantissas: fixed-point restoring division. Quotient in QR.</li>
 </ul>
 
 <h3 id="s7-6">7.6 Fixed point vs floating point arithmetic</h3>

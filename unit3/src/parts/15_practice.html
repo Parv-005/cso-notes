@@ -84,15 +84,23 @@ Name each step of the floating-point algorithm you use.</p></div>
 <div class="pyq-h"><span class="chip pur">P6 · GTU</span><span class="chip warn">4 marks</span></div>
 <div class="pyq-q"><p>Develop an algorithm for multiplication of two binary numbers which are stored in floating-point representation.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>This is section 7.5: the four parts (check zeros → add exponents and subtract bias → multiply mantissas by shift-add → normalize with at most one left shift),
-Fig. 7.3, and the register configuration Fig. 7.1. Add the P5 numbers as the example.</p>
+<p>Registers (Fig. 7.1): BR = (Bs, B, b), AC = (As, A, a), QR = (Qs, Q, q), each with a sign, a signed-magnitude mantissa and a biased exponent.
+The multiplicand is in BR and the multiplier in QR; the double-length product is formed in AQ and its exponent in a.
+The algorithm has four parts (flowchart Fig. 7.3):</p>
+{{inc:ul:s7-5:1}}
+<p><b>Example</b> (bias 64): (0.1100 × 2<sup>3</sup>) × (0.1010 × 2<sup>−1</sup>). Stored b = 67, q = 63; a ← 63 + 67 − 64 = 66; mantissas 0.1100 × 0.1010 =
+0.01111000; A1 = 0 → shl AQ, a ← 65 → <b>0.1111 × 2<sup>1</sup></b> = 1.875.</p>
 </div></details></div>
 
 <div class="pyq">
 <div class="pyq-h"><span class="chip pur">P7 · GTU</span><span class="chip warn">4 marks</span></div>
 <div class="pyq-q"><p>Draw the flowchart of the hardware multiplication algorithm and explain it. Multiply 23 × 19 with it.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Section 3: hardware Fig. 3.1, flowchart Fig. 3.2, the four steps, and the register table of 3.3 (product AQ = 0110110101 = 437).</p>
+<p>Hardware (Fig. 3.1): B = multiplicand, Q = multiplier, A = high half of the product, E = carry, sign flip-flops As, Bs, Qs, counter SC. Flowchart
+Fig. 3.2:</p>
+{{inc:ol:s3-2}}
+<p><b>23 × 19</b> (5-bit magnitudes):</p>
+{{inc:tbl:s3-3}}
 </div></details></div>
 
 <div class="pyq">

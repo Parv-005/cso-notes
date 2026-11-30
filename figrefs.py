@@ -8,6 +8,10 @@ For each <div class="ans"> block, every figure number mentioned in the text (“
 is looked up in the figure captions of that unit's parts/*.html and the figure is inserted near the mention:
 inside the same list item (before </li>), otherwise right after the top-level paragraph / list / table / box that contains it.
 Each figure is inserted at most once per answer, and not at all if the answer already contains it.
+
+Before that, {{inc:KIND:SECTION[:N]}} placeholders (used inside answers so that they are complete on their own) are replaced by a copy of
+the N-th (default 1st) element of that kind inside the section with id SECTION of the same unit:
+KIND = tbl (<div class="tbl-wrap">), box (<div class="box ...">), pre, ol, ul, p.
 """
 import html as _html
 import importlib.util
@@ -146,7 +150,39 @@ def _answer(body, home, missing):
     return re.sub(r'\x01(\d+)\x01', lambda m: ph[int(m.group(1))], res)
 
 
+_START = {'tbl': r'<div class="tbl-wrap"', 'box': r'<div class="box[ "]', 'pre': r'<pre[ >]',
+          'ol': r'<ol[ >]', 'ul': r'<ul[ >]', 'p': r'<p[ >]'}
+
+
+def _element(text, start):
+    """The balanced element that starts at text[start] (its tag name is read from there)."""
+    tag = re.match(r'<([a-z0-9]+)', text[start:]).group(1)
+    depth, pos = 0, start
+    for m in re.compile(rf'<(/?){tag}[\s>]').finditer(text, start):
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            return text[start:text.index('>', m.start()) + 1]
+    raise ValueError('unbalanced <%s> at %d' % (tag, start))
+
+
+def includes(text):
+    def one(m):
+        kind, sec, n = m.group(1), m.group(2), int(m.group(3) or 1)
+        h = re.search(rf'<h([23]) id="{re.escape(sec)}"', text)
+        if not h:
+            raise SystemExit(f'figrefs: no section {sec} for {m.group(0)}')
+        end = re.compile(r'<h[23] id=' if h.group(1) == '3' else r'<h2 id=').search(text, h.end())
+        body_end = end.start() if end else len(text)
+        starts = [s.start() for s in re.finditer(_START[kind], text[:body_end])
+                  if s.start() > h.end()]
+        if len(starts) < n:
+            raise SystemExit(f'figrefs: {m.group(0)}: section {sec} has only {len(starts)} {kind}')
+        return _element(text, starts[n - 1])
+    return re.sub(r'\{\{inc:(tbl|box|pre|ol|ul|p):([\w-]+)(?::(\d+))?\}\}', one, text)
+
+
 def inline(text, home):
+    text = includes(text)
     missing = []
     text = re.sub(r'(<div class="ans">)(.*?)(</div></details>)',
                   lambda m: m.group(1) + _answer(m.group(2), home, missing) + m.group(3), text, flags=re.S)

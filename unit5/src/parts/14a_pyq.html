@@ -49,7 +49,14 @@ nearly the speed of the fast memory at nearly the cost of the cheap one. (Typica
 memory access time of 1000 ns, and a hit ratio of 0.9. Calculate the average access time.</p></div>
 <details><summary>Show answer</summary><div class="ans">
 <p><b>Cache memory</b> is a small, fast memory between the CPU and main memory holding the most frequently used instructions and data. It works because of
-locality of reference (temporal and spatial). <b>Benefits:</b> write the five points of the 2026 answer.</p>
+locality of reference (temporal and spatial). <b>Benefits:</b></p>
+<ol>
+<li>Reduces the average access time: T<sub>e</sub> = T<sub>c</sub> + (1 − h)T<sub>m</sub>.</li>
+<li>Bridges the speed gap between the fast CPU and slow main memory, so the CPU waits less.</li>
+<li>Cost-effective: a small amount of expensive fast memory gives most of the speed-up.</li>
+<li>Reduces traffic on the memory bus, leaving it free for DMA and I/O.</li>
+<li>Transparent: done in hardware; programs need no change.</li>
+</ol>
 <p><b>Hit ratio:</b> when the CPU finds the referenced word in the cache it is a <b>hit</b>; otherwise a <b>miss</b>. Hit ratio
 <b>h = hits ÷ (hits + misses)</b>, measured by running typical programs; values of 0.9 and above are common.</p>
 <p><b>Average access time.</b> Given T<sub>c</sub> = 100 ns, T<sub>m</sub> = 1000 ns, h = 0.9. The cache is checked first; main memory is accessed only on a miss:</p>
@@ -62,8 +69,14 @@ h·T<sub>c</sub> + (1 − h)T<sub>m</sub> = 90 + 100 = 190 ns; Mano's answer for
 <div class="pyq-h"><span class="chip pur">End-sem 2024 Q5(b)</span><span class="chip warn">4 marks</span><span class="chip bad">2nd half out of scope</span></div>
 <div class="pyq-q"><p>Explain memory hierarchy and its importance in computer systems. How does memory management optimize the use of this hierarchy?</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p><b>Memory hierarchy and importance:</b> write the definition, Fig. 1.1 (or the pyramid), and the “need” paragraph of the 2026 answer: it gives near-cache
-speed at near-disk cost by exploiting locality of reference, and it lets large programs and multiprogramming run with a small fast memory.</p>
+<p><b>Memory hierarchy:</b> the arrangement of all storage devices of a computer, from slow, large, cheap auxiliary memory, through main memory, to small,
+very fast cache next to the CPU. Goal: the <b>highest possible average access speed at the lowest total cost</b>. Draw <b>Fig. 1.1</b> (tapes and disks →
+I/O processor → main memory ↔ cache ↔ CPU) or the pyramid <b>Fig. 1.2</b> (registers, cache, main memory, disk, tape; speed and cost per bit increase upward,
+capacity downward).</p>
+<p><b>Need:</b> as capacity increases, cost per bit falls but access time rises; no single technology is fast, large and cheap. Since programs use only a small
+part of their code and data at a time (<b>locality of reference</b>), a small fast memory for the active part plus a large cheap memory for the rest gives
+nearly the speed of the fast memory at nearly the cost of the cheap one.</p>
+<p><b>Importance:</b> it gives near-cache speed at near-disk cost, and it lets large programs and multiprogramming run with a small fast memory.</p>
 <p><b>How memory management optimizes it</b> <span class="chip bad">beyond slide 25</span> (answer from in-scope material only):</p>
 <ul>
 <li>The <b>memory management system</b> is the part of the OS that supervises the flow of information between auxiliary and main memory. It keeps in main
@@ -73,5 +86,5 @@ used only for active pages.</li>
 <li>A <b>page-replacement policy</b> (LRU, FIFO) removes the page least likely to be used soon, keeping the hit rate of main memory high.</li>
 <li>Multiprogramming: while one program waits for a page from disk, another runs, so the CPU and the I/O processor are both kept busy.</li>
 </ul>
-<p class="muted small">The slides' detailed treatment (segmentation, segmented paging, protection) starts at slide 26 and is not covered in these notes.</p>
+<p class="muted small">The slides' detailed treatment (segmentation, segmented paging, protection) starts at slide 26, outside the syllabus scope.</p>
 </div></details></div>

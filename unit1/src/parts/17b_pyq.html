@@ -29,7 +29,10 @@ Subtract (M = 1):   1100 + 0010 + 1      = 0 1111   → S = 1111, C4 = 0   (12 �
 <p>Arithmetic microoperations: add (R3 ← R1 + R2), subtract (R3 ← R1 + R2′ + 1), increment, decrement, 1's and 2's complement. They are all done by one
 <b>arithmetic circuit</b>: a 4-bit parallel adder whose second input Y is chosen by a 4 × 1 multiplexer per bit (draw <b>Fig. 3.4</b>). The output is
 <b>D = A + Y + C<sub>in</sub></b>, where S1 S0 select Y = B, B′, 0 or 1111:</p>
-<p>00: A + B (C<sub>in</sub> = 0) or A + B + 1; 01: A + B′ or A + B′ + 1 = A − B; 10: A or A + 1; 11: A − 1 or A. (Write the 8-row table of section 3.4.)</p>
+<p>Function table of the arithmetic circuit:</p>
+{{inc:tbl:s3-4}}
+<p>Y = 1111 is −1 in 2's complement, so A + 1111 = A − 1; A + B′ + 1 = A − B. Example A = 0101, B = 0011, S1S0C<sub>in</sub> = 011: 0101 + 1100 + 1 =
+1 0010 → D = 0010 (5 − 3 = 2).</p>
 </div></details></div>
 
 <div class="pyq">
@@ -78,8 +81,11 @@ every stage; C1 from stage 0 is the carry into stage 1.</p>
 <div class="pyq-h"><span class="chip acc">Mid-sem 2023 Q1b</span><span class="chip warn">2.5 marks</span></div>
 <div class="pyq-q"><p>Differentiate between logical shift and arithmetic shift.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Write the table of section <a href="#s5-2">5.2</a> (data type, serial input, sign bit, meaning, overflow) with the example: R = 1010 0110 → shr = 0101
-0011, ashr = 1101 0011 (sign kept). ashl overflows when R<sub>n−1</sub> ⊕ R<sub>n−2</sub> = 1. Draw the logical and arithmetic panels of Fig. 5.1.</p>
+<p>A <b>logical shift</b> transfers 0 through the serial input; an <b>arithmetic shift</b> treats the register as a signed 2's complement number,
+so the sign bit must not change (shift left = × 2, shift right = ÷ 2).</p>
+{{inc:tbl:s5-2}}
+<p>In ashr the sign bit is copied into the vacated position; ashl overflows when R<sub>n−1</sub> ⊕ R<sub>n−2</sub> = 1 (the sign would change).
+Draw the logical and arithmetic panels of Fig. 5.1.</p>
 </div></details></div>
 
 <div class="pyq">
@@ -128,8 +134,14 @@ ashl / ashr for shifts. Examples: <code>T1: R3 ← R1 + R2</code>, <code>R1 ← 
 <div class="pyq-q"><p>What do you mean by microoperations? A register contains an initial value R = 10101. What will be the value of R after performing (i) logical shift
 left (ii) logical shift right (iii) circular shift left (iv) circular shift right?</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p><b>Microoperations:</b> definition and the four types with one RTL example each (as in the mid-sem answer of 17.1), plus Fig. 5.1 for the
-shifts.</p>
+<p><b>Microoperation:</b> an elementary operation performed on the data stored in registers, completed in one clock pulse. Four types:</p>
+<ol>
+<li><b>Register transfer</b>: copy without change, <code>R2 ← R1</code>.</li>
+<li><b>Arithmetic</b>: add, subtract, increment, decrement, <code>R3 ← R1 + R2</code>, <code>R3 ← R1 + R2′ + 1</code>.</li>
+<li><b>Logic</b>: bit-wise AND, OR, XOR, complement, <code>R1 ← R1 ⊕ R2</code>.</li>
+<li><b>Shift</b>: logical, circular, arithmetic, <code>R1 ← shl R1</code>, <code>R1 ← cir R1</code>, <code>R1 ← ashr R1</code>.</li>
+</ol>
+<p>The shifts are shown in Fig. 5.1: a logical shift brings in 0; a circular shift brings in the bit that falls out of the other end.</p>
 <p>Taking each operation <b>on the initial value</b> R = 10101 (5 bits):</p>
 <div class="tbl-wrap"><table class="tbl reg small">
 <tr><th class="l">Operation</th><th>Result</th><th class="l">Explanation</th></tr>
@@ -148,8 +160,9 @@ shifts.</p>
 <p>The ALSU is a combinational circuit that performs arithmetic, logic and shift microoperations on registers A and B in one clock pulse; the result
 goes into a destination register. With S2 S1 S0 we can choose 2<sup>3</sup> = 8 operations. <b>Choice:</b> S2 = 0 arithmetic, S2 = 1 logic or shift; S1 S0
 picks the operation within each group.</p>
-<p><b>Function table</b> (microoperation control): write the 8-row table of section <a href="#s5-5">5.5</a>: add, subtract, increment, decrement, AND,
-OR, shr, shl.</p>
+<p><b>Function table</b> (microoperation control):</p>
+{{inc:tbl:s5-5}}
+<p>C<sub>in</sub> = 1 exactly for S1 S0 = 01 and 10 in the arithmetic half, so C<sub>in</sub> = S1 ⊕ S0 (one XOR gate).</p>
 <p><b>Logic design of stage i</b> (draw <b>Fig. 5.4</b>):</p>
 <ol>
 <li><b>Arithmetic part:</b> a 4 × 1 Y-MUX (select S1 S0) gives Y<sub>i</sub> = B<sub>i</sub>, B<sub>i</sub>′, 0, 1. A full adder computes
@@ -171,7 +184,8 @@ operations?</p></div>
 <p>The ALSU is one common combinational unit for arithmetic, logic and shift microoperations; its result is loaded into a register in one clock pulse.
 Draw <b>Fig. 5.3</b>: stage i has the arithmetic stage (output D<sub>i</sub>, carry chain C<sub>i</sub> → C<sub>i+1</sub>), the logic stage
 (output E<sub>i</sub>), and a 4 × 1 MUX with inputs D<sub>i</sub>, E<sub>i</sub>, A<sub>i+1</sub> (shr) and A<sub>i−1</sub> (shl). S3 S2 select which;
-S1 S0 and C<sub>in</sub> select the operation in the arithmetic or logic stage. 14 operations (table of section 5.4).</p>
+S1 S0 and C<sub>in</sub> select the operation in the arithmetic or logic stage. It gives 14 operations:</p>
+{{inc:tbl:s5-4}}
 <p><b>Shift vs arithmetic:</b> arithmetic outputs come from full adders and depend on A, B and the carry from lower bits; a shift output is simply the
 neighbouring bit A<sub>i±1</sub> passed through the MUX, with no addition, no B and no carry.</p>
 </div></details></div>

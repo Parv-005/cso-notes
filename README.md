@@ -20,4 +20,4 @@ cd unit4/src && python3 build.py ../index.html    # rebuild one unit
 
 Adding a unit: write `unitN/src/`, set `ready=True` for it in `units.py`, run `python3 build_all.py`, commit and push.
 
-Inside solved answers, any mention of “Fig. X.Y” (or “Unit N, Fig. X.Y”) automatically gets that figure inserted next to it at build time (`figrefs.py`), so the answers are complete on their own.
+Inside solved answers, any mention of “Fig. X.Y” (or “Unit N, Fig. X.Y”) automatically gets that figure inserted next to it at build time (`figrefs.py`), so the answers are complete on their own. Answers never say “write the table of section X”: they use `{{inc:tbl|box|pre|ol|ul|p:SECTION[:N]}}`, which copies the N-th such element of that section into the answer at build time.

@@ -23,8 +23,19 @@ Better hit ratio than direct, cheaper than associative.</p>
 <div class="pyq-h"><span class="chip pur">End-sem 2025 Q5(b)</span><span class="chip pur">End-sem 2026 (summer) Q5(c)</span><span class="chip warn">5 marks</span></div>
 <div class="pyq-q"><p>Differentiate between associative, direct, and set-associative cache mapping techniques. Explain with necessary diagrams.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Both papers ask exactly this. Write the three explanations of the 2021 answer above (with Figs. 6.1, 6.3 and 6.5, and the address formats of Fig. 6.6),
-then the comparison:</p>
+<p><b>Mapping</b> decides where a main-memory word can be placed in the cache and how it is found. Example: main memory 32K × 12 (15-bit address),
+cache 512 × 12. Address formats of the three methods: Fig. 6.6.</p>
+<p><b>1. Associative mapping</b> (draw Fig. 6.1): the cache is an associative memory storing <b>address and data</b>. The 15-bit CPU address is placed in the
+argument register and compared with all stored addresses in parallel. Match → data to CPU; no match → read main memory and store the (address, data) pair,
+replacing one by FIFO if full. Any word can go anywhere: most flexible, but expensive.</p>
+<p><b>2. Direct mapping</b> (draw Figs. 6.2, 6.3): the address is split into <b>tag (6 bits)</b> and <b>index (9 bits)</b>. The index addresses the cache
+(a RAM); each cache word holds tag + data. Compare the address tag with the stored tag: equal → hit; else → miss, read memory, store the new tag and data at
+that index. Example: cache index 000 holds tag 00 (address 00000); a request for 02000 (tag 02, index 000) misses and replaces it. Cheap, but words with the
+same index cannot be in the cache together.</p>
+<p><b>3. Set-associative mapping</b> (draw Fig. 6.5): each index holds a <b>set</b> of k (tag, data) pairs; with k = 2 the cache word is 2(6 + 12) = 36 bits and
+the 512-word cache holds 1024 memory words. The index selects a set and the address tag is compared with both tags; a miss replaces one pair by LRU or FIFO.
+Better hit ratio than direct, cheaper than associative.</p>
+<p><b>Comparison:</b></p>
 <div class="tbl-wrap"><table class="tbl small">
 <tr><th></th><th>Associative</th><th>Direct</th><th>Set-associative</th></tr>
 <tr><td>Placement</td><td>Any cache location</td><td>Only the location given by the index</td><td>Any of the k locations in the set given by the index</td></tr>

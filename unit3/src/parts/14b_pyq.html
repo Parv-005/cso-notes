@@ -30,7 +30,10 @@ of more hardware. In general j × k bits need j·k AND gates and (j − 1) k-bit
 <div class="pyq-h"><span class="chip pur">End-sem 2024 Q3(b)</span><span class="chip warn">4 marks</span></div>
 <div class="pyq-q"><p>An array multiplier is used to find the product of a 3-bit number with a 4-bit number. Explain with a diagram.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Definition and gate-count rule as in the 2026 answer. Here the multiplicand is <b>b3b2b1b0</b> (k = 4) and the multiplier <b>a2a1a0</b> (j = 3):</p>
+<p><b>Array multiplier:</b> a combinational circuit that multiplies two binary numbers in one step. Each partial-product bit is the AND of one multiplier
+bit and one multiplicand bit (a<sub>i</sub>·b<sub>j</sub>), and the partial products are added by an array of adders, so it needs only the gate
+propagation time (much faster than shift-add, but more hardware). In general j × k bits need j·k AND gates and (j − 1) k-bit adders, giving j + k product
+bits. Here the multiplicand is <b>b3b2b1b0</b> (k = 4) and the multiplier <b>a2a1a0</b> (j = 3):</p>
 <ul>
 <li><b>3 × 4 = 12 AND gates</b> make the partial products a<sub>i</sub>b<sub>j</sub>;</li>
 <li><b>(3 − 1) = 2 four-bit adders</b> add the three rows;</li>
@@ -51,8 +54,19 @@ carry 0 → c5c4c3c2 = 1101, c6 = 0.</p>
 <div class="pyq-h"><span class="chip pur">End-sem 2023 Q3(b)</span><span class="chip warn">4 marks</span></div>
 <div class="pyq-q"><p>Explain 3-bit array multipliers circuit for binary numbers of 4 bits.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>This is the 2024 Q3(b) question in other words (a 3-bit multiplier times a 4-bit multiplicand). Write that answer: definition, j × k = 12 AND gates,
-(j − 1) = 2 four-bit adders, j + k = 7 product bits, Fig. 5.2, and the three working steps. Use a different example to show you can apply it:</p>
+<p><b>Array multiplier:</b> a combinational circuit that multiplies two binary numbers in one step: each partial-product bit is an AND
+a<sub>i</sub>·b<sub>j</sub>, and the rows are added by an array of adders. For a 3-bit multiplier a2a1a0 and a 4-bit multiplicand b3b2b1b0:</p>
+<ul>
+<li><b>3 × 4 = 12 AND gates</b> make the partial products;</li>
+<li><b>(3 − 1) = 2 four-bit adders</b> add the three rows;</li>
+<li>the product has <b>3 + 4 = 7 bits</b>, c6 … c0.</li>
+</ul>
+<p><b>Working</b> (draw Fig. 5.2):</p>
+<ol>
+<li>Row a0 = a0b3 a0b2 a0b1 a0b0. Bit <b>c0 = a0b0</b> goes straight out.</li>
+<li><b>Adder 1</b>: augend = 0 a0b3 a0b2 a0b1, addend = row a1 (a1b3 … a1b0). Its lowest sum bit is <b>c1</b>.</li>
+<li><b>Adder 2</b>: augend = adder 1's output carry and upper three sum bits, addend = row a2 (a2b3 … a2b0). Its four sum bits and carry are <b>c2 … c6</b>.</li>
+</ol>
 <p><b>Example:</b> multiplicand b = <b>1101</b> (13), multiplier a = <b>011</b> (3).</p>
 <ol>
 <li>Row a0 = 1 → 1101. <b>c0 = 1</b>.</li>
@@ -89,7 +103,14 @@ is negative, do not restore; add B after the next shift, since 2(A − B) + B = 
 <div class="pyq-h"><span class="chip pur">End-sem 2025 Q3(b)</span><span class="chip warn">5 marks</span></div>
 <div class="pyq-q"><p>Using restoring division, divide 11010<sub>2</sub> by 101<sub>2</sub>. Show all intermediate steps.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Write the restoring steps from the 2024 answer (shl EAQ → subtract → E decides Q<sub>n</sub> → restore if negative) and Fig. 6.1.</p>
+<p><b>Restoring division</b> (flowchart Fig. 6.1): dividend in AQ, divisor in B, carry flip-flop E, counter SC.</p>
+<ol>
+<li>Overflow check: if A ≥ B the quotient will not fit (divide overflow).</li>
+<li><code>shl EAQ</code>, then subtract: <code>EA ← A + B̄ + 1</code>.</li>
+<li>E = 1 (remainder ≥ 0): <code>Q<sub>n</sub> ← 1</code>. E = 0 (negative): restore <code>EA ← A + B</code>, Q<sub>n</sub> stays 0. (If shl made E = 1,
+the remainder is surely ≥ B: subtract and set Q<sub>n</sub> ← 1.)</li>
+<li><code>SC ← SC − 1</code>; repeat until SC = 0. Quotient in Q, remainder in A.</li>
+</ol>
 <p>Use 5-bit registers. Divisor <b>B = 00101</b>, B̄ + 1 = 11011. Dividend AQ = 00000 11010 (A = 00000, Q = 11010). Overflow check: A = 0 &lt; B, no overflow.
 SC = 5. Expected 26 ÷ 5 = 5 remainder 1.</p>
 <div class="tbl-wrap"><table class="tbl reg small">

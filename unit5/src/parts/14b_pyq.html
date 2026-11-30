@@ -77,7 +77,7 @@ match logic compares F<sub>ij</sub> with A<sub>j</sub> when K<sub>j</sub> = 1.</
 <details><summary>Show answer</summary><div class="ans">
 <p><b>Auxiliary memory</b> is the backup storage at the bottom of the memory hierarchy (magnetic disks, tapes): large, cheap, non-volatile, slow, reached
 through the I/O processor. <b>Associative memory</b> is a small, fast semiconductor memory whose words are searched by content in parallel.</p>
-<p>Write the auxiliary vs associative table of section 4.5 (what it is, function, technology, speed, capacity and cost, volatility, CPU access, use).</p>
+{{inc:tbl:s4-5:2}}
 <ul>
 <li><b>Primary functions:</b> auxiliary memory stores programs and data not currently used (files, backups) and serves as the backing store for virtual
 memory. Associative memory finds a stored item quickly by matching its content (or a masked field).</li>
@@ -105,8 +105,8 @@ number + line number; only the page number is mapped. The <b>page table</b> hold
 <li>Presence bit 0 → <b>page fault</b>: the OS loads the page from disk (replacing a page by FIFO or LRU if memory is full) and the instruction is restarted.</li>
 <li>An <b>associative page table</b> with one word per block (page, block) avoids the empty entries of the RAM table.</li>
 </ul>
-<p><b>Associative memory vs RAM:</b> write the table of section 4.5 (accessed by content vs address; parallel vs sequential search; all matches marked vs one
-word; no address needed to write; cell = storage + match logic; expensive and small vs cheap and large; uses).</p>
+<p><b>Associative memory vs RAM:</b></p>
+{{inc:tbl:s4-5:1}}
 </div></details></div>
 
 <div class="pyq">
@@ -115,12 +115,27 @@ word; no address needed to write; cell = storage + match logic; expensive and sm
 associative memory differs from random access memory.</p></div>
 <details><summary>Show answer</summary><div class="ans">
 <p>Three short parts; keep each to about a third of the time.</p>
-<ol>
-<li><b>Memory hierarchy and need:</b> the first two paragraphs of the 2026 Q5(a) answer with Fig. 1.1 (or the pyramid).</li>
-<li><b>Virtual memory and paging:</b> the 2026 Q5(b) answer: definition, address space vs memory space, pages and blocks, page table with the
-101 0101010011 → 01 0101010011 translation, presence bit and page fault.</li>
-<li><b>Associative memory vs RAM:</b> the table of section 4.5.</li>
-</ol>
+<p><b>1. Memory hierarchy and need</b></p>
+<p><b>Memory hierarchy:</b> the arrangement of all storage devices of a computer, from slow, large, cheap auxiliary memory, through main memory, to small,
+very fast cache next to the CPU. Goal: the <b>highest possible average access speed at the lowest total cost</b>. Draw <b>Fig. 1.1</b> (tapes and disks →
+I/O processor → main memory ↔ cache ↔ CPU) or the pyramid <b>Fig. 1.2</b> (registers, cache, main memory, disk, tape; speed and cost per bit increase upward,
+capacity downward).</p>
+<p><b>Need:</b> as capacity increases, cost per bit falls but access time rises; no single technology is fast, large and cheap. Since programs use only a small
+part of their code and data at a time (<b>locality of reference</b>), a small fast memory for the active part plus a large cheap memory for the rest gives
+nearly the speed of the fast memory at nearly the cost of the cheap one.</p>
+<p><b>2. Virtual memory and paging</b></p>
+<p><b>Virtual memory</b> gives the programmer the illusion of a very large memory (as big as auxiliary memory) although main memory is small. Each address
+the CPU generates (a <b>virtual address</b>; the set of them is the <b>address space</b>) is translated by hardware, through a mapping table, into a
+<b>physical address</b> in main memory (the set is the <b>memory space</b>). Example: 1024K words → 20-bit virtual address, 32K words → 15-bit physical
+address (Fig. 8.1).</p>
+<p><b>Paging:</b> the address space is divided into <b>pages</b> and main memory into <b>blocks</b> of the same size (e.g. 1K words). A virtual address =
+page number + line number; only the page number is mapped. The <b>page table</b> holds, for each page, its block number and a presence bit (Fig. 8.4):</p>
+<ul>
+<li>Virtual address 101 0101010011 → page 5 → table gives block 01, presence 1 → physical address 01 0101010011.</li>
+<li>Presence bit 0 → <b>page fault</b>: the OS loads the page from disk (replacing one by FIFO or LRU if memory is full) and the instruction is restarted.</li>
+</ul>
+<p><b>3. Associative memory vs RAM</b></p>
+{{inc:tbl:s4-5:1}}
 <p class="answer-line">Link them in one sentence: virtual memory extends the hierarchy downward (disk acts as an extension of main memory), and an associative
 memory can hold the page table so translation is fast.</p>
 </div></details></div>

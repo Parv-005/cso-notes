@@ -14,8 +14,8 @@ POP:   DR ← M[SP];  SP ← SP − 1;  if (SP = 0) then (EMTY ← 1);  FULL ←
 <p><b>Memory stack</b> (draw <b>Fig. 6.2</b>): a part of main memory (3000–4000) with SP as a CPU register, growing downward:</p>
 <pre>PUSH:  SP ← SP − 1;  M[SP] ← DR
 POP:   DR ← M[SP];  SP ← SP + 1</pre>
-<p><b>Uses:</b> evaluating expressions in RPN (Fig. 6.3), saving return addresses for subroutine calls and interrupts, zero-address instructions. For the
-end-sem add the RPN example of section 6.4.</p>
+<p><b>Uses:</b> evaluating expressions in RPN (Fig. 6.3), saving return addresses for subroutine calls and interrupts, zero-address instructions. Example:
+(3 * 4) + (5 * 6) → RPN <b>3 4 * 5 6 * +</b>: PUSH 3, PUSH 4, MUL (12), PUSH 5, PUSH 6, MUL (30), ADD → <b>42</b> left on top.</p>
 </div></details></div>
 
 <div class="pyq">
@@ -23,8 +23,8 @@ end-sem add the RPN example of section 6.4.</p>
 <div class="pyq-q"><p>Compare memory stack and register stack. Convert the numerical expression (3 + 4)[10(2 + 6) + 8] from infix to reverse Polish notation and show the
 stack operations for evaluating the numerical result. (Mano problem 8-9.)</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p><b>Comparison:</b> write the table of section <a href="#s6-2">6.2</a> with Figs. 6.1 and 6.2 (built from registers vs a part of memory; small and
-fast vs large and slower; SP ± 1 order of PUSH/POP; FULL/EMTY flags vs limit registers).</p>
+<p><b>Comparison</b> (Figs. 6.1 and 6.2):</p>
+{{inc:tbl:s6-2}}
 <p><b>Conversion:</b> innermost first. (3 + 4) → <b>3 4 +</b>. (2 + 6) → <b>2 6 +</b>; 10(2 + 6) → <b>2 6 + 10 *</b>; + 8 → <b>2 6 + 10 * 8 +</b>;
 then multiply the two parts:</p>
 <p class="center"><b>RPN: 3 4 + 2 6 + 10 * 8 + *</b></p>
@@ -38,8 +38,12 @@ then multiply the two parts:</p>
 <div class="pyq-h"><span class="chip pur">End-sem 2026 (summer) Q2(c)</span><span class="chip warn">5 marks</span></div>
 <div class="pyq-q"><p>Explain stack. Evaluate the following arithmetic expression (3 * 5) + (4 * 2) using a stack. Show the necessary stack operations.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p><b>Stack:</b> definition, SP, PUSH and POP microoperations for the register stack (or memory stack), with Fig. 6.1 (as in the first answer of this
-section).</p>
+<p><b>Stack:</b> a LIFO storage: the last item stored is the first retrieved. The <b>stack pointer SP</b> holds the address of the top item; PUSH
+inserts and POP deletes by updating SP and writing or reading M[SP]. Register stack (Fig. 6.1): 64 words, 6-bit SP, FULL and EMTY flags, DR.</p>
+<pre>PUSH:  SP ← SP + 1;  M[SP] ← DR;  if (SP = 0) then (FULL ← 1);  EMTY ← 0
+POP:   DR ← M[SP];  SP ← SP − 1;  if (SP = 0) then (EMTY ← 1);  FULL ← 0</pre>
+<p>Arithmetic expressions are evaluated by converting them to reverse Polish notation (operator after its operands): a number is pushed; an operator
+pops the top two items and pushes the result.</p>
 <p><b>RPN:</b> (3 * 5) + (4 * 2) → <b>3 5 * 4 2 * +</b>.</p>
 {{fig:F14|Fig. 14.2 — Stack after each symbol of 3 5 * 4 2 * +.|Drawn for these notes in the style of Mano Fig. 8-5}}
 <div class="tbl-wrap"><table class="tbl reg small">
@@ -63,8 +67,9 @@ section).</p>
 <div class="pyq-q"><p>Explain at least six addressing modes with examples. / Explain different addressing modes with the help of an example. / What are addressing modes?
 Explain any four.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Definition of addressing mode and effective address, and the two reasons (flexibility; fewer address bits) from section 8. Then, for each mode,
-the rule and an example (pick six for the end-sem, four for the mid-sem):</p>
+{{inc:p:s8}}
+<p><b>Why addressing modes are used:</b> (1) programming flexibility: pointers, loop counters, indexing of data, program relocation; (2) fewer bits
+in the address field. Each mode with its rule and an example (pick six for the end-sem, four for the mid-sem):</p>
 <ol>
 <li><b>Implied:</b> operand implied by the opcode. CMA, or ADD in a stack machine.</li>
 <li><b>Immediate:</b> operand in the instruction. MOV R1, #25.</li>
@@ -77,8 +82,9 @@ the rule and an example (pick six for the end-sem, four for the mid-sem):</p>
 <li><b>Indexed:</b> EA = XR + address field.</li>
 <li><b>Base register:</b> EA = base register + displacement.</li>
 </ol>
-<p>Then use the <b>numerical example</b> as “the example” (Fig. 8.1 and the table of section 8.2): load to AC at 200, address 500, PC = 202 after
-fetch, R1 = 400, XR = 100 → direct 800, immediate 500, indirect 300, relative 325, indexed 900, register 400, register indirect 700, autodecrement 450.</p>
+<p><b>Numerical example</b> (Fig. 8.1): a two-word “load to AC” instruction at 200–201 with address field 500; PC = 202 after the fetch, R1 = 400,
+XR = 100.</p>
+{{inc:tbl:s8-2}}
 </div></details></div>
 
 <div class="pyq">
@@ -106,15 +112,16 @@ walks through the array with the same instruction.</li>
 a word that contains the EA. Example: ADD I 300 with M[300] = 1350 → operand at 1350.</p>
 <p><b>Hardware:</b> the I bit of the instruction is tested after decoding; if I = 1 the control does one extra memory read and loads the result into AR:
 hardwired basic computer <code>D7′IT3: AR ← M[AR]</code>; microprogrammed computer <code>NOP I CALL INDRCT</code> with
-<code>INDRCT: READ; DRTAR, RET</code> (section 8.3).</p>
+<code>INDRCT: READ; DRTAR, RET</code> (DR ← M[AR], then AR ← DR and return). After this AR holds the effective address and the instruction
+executes exactly as in direct mode.</p>
 </div></details></div>
 
 <div class="pyq">
 <div class="pyq-h"><span class="chip acc">Mid-sem 2023 Q5b</span><span class="chip warn">2.5 marks</span></div>
 <div class="pyq-q"><p>Differentiate direct and indirect addressing modes.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Write the table of section <a href="#s8-3">8.3</a> (address field meaning, EA formula, memory references, speed, range, example) and draw the direct
-and indirect example (Unit 1 Fig. 6.2: ADD 457 and ADD I 300).</p>
+{{inc:tbl:s8-3}}
+<p>Draw the direct and indirect example (Unit 1, Fig. 6.2: ADD 457 and ADD I 300).</p>
 </div></details></div>
 
 <div class="pyq">
@@ -124,7 +131,7 @@ value 500. A processor register R1 contains the number 200. Calculate the effect
 (b) immediate (c) relative (d) register indirect. (Like Mano problem 8-18.)</p></div>
 <details><summary>Show answer</summary><div class="ans">
 <p><b>Addressing mode:</b> the rule for interpreting the address field of an instruction to find the operand; the result is the effective address
-(definition and the reasons from section 8).</p>
+(EA). Modes are used for programming flexibility (pointers, counters, indexing, relocation) and to reduce the number of bits in the address field.</p>
 <p>The instruction takes two words (400 and 401), so after it is fetched <b>PC = 402</b>.</p>
 <div class="tbl-wrap"><table class="tbl reg small">
 <tr><th class="l">Mode</th><th class="l">Rule</th><th>Effective address</th></tr>

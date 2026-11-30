@@ -59,7 +59,8 @@ RT2 PC ← PC + 1, IEN ← 0, R ← 0, SC ← 0.</p>
 <div class="pyq-h"><span class="chip acc">Mid-sem 2023 Q2b</span><span class="chip warn">2.5 marks</span></div>
 <div class="pyq-q"><p>What is the purpose of the instruction register, program counter and address register?</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Write the box in section <a href="#s6-3">6.3</a>, with the fetch statements to show them working together: <code>T0: AR ← PC</code> (the next
+{{inc:ul:s6-3}}
+<p>The fetch statements show them working together: <code>T0: AR ← PC</code> (the next
 instruction's address goes to the memory address register), <code>T1: IR ← M[AR], PC ← PC + 1</code> (the instruction is held in IR; PC moves to the
 following instruction), <code>T2: AR ← IR(0–11)</code> (AR now holds the operand address). Sizes: PC and AR 12 bits (4096 words), IR 16 bits.</p>
 </div></details></div>
@@ -109,7 +110,9 @@ M[500]; <b>STA 600</b> (3600): M[600] ← AC; <b>LDA 500 I</b> (A500): AC ← M[
 SPA 7010, SNA 7008, SZA 7004, SZE 7002, HLT 7001.</p>
 <p><b>Input-output</b> (1111, operation in bits 0–11): INP F800 (AC(0–7) ← INPR, FGI ← 0), OUT F400 (OUTR ← AC(0–7)), SKI F200, SKO F100, ION F080,
 IOF F040.</p>
-<p>(For full marks give the whole table of section 7.1, or at least 3–4 instructions of each type with their hex codes.)</p>
+<p>The complete instruction set with hex codes:</p>
+{{inc:tbl:s7-1}}
+<p>Reading a code: first hex digit 0–6 = MRI direct, 8–E = MRI indirect (opcode = digit − 8), 7 = register-reference, F = I/O.</p>
 </div></details></div>
 
 <div class="pyq">
@@ -117,10 +120,16 @@ IOF F040.</p>
 <div class="pyq-q"><p>Explain the different types of computer instructions in a typical computer architecture, highlighting the purpose of each type. Provide examples of
 any two types of instructions.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Write the table of section <a href="#s7-3">7.3</a>: <b>data transfer</b> (move data unchanged: LDA, STA; in other machines MOV, LOAD, STORE, PUSH,
-POP), <b>data manipulation</b> (arithmetic ADD, INC; logic AND, CMA; shift CIR, CIL), <b>program control</b> (change the sequence: BUN, BSA, ISZ, skip
-instructions; in general JMP, CALL, RET), <b>input-output</b> (INP, OUT, SKI, SKO, ION, IOF). Mention that a complete instruction set needs all four
-(section 7.2).</p>
+<p>Instructions are grouped by purpose into four types:</p>
+{{inc:tbl:s7-3}}
+<ul>
+<li><b>Data transfer</b>: move data unchanged (LDA, STA; in other machines MOV, LOAD, STORE, PUSH, POP).</li>
+<li><b>Data manipulation</b>: arithmetic (ADD, INC), logic (AND, CMA), shift (CIR, CIL).</li>
+<li><b>Program control</b>: change the sequence (BUN, BSA, ISZ, skip instructions; in general JMP, CALL, RET).</li>
+<li><b>Input-output</b>: INP, OUT, SKI, SKO, ION, IOF.</li>
+</ul>
+<p>An instruction set is <b>complete</b> only if it has all four: arithmetic/logic/shift, moving data between memory and registers, program
+control with status checks, and input-output. Missing operations (subtract, multiply, OR) are then done by programs.</p>
 <p><b>Examples of two types:</b></p>
 <ul>
 <li>Data transfer: <code>LDA 500</code> (2500): <code>D2T4: DR ← M[AR]; D2T5: AC ← DR</code> loads the word at 500 into AC.</li>
@@ -144,8 +153,9 @@ the layout of its bits into fields:</p>
 </ul>
 <p><b>Three formats of the basic computer</b> (Fig. 7.1): memory-reference (I | opcode 000–110 | 12-bit address), register-reference (0111 | register
 operation), input-output (1111 | I/O operation).</p>
-<p class="small">If the question means formats by number of addresses: three-address (ADD R1, A, B), two-address (ADD R1, B), one-address (ADD B, with
-AC), zero-address (ADD on a stack), section 7.4.</p>
+<p class="small">If the question means formats by number of addresses: <b>three-address</b> <code>ADD R1, A, B</code> (R1 ← M[A] + M[B]);
+<b>two-address</b> <code>ADD R1, B</code> (R1 ← R1 + M[B], the first operand is also the destination); <b>one-address</b> <code>ADD B</code>
+(AC ← AC + M[B], the accumulator is implied); <b>zero-address</b> <code>ADD</code> (the top two stack items are popped, their sum pushed).</p>
 </div></details></div>
 
 <div class="pyq">
@@ -167,7 +177,8 @@ indirect). Examples: <b>LDA 500</b> (AC ← M[500]), <b>ADD 501</b> (AC ← AC +
 is saved. Example: BUN 300 at address 100 → the program continues at 300.</p>
 <p><b>BSA</b> (branch and save return address, opcode 5): <code>D5T4: M[AR] ← PC, AR ← AR + 1; D5T5: PC ← AR, SC ← 0</code>. Saves the return
 address in the effective address and continues at EA + 1: a subroutine call. Example: BSA 135 at 20 → M[135] ← 21, PC ← 136; the subroutine returns
-with BUN 135 I (draw Fig. 9.1). Then the comparison table of section 9.2.</p>
+with BUN 135 I (draw Fig. 9.1).</p>
+{{inc:tbl:s9-2}}
 </div></details></div>
 
 <div class="pyq">

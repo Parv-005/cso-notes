@@ -62,8 +62,20 @@ complementer + parallel adder, and sequence counter SC.</p>
 <div class="pyq-h"><span class="chip pur">End-sem 2025 Q3(a)</span><span class="chip warn">5 marks</span></div>
 <div class="pyq-q"><p>With a flowchart, explain Booth's multiplication algorithm. Perform Booth's multiplication for (−9) × (6) using 5-bit binary numbers. Show all steps.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p><b>Theory:</b> purpose, principle, hardware and the four steps exactly as in the 2024 answer above. Draw the <b>flowchart (Fig. 4.2)</b> large — it is
-asked by name here — and write the Q<sub>n</sub>Q<sub>n+1</sub> rule table next to it.</p>
+<p><b>Booth's algorithm</b> multiplies binary integers in signed-2's complement form directly, with no sign correction. Draw the
+<b>flowchart (Fig. 4.2)</b> large — it is asked by name here.</p>
+<ul>
+<li><b>Principle:</b> a string of 0s in the multiplier needs only shifting; a string of 1s from weight 2<sup>k</sup> to 2<sup>m</sup> equals
+2<sup>k+1</sup> − 2<sup>m</sup>, so the multiplicand is <b>subtracted</b> at the first 1 of a string and <b>added</b> at the first 0 after it.</li>
+<li><b>Hardware</b> (Fig. 4.1): BR = multiplicand, AC = partial product, QR = multiplier, extra flip-flop Q<sub>n+1</sub> right of QR, complementer +
+parallel adder, sequence counter SC.</li>
+</ul>
+<ol>
+<li>AC ← 0, Q<sub>n+1</sub> ← 0, SC ← n (bits including sign).</li>
+<li>Inspect Q<sub>n</sub>Q<sub>n+1</sub>: <b>10</b> → AC ← AC + B̄R̄ + 1 (subtract BR); <b>01</b> → AC ← AC + BR; <b>00 / 11</b> → no arithmetic.</li>
+<li>ashr AC, QR, Q<sub>n+1</sub> (sign of AC copied); SC ← SC − 1.</li>
+<li>If SC ≠ 0 go to 2; else the 2n-bit product is in AC QR, in 2's complement.</li>
+</ol>
 <p><b>Numerical.</b> n = 5. Multiplicand BR = −9: 9 = 01001 → <b>BR = 10111</b>, B̄R̄ + 1 = 01001. Multiplier QR = +6 = <b>00110</b>. Expected −54.</p>
 <div class="tbl-wrap"><table class="tbl reg small">
 <tr><th>Q<sub>n</sub>Q<sub>n+1</sub></th><th class="l">Operation</th><th>AC</th><th>QR</th><th>Q<sub>n+1</sub></th><th>SC</th></tr>
@@ -108,7 +120,19 @@ asked by name here — and write the Q<sub>n</sub>Q<sub>n+1</sub> rule table nex
 <details><summary>Show answer</summary><div class="ans">
 <p><b>Purpose.</b> Booth's algorithm multiplies binary integers in <b>signed-2's complement</b> representation directly: positive and negative operands
 are handled the same way with no sign correction, and strings of 1s or 0s in the multiplier need few additions (2<sup>k+1</sup> − 2<sup>m</sup> rule).</p>
-<p><b>Working:</b> hardware (Fig. 4.1), flowchart (Fig. 4.2) and steps as in the 2024 answer.</p>
+<p><b>Working</b> (flowchart Fig. 4.2):</p>
+<ul>
+<li><b>Principle:</b> a string of 0s in the multiplier needs only shifting; a string of 1s from weight 2<sup>k</sup> to 2<sup>m</sup> equals
+2<sup>k+1</sup> − 2<sup>m</sup>, so the multiplicand is <b>subtracted</b> at the first 1 of a string and <b>added</b> at the first 0 after it.</li>
+<li><b>Hardware</b> (Fig. 4.1): BR = multiplicand, AC = partial product, QR = multiplier, extra flip-flop Q<sub>n+1</sub> right of QR, complementer +
+parallel adder, sequence counter SC.</li>
+</ul>
+<ol>
+<li>AC ← 0, Q<sub>n+1</sub> ← 0, SC ← n (bits including sign).</li>
+<li>Inspect Q<sub>n</sub>Q<sub>n+1</sub>: <b>10</b> → AC ← AC + B̄R̄ + 1 (subtract BR); <b>01</b> → AC ← AC + BR; <b>00 / 11</b> → no arithmetic.</li>
+<li>ashr AC, QR, Q<sub>n+1</sub> (sign of AC copied); SC ← SC − 1.</li>
+<li>If SC ≠ 0 go to 2; else the 2n-bit product is in AC QR, in 2's complement.</li>
+</ol>
 <p><b>Example: (−5) × (+3), n = 4.</b> BR = −5 = <b>1011</b>, B̄R̄ + 1 = 0101, QR = +3 = <b>0011</b>.</p>
 <div class="tbl-wrap"><table class="tbl reg small">
 <tr><th>Q<sub>n</sub>Q<sub>n+1</sub></th><th class="l">Operation</th><th>AC</th><th>QR</th><th>Q<sub>n+1</sub></th><th>SC</th></tr>

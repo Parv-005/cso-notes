@@ -77,9 +77,8 @@ bits) is used to assemble it, then moved to AR.</p>
 <div class="pyq-h"><span class="chip pur">End-sem 2021 Q1(c)</span><span class="chip warn">4 marks</span></div>
 <div class="pyq-q"><p>Write a symbolic program to add 100 numbers.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Write the program of section <a href="#s12-3">12.3</a> (Mano Table 6-13) with its comments: initialization (ADS → PTR, −100 → CTR, CLA), the loop
-LOP: <code>ADD PTR I</code>, <code>ISZ PTR</code>, <code>ISZ CTR</code>, <code>BUN LOP</code>, then <code>STA SUM</code>, <code>HLT</code>; the data
-words ADS (HEX 150), PTR, NBR (DEC −100), CTR, SUM; ORG 150 and the 100 operands; END.</p>
+<p>Symbolic program (Mano Table 6-13):</p>
+{{inc:pre:s12-3}}
 <p>Explain: PTR is a <b>pointer</b> to the current number (used with indirect addressing), CTR is a <b>counter</b> starting at −100; ISZ increments it
 and skips BUN when it becomes 0, so the loop runs exactly 100 times.</p>
 </div></details></div>
@@ -119,5 +118,6 @@ END (go to pass 2); translates nothing. Draw Fig. 12.1.</li>
 <li><b>Second pass</b> — input: the symbolic program, the address symbol table, and the pseudo-instruction, MRI and non-MRI tables; output: the
 <b>binary (object) program</b> and error messages. Translates each line by table lookup. Draw Fig. 12.2.</li>
 </ul>
-<p>Then the comparison table of section <a href="#s12-2">12.2</a>. Reason for two passes: labels used before they are defined (forward references).</p>
+{{inc:tbl:s12-2}}
+<p>Reason for two passes: labels used before they are defined (forward references) cannot be translated in one scan.</p>
 </div></details></div>

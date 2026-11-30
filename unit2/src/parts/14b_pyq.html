@@ -5,7 +5,8 @@
 <div class="pyq-h"><span class="chip pur">End-sem 2021 Q2(a)</span><span class="chip warn">4 marks</span></div>
 <div class="pyq-q"><p>Convert the following symbolic microoperations to register transfer statements: (a) READ, INCPC (b) ARTPC, DRTAC, WRITE. (Mano problem 7-12.)</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Using Table 7-1 (section 3.3):</p>
+<p>The microoperation fields of the microinstruction (Mano Table 7-1):</p>
+{{inc:tbl:s3-3}}
 <p><b>(a) READ, INCPC</b>: READ is F2 = 100 (DR ← M[AR]); INCPC is F3 = 101 (PC ← PC + 1).</p>
 <pre>DR ← M[AR],  PC ← PC + 1          F1 F2 F3 = 000 100 101</pre>
 <p>This is the second microinstruction of the fetch routine.</p>
@@ -45,7 +46,7 @@ restores the old AC. SUB is direct because F2 = 001 is AC ← AC − DR.</p>
 <div class="pyq-h"><span class="chip acc">Mid-sem 2021 Q5(b)</span><span class="chip warn">2 marks</span></div>
 <div class="pyq-q"><p>Write the symbolic microprogram routine for the BSA (branch and save return address) instruction. (Mano problem 7-18.)</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>BSA: M[EA] ← PC, PC ← EA + 1. Using the computer of section 3 (assume BSA has opcode 0100, so its routine starts at 16):</p>
+<p>BSA: M[EA] ← PC, PC ← EA + 1. Using Mano's microprogrammed computer (Fig. 3.1); assume BSA has opcode 0100, so its routine starts at 0 0100 00 = 16:</p>
 <pre>        ORG 16
 BSA:    NOP            I   CALL  INDRCT     /EA into AR if indirect
         PCTDR, ARTPC   U   JMP   NEXT       /DR(0–10) ← PC, PC ← AR (= EA)
@@ -67,9 +68,9 @@ one common ALU.</p>
 <p><b>Hardware</b> (draw <b>Fig. 5.1</b>): seven registers R1–R7; each output goes to two multiplexers forming buses A and B (selected by SELA, SELB);
 the ALU (operation OPR) combines A and B; the result goes to all register inputs and a 3 × 8 decoder (SELD) loads one of them. One microoperation per
 clock cycle.</p>
-<p><b>Control word:</b> SELA (3) | SELB (3) | SELD (3) | OPR (5) = 14 bits. Example <code>R1 ← R2 − R3</code>: 010 011 001 00101 (Tables of
-section 5.3).</p>
-<p><b>Addressing modes and execution</b> (end-sem): write the box in section <a href="#s5-4">5.4</a>: register, register indirect, autoincrement,
-indexed and base modes become possible with a few bits per operand; operands in registers avoid memory accesses, so instructions are shorter and faster;
-two- and three-address instructions become practical.</p>
+<p><b>Control word:</b> SELA (3) | SELB (3) | SELD (3) | OPR (5) = 14 bits. Example <code>R1 ← R2 − R3</code>: 010 011 001 00101.</p>
+{{inc:tbl:s5-3:1}}
+{{inc:tbl:s5-3:2}}
+<p><b>Addressing modes and execution</b> (end-sem):</p>
+{{inc:ul:s5-4}}
 </div></details></div>

@@ -75,14 +75,20 @@ and the set contents after each reference (start: empty, U0 = U1 = 1).</p></div>
 <div class="pyq-h"><span class="chip pur">P7 · GTU</span><span class="chip warn">4 marks</span></div>
 <div class="pyq-q"><p>How is main memory useful in a computer system? Explain the memory address map of RAM and ROM.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Section 2: main memory is the central storage that communicates directly with the CPU and holds the programs and data in use (RAM for changing data, ROM
-for the bootstrap loader and constants). Then the RAM/ROM chips (Figs. 2.1, 2.2), the address map table of 2.4 and the connection of Fig. 2.3.</p>
+<p><b>Main memory</b> is the central storage that communicates directly with the CPU and holds the programs and data in use: RAM for changing data, ROM
+for the bootstrap loader and constants. It is built from RAM and ROM chips (Figs. 2.1, 2.2).</p>
+{{inc:p:s2-4}}
+{{inc:tbl:s2-4}}
+{{inc:ul:s2-4}}
+<p><b>Connection to the CPU</b> (Fig. 2.3):</p>
+{{inc:ul:s2-5}}
 </div></details></div>
 
 <div class="pyq">
 <div class="pyq-h"><span class="chip pur">P8 · GTU</span><span class="chip warn">3 marks</span></div>
 <div class="pyq-q"><p>Compare SRAM and DRAM. What are cache hit and cache miss? Define hit ratio.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>The SRAM/DRAM table of section 2.1. Hit = the referenced word is found in the cache; miss = it is not, so main memory is accessed and the block is brought
+{{inc:tbl:s2-1}}
+<p>Hit = the referenced word is found in the cache; miss = it is not, so main memory is accessed and the block is brought
 into the cache. Hit ratio = hits ÷ (hits + misses).</p>
 </div></details></div>

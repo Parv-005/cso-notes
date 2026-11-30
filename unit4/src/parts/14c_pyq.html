@@ -130,7 +130,19 @@ the device; Interrupt tells the CPU the block is done.</li>
 <div class="pyq-q"><p>Explain the complete working of Direct Memory Access with timing sequence and block diagram. What happens if an I/O device sends a DMA request
 but the DMA controller is already busy with another transfer?</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Write the definition, the DMA controller (Fig. 8.2 with its three registers) and the initialization exactly as in the 2024 answer. Then:</p>
+<p><b>DMA:</b> for fast devices such as disks, passing every word through the CPU is too slow. In DMA the CPU is removed from the path and a <b>DMA
+controller</b> takes over the buses to transfer data <b>directly between the I/O device and memory</b>. Bus control (Fig. 8.1): the DMA raises
+<b>BR</b>; the CPU puts its address bus, data bus, RD and WR in high impedance and answers with <b>BG</b>.</p>
+<p><b>DMA controller</b> (Fig. 8.2):</p>
+<ul>
+<li><b>Address register</b>: memory address of the next word, incremented after each word.</li>
+<li><b>Word count register</b>: words left, decremented after each word and tested for zero.</li>
+<li><b>Control register</b>: mode (read/write).</li>
+<li>DS and RS let the CPU load these registers; RD/WR are inputs when BG = 0 and outputs to memory when BG = 1; DMA request/acknowledge form a handshake with
+the device; Interrupt tells the CPU the block is done.</li>
+</ul>
+<p><b>Initialization:</b> the CPU loads the starting memory address, the word count and the mode (read or write) through the data bus, then gives the start
+command; after that it continues with other work until the DMA interrupts it.</p>
 <p><b>Block diagram:</b> draw Fig. 8.3 (CPU, RAM, DMA controller and I/O device on common buses; BR/BG/Interrupt between CPU and DMA; DMA request/acknowledge
 between DMA and device; address select → DS, RS).</p>
 <p><b>Timing sequence</b> (draw Fig. 8.4) for one word:</p>
@@ -167,8 +179,28 @@ channels</b>. The waiting request is serviced when the current word (cycle steal
 </ol>
 <p>The interface resolves these: it does <b>data conversion</b>, <b>synchronization</b> and <b>device selection</b> (decodes the device address and command,
 and supervises the transfer). Draw Fig. 1.1 (processor, I/O bus, one interface per device).</p>
-<p><b>DMA in detail.</b> Write the 2024 answer (definition, BR/BG Fig. 8.1, controller Fig. 8.2 with address, word count and control registers,
-initialization, and the transfer steps with Fig. 8.3), and add:</p>
+<p><b>DMA in detail.</b></p>
+<p><b>DMA:</b> for fast devices such as disks, passing every word through the CPU is too slow. In DMA the CPU is removed from the path and a <b>DMA
+controller</b> takes over the buses to transfer data <b>directly between the I/O device and memory</b>. Bus control (Fig. 8.1): the DMA raises
+<b>BR</b>; the CPU puts its address bus, data bus, RD and WR in high impedance and answers with <b>BG</b>.</p>
+<p><b>DMA controller</b> (Fig. 8.2):</p>
+<ul>
+<li><b>Address register</b>: memory address of the next word, incremented after each word.</li>
+<li><b>Word count register</b>: words left, decremented after each word and tested for zero.</li>
+<li><b>Control register</b>: mode (read/write).</li>
+<li>DS and RS let the CPU load these registers; RD/WR are inputs when BG = 0 and outputs to memory when BG = 1; DMA request/acknowledge form a handshake with
+the device; Interrupt tells the CPU the block is done.</li>
+</ul>
+<p><b>Initialization:</b> the CPU loads the starting memory address, the word count and the mode (read or write) through the data bus, then gives the start
+command; after that it continues with other work until the DMA interrupts it.</p>
+<p><b>DMA transfer</b> (Fig. 8.3):</p>
+<ol>
+<li>The device raises DMA request → DMA raises BR → CPU gives BG.</li>
+<li>DMA puts the address on the address bus, raises RD or WR, and sends DMA acknowledge; the device puts the word on (or takes it from) the data bus.</li>
+<li>Address register + 1, word count − 1; repeat while requests continue.</li>
+<li>Word count = 0 → DMA drops BR and interrupts the CPU.</li>
+</ol>
+<p><b>Transfer modes:</b></p>
 <ul>
 <li><b>Burst transfer</b>: the whole block in one continuous burst; for disks. <b>Cycle stealing</b>: one word, then the buses go back to the CPU, which loses
 one memory cycle.</li>

@@ -69,16 +69,19 @@ so it interrupts KBD at once: push the current KBD address, PC ← 1 → JMP PTR
 <div class="pyq-h"><span class="chip pur">P6 · GTU</span><span class="chip warn">4 marks</span></div>
 <div class="pyq-q"><p>What is the use of an IOP? Explain its communication with the CPU.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>Section 9: definition (processor with DMA that runs a channel program of CCWs and frees the CPU from I/O), Fig. 9.1, then Fig. 9.2 and the three-step
-communication: test path → status word; start I/O → IOP runs, CPU continues; IOP interrupts → CPU requests and checks the status word.</p>
+{{inc:p:s9:2}}
+<p><b>Use:</b></p>
+{{inc:ul:s9}}
+<p><b>CPU–IOP communication</b> (Figs. 9.1 and 9.2):</p>
+{{inc:ol:s9}}
 </div></details></div>
 
 <div class="pyq">
 <div class="pyq-h"><span class="chip pur">P7 · GTU</span><span class="chip warn">4 marks</span></div>
 <div class="pyq-q"><p>Differentiate isolated I/O and memory-mapped I/O.</p></div>
 <details><summary>Show answer</summary><div class="ans">
-<p>The table of section 1.4 (control lines, address space, instructions, memory range, flexibility) plus Fig. 1.2. One line of context: both use one common
-bus; the difference is whether I/O has its own read/write lines and address space.</p>
+<p>Both use one common bus for memory and I/O; the difference is whether I/O has its own read/write lines and address space (Fig. 1.2).</p>
+{{inc:tbl:s1-4}}
 </div></details></div>
 
 <div class="pyq">
