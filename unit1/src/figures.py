@@ -1333,3 +1333,46 @@ def f35():
     d.ln((260, 540), (275, 540), (275, 560), (290, 560))
     d.ln((cx, 577), (cx, 604), (20, 604), (20, 110), (255, 110))
     return d.svg()
+
+
+def f36():
+    d = D(560, 720, 'Flowchart for the program to multiply two positive numbers')
+    cx = 210
+    ys = [24, 68, 112, 156, 200, 244]
+    txt = ['CTR ← −8', 'P ← 0', 'E ← 0', 'AC ← Y', 'cir EAC', 'Y ← AC']
+    for i, (y, t) in enumerate(zip(ys, txt)):
+        d.box(cx, y, 150, 28, t, cls='fx fx-acc' if t == 'E ← 0' else 'fx')
+        if i:
+            d.ln((cx, ys[i - 1] + 14), (cx, y - 14))
+    d.ln((cx, 258), (cx, 272))
+    d.dia(cx, 296, 90, 46, 'E ?')
+    # E = 1: add the multiplicand
+    d.ln((cx + 45, 296), (400, 296), (400, 326))
+    d.tx(330, 290, '= 1', cls='lbl')
+    d.box(400, 340, 130, 28, 'P ← P + X')
+    d.ln((400, 354), (400, 380))
+    d.box(400, 394, 130, 28, 'E ← 0')
+    d.ln((400, 408), (400, 420), (cx, 420), arrow=False)
+    # E = 0: straight down
+    d.ln((cx, 319), (cx, 448))
+    d.tx(cx + 8, 340, '= 0', anchor='start', cls='lbl')
+    ys2 = [462, 506, 550, 594]
+    txt2 = ['AC ← X', 'cil EAC', 'X ← AC', 'CTR ← CTR + 1']
+    for i, (y, t) in enumerate(zip(ys2, txt2)):
+        d.box(cx, y, 150, 28, t)
+        if i:
+            d.ln((cx, ys2[i - 1] + 14), (cx, y - 14))
+    d.ln((cx, 608), (cx, 624))
+    d.dia(cx, 648, 100, 46, 'CTR ?')
+    d.ln((cx, 671), (cx, 686))
+    d.tx(cx + 8, 682, '= 0', anchor='start', cls='lbl')
+    d.term(cx, 702, 90, 26, 'Stop')
+    d.ln((cx - 50, 648), (40, 648), (40, 112), (cx - 75, 112))
+    d.tx(70, 640, '≠ 0', cls='lbl')
+    d.tx(340, 40, 'X holds the multiplicand', anchor='start', cls='sm')
+    d.tx(340, 60, 'Y holds the multiplier', anchor='start', cls='sm')
+    d.tx(340, 80, 'P holds the product', anchor='start', cls='sm')
+    d.tx(340, 470, 'shift X left', anchor='start', cls='sm')
+    d.tx(340, 184, 'next multiplier', anchor='start', cls='sm')
+    d.tx(340, 202, 'bit goes into E', anchor='start', cls='sm')
+    return d.svg()

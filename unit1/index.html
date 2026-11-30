@@ -1305,8 +1305,9 @@ I<sub>i</sub> of AC(i).</p>
 </ul>
 
 <h2 id="s12"><span class="num">12</span>Programming the basic computer</h2>
-<p>A program is a list of instructions that tells the computer what to do. The basic computer has 25 instructions (section 7.1); everything else,
-including subtraction, multiplication and OR, has to be written as programs.</p>
+<p>A program is a list of instructions that tells the computer what to do. Those who study computer architecture need to know both the hardware and
+the software, because each one shapes the other. The basic computer has only 25 instructions (section 7.1). Everything else, including subtraction,
+multiplication, OR and shifts, has to be written as programs. This section covers every program on the Ch 6 slides (Mano Ch 6).</p>
 
 <h3 id="s12-1">12.1 Machine language and assembly language</h3>
 <p>Programs can be written at several levels:</p>
@@ -1318,11 +1319,73 @@ translates to one binary instruction. The translator is the <b>assembler</b>.</l
 <li><b>High-level language</b> (C, Fortran): statements that each become many machine instructions. The translator is a <b>compiler</b>.</li>
 </ol>
 <p>Levels 1 and 2 are called <b>machine language</b>.</p>
+<div class="box ex"><div class="box-t">One problem at every level: add 83 and −23 (Mano Tables 6-2 to 6-6 · Ch5–6 slide 49)</div>
+<p>This is also the answer to “write an assembly program for <code>int a = 83, b = −23, c = a + b;</code>”.</p>
+<div class="grid2">
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th colspan="2">(a) Binary program</th></tr>
+<tr><th>Location</th><th>Instruction code</th></tr>
+<tr><td>0</td><td>0010 0000 0000 0100</td></tr>
+<tr><td>1</td><td>0001 0000 0000 0101</td></tr>
+<tr><td>10</td><td>0011 0000 0000 0110</td></tr>
+<tr><td>11</td><td>0111 0000 0000 0001</td></tr>
+<tr><td>100</td><td>0000 0000 0101 0011</td></tr>
+<tr><td>101</td><td>1111 1111 1110 1001</td></tr>
+<tr><td>110</td><td>0000 0000 0000 0000</td></tr>
+</table></div>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th colspan="2">(b) Hexadecimal program</th></tr>
+<tr><th>Location</th><th>Instruction</th></tr>
+<tr><td>000</td><td>2004</td></tr>
+<tr><td>001</td><td>1005</td></tr>
+<tr><td>002</td><td>3006</td></tr>
+<tr><td>003</td><td>7001</td></tr>
+<tr><td>004</td><td>0053</td></tr>
+<tr><td>005</td><td>FFE9</td></tr>
+<tr><td>006</td><td>0000</td></tr>
+</table></div>
+</div>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th colspan="3">(c) Program with symbolic opcodes (addresses are still numbers)</th></tr>
+<tr><th>Location</th><th class="l">Instruction</th><th class="l">Comment</th></tr>
+<tr><td>000</td><td class="l">LDA 004</td><td class="l">Load first operand into AC</td></tr>
+<tr><td>001</td><td class="l">ADD 005</td><td class="l">Add second operand to AC</td></tr>
+<tr><td>002</td><td class="l">STA 006</td><td class="l">Store sum in location 006</td></tr>
+<tr><td>003</td><td class="l">HLT</td><td class="l">Halt computer</td></tr>
+<tr><td>004</td><td class="l">0053</td><td class="l">First operand (83)</td></tr>
+<tr><td>005</td><td class="l">FFE9</td><td class="l">Second operand (−23, negative)</td></tr>
+<tr><td>006</td><td class="l">0000</td><td class="l">Store sum here</td></tr>
+</table></div>
+<div class="grid2">
+<div><p><b>(d) Assembly-language program</b> (symbolic addresses too)</p>
+<pre>    ORG 0      /origin of program is location 0
+    LDA A      /load operand from location A
+    ADD B      /add operand from location B
+    STA C      /store sum in location C
+    HLT        /halt computer
+A,  DEC 83     /decimal operand
+B,  DEC -23    /decimal operand
+C,  DEC 0      /sum stored in location C
+    END        /end of symbolic program</pre></div>
+<div><p><b>(e) Fortran program</b> (high-level)</p>
+<pre>INTEGER A, B, C
+DATA A, 83 / B, -23
+C = A + B
+END</pre></div>
+</div>
+<p>83 + (−23) = 60 = 003C. −23 in 16-bit 2's complement is FFE9. In (a) the locations are written in binary (10 = 2, 110 = 6).</p></div>
+
 <p><b>Rules of the basic computer's assembly language.</b> Each line has three fields:</p>
 <ul>
 <li><b>Label</b> field: empty, or a symbolic address of up to three characters, terminated by a comma.</li>
-<li><b>Instruction</b> field: a machine instruction (MRI: symbol, a symbolic address, and optionally <b>I</b> for indirect; non-MRI: the symbol only)
-or a pseudo-instruction.</li>
+<li><b>Instruction</b> field: one of
+<ul>
+<li>a <b>memory-reference instruction (MRI)</b>: two or three symbols separated by spaces, <code>ADD OPR</code> (direct) or <code>ADD PTR I</code>
+(indirect);</li>
+<li>a <b>register-reference or input-output instruction</b> (non-MRI): the symbol only, no address part, e.g. <code>CLA</code>;</li>
+<li>a <b>pseudo-instruction</b>, with or without an operand.</li>
+</ul>
+A symbolic address used in the instruction field must be defined somewhere in the program as a label.</li>
 <li><b>Comment</b> field: empty or starting with a slash /.</li>
 </ul>
 <div class="tbl-wrap"><table class="tbl small">
@@ -1333,7 +1396,7 @@ or a pseudo-instruction.</li>
 <tr><td>HEX N</td><td>Hex number N, to be converted to binary</td></tr>
 </table></div>
 <p>A <b>pseudo-instruction</b> is not a machine instruction: it is an instruction to the assembler about how to translate the program.</p>
-<div class="box ex"><div class="box-t">Example — subtract two numbers, and its translation (Mano Tables 6-8, 6-9)</div>
+<div class="box ex"><div class="box-t">Example — subtract two numbers, and its translation (Mano Tables 6-8, 6-9 · Ch5–6 slides 51–52)</div>
 <div class="tbl-wrap"><table class="tbl reg small">
 <tr><th>Location</th><th>Hex content</th><th class="l">Symbolic program</th><th class="l">Comment</th></tr>
 <tr><td></td><td></td><td class="l">ORG 100</td><td class="l">/origin of program is 100</td></tr>
@@ -1348,17 +1411,20 @@ or a pseudo-instruction.</li>
 <tr><td>108</td><td>0000</td><td class="l">DIF, HEX 0</td><td class="l">/difference stored here</td></tr>
 <tr><td></td><td></td><td class="l">END</td><td class="l"></td></tr>
 </table></div>
-<p>83 − (−23) = 106. −23 is stored in 2's complement (FFE9). LDA SUB: opcode 2, address of SUB = 107, so 2107.</p></div>
+<p>83 − (−23) = 106. −23 is stored in 2's complement (FFE9). LDA SUB: opcode 2, address of SUB = 107, so 2107. The address symbol table built by
+the assembler (Mano Table 6-12) is MIN = 106, SUB = 107, DIF = 108.</p></div>
 
 <h3 id="s12-2">12.2 The assembler: two passes</h3>
-<p>An <b>assembler</b> is a program that takes the symbolic program (source) and translates it into the binary program (object). The source program
-is stored in memory as a string of characters, each in 8-bit ASCII code, two characters per word; a line ends with the CR code.</p>
+<p>An <b>assembler</b> is a program that takes the symbolic program (<b>source program</b>) and translates it into the binary machine-language
+program (<b>object program</b>). It works on character strings: the source program is stored in memory as a string of characters, each in 8-bit
+ASCII code, two characters per word; a line ends with the CR code.</p>
 <p>A <b>two-pass assembler</b> scans the whole program twice. A <b>location counter (LC)</b> keeps the address of the instruction or operand being
 processed: ORG sets it, and it is incremented after every line (it starts at 0 if there is no ORG).</p>
-<p><b>First pass:</b> builds the <b>address symbol table</b>: every label is stored with its address (the value of LC). Nothing is translated yet,
-because a label may be used before the line where it is defined (like SUB in line 2 above).</p>
+<p><b>First pass:</b> builds the <b>address symbol table</b>, which pairs every user-defined (address) symbol with its binary value (the value of LC
+on the line where it is the label). Nothing is translated yet, because a label may be used before the line where it is defined (like SUB in line 2
+above).</p>
 <figure class="fig"><svg class="fig-svg" viewBox="0 0 640 440" style="max-width:640px" role="img" aria-label="Flowchart for the first pass of the assembler"><defs><marker id="m66-ink" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-ink"/></marker><marker id="m66-bad" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-bad"/></marker><marker id="m66-acc" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-acc"/></marker><marker id="m66-good" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-good"/></marker><marker id="m66-mut" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-mut"/></marker><marker id="m66-warn" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-warn"/></marker><marker id="m66-pur" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-pur"/></marker></defs><rect x="240.0" y="7.0" width="120" height="30" rx="15.0" class="fx fx-term"/><text x="300" y="26.0" text-anchor="middle" class="t tm">First pass</text><rect x="230.0" y="55.0" width="140" height="30" rx="4" class="fx"/><text x="300" y="74.0" text-anchor="middle" class="t tm">LC ← 0</text><rect x="205.0" y="105.0" width="190" height="34" rx="4" class="fx"/><text x="300" y="126.0" text-anchor="middle" class="t tm">Scan next line of code</text><polyline class="wire" points="300,37 300,55" marker-end="url(#m66-ink)"/><polyline class="wire" points="300,85 300,105" marker-end="url(#m66-ink)"/><polyline class="wire" points="300,139 300,160" marker-end="url(#m66-ink)"/><polygon points="300,161.0 355.0,186 300,211.0 245.0,186" class="fx fx-dec"/><text x="300" y="190.0" text-anchor="middle" class="t tm">Label ?</text><polyline class="wire" points="355,186 480,186 480,214" marker-end="url(#m66-ink)"/><text x="420" y="180" text-anchor="middle" class="tx">yes</text><rect x="380.0" y="215.0" width="200" height="58" rx="4" class="fx"/><text x="480" y="233.0" text-anchor="middle" class="t tm">Store symbol in address-</text><text x="480" y="248.0" text-anchor="middle" class="t tm">symbol table together</text><text x="480" y="263.0" text-anchor="middle" class="t tm">with value of LC</text><polyline class="wire" points="480,273 480,336" marker-end="url(#m66-ink)"/><polyline class="wire" points="300,211 300,238" marker-end="url(#m66-ink)"/><text x="308" y="228" text-anchor="start" class="tx">no</text><polygon points="300,238.0 355.0,262 300,286.0 245.0,262" class="fx fx-dec"/><text x="300" y="266.0" text-anchor="middle" class="t tm">ORG ?</text><polyline class="wire" points="245,262 110,262 110,238" marker-end="url(#m66-ink)"/><text x="200" y="256" text-anchor="middle" class="tx">yes</text><rect x="60.0" y="203.0" width="100" height="34" rx="4" class="fx"/><text x="110" y="224.0" text-anchor="middle" class="t tm">Set LC</text><polyline class="wire" points="110,203 110,122 205,122" marker-end="url(#m66-ink)"/><polyline class="wire" points="300,286 300,314" marker-end="url(#m66-ink)"/><text x="308" y="304" text-anchor="start" class="tx">no</text><polygon points="300,314.0 355.0,338 300,362.0 245.0,338" class="fx fx-dec"/><text x="300" y="342.0" text-anchor="middle" class="t tm">END ?</text><polyline class="wire" points="355,338 420,338 420,354 420,354"/><polyline class="wire" points="420,354 420,354"/><rect x="410.0" y="337.0" width="140" height="34" rx="4" class="fx"/><text x="480" y="358.0" text-anchor="middle" class="t tm">Increment LC</text><text x="370" y="332" text-anchor="middle" class="tx">no</text><polyline class="wire" points="300,362 300,392" marker-end="url(#m66-ink)"/><text x="308" y="380" text-anchor="start" class="tx">yes</text><rect x="220.0" y="394.0" width="160" height="32" rx="16.0" class="fx fx-term"/><text x="300" y="414.0" text-anchor="middle" class="t tm">Go to second pass</text><polyline class="wire" points="550,354 600,354 600,122 395,122" marker-end="url(#m66-ink)"/></svg><figcaption>Fig. 12.1 — First pass: for each line, store a label with LC in the address symbol table; ORG sets LC; END ends the pass.<span class="src">Source: Mano Fig. 6-1 · Ch5–6 slide 53</span></figcaption></figure><div class="memo"><div class="memo-h"><span>How to remember this diagram</span><button type="button" class="memo-btn">Hide diagram (test yourself)</button></div><div class="memo-row"><span class="memo-k">Shape</span><span>A spine of three diamonds with one side box each; everything loops back to “Scan next line”.</span></div><div class="memo-row"><span class="memo-k">Draw in this order</span><ol><li>First pass → LC ← 0 → Scan next line.</li><li>Label? yes → store the symbol with LC.</li><li>ORG? yes → set LC.</li><li>END? yes → go to the second pass; no → increment LC.</li><li>Every side box loops back to Scan.</li></ol></div><div class="memo-row"><span class="memo-k">Remember</span><span><b>“L-O-E”</b>: Label, ORG, END. Pass 1 only builds the label table.</span></div></div>
-<p><b>Second pass:</b> translates each line using four tables, by <b>table lookup</b>:</p>
+<p><b>Second pass:</b> translates each line into binary using four tables, by <b>table lookup</b>:</p>
 <ol>
 <li><b>Pseudo-instruction table</b>: ORG, END, DEC, HEX;</li>
 <li><b>MRI table</b>: the 7 memory-reference symbols with their 3-bit opcodes;</li>
@@ -1383,8 +1449,16 @@ address that never appears as a label.</p>
 <h3 id="s12-3">12.3 Program loops</h3>
 <p>A <b>program loop</b> is a sequence of instructions executed many times, each time with different data. It needs a <b>pointer</b> (the address of
 the current operand, used with indirect addressing) and a <b>counter</b> (how many times to go round, kept negative and incremented with ISZ until it
-reaches 0).</p>
-<div class="box ex"><div class="box-t">Symbolic program to add 100 numbers (Mano Table 6-13)</div>
+reaches 0). A <b>compiler</b> is the system program that translates a high-level program (such as the Fortran loop below) into machine language;
+it produces a loop like the one shown.</p>
+<div class="box ex"><div class="box-t">Add 100 numbers (Mano Table 6-13 · Ch5–6 slide 55)</div>
+<p><b>In Fortran:</b></p>
+<pre>    DIMENSION A(100)
+    INTEGER SUM, A
+    SUM = 0
+    DO 3 J = 1, 100
+3   SUM = SUM + A(J)</pre>
+<p><b>In assembly language:</b></p>
 <pre>        ORG 100        /origin of program is HEX 100
         LDA ADS        /load first address of operands
         STA PTR        /store in pointer
@@ -1408,29 +1482,154 @@ SUM,    HEX 0          /sum is stored here
         DEC 23         /last operand
         END            /end of symbolic program</pre>
 <p><b>How it works:</b> PTR starts at 150 and CTR at −100. Each pass adds M[PTR] (indirect), then increments PTR (next operand) and CTR. While CTR ≠ 0,
-ISZ does not skip, so BUN LOP repeats. After 100 passes CTR becomes 0, ISZ skips the BUN, and the sum is stored.</p></div>
+ISZ does not skip, so BUN LOP repeats. After 100 passes CTR becomes 0, ISZ skips the BUN, and the sum is stored. (ISZ PTR never reaches 0, so it
+never skips.) To add 10 numbers instead, only change <code>NBR, DEC -10</code> and list 10 operands.</p></div>
+
+<div class="box ex"><div class="box-t">Clear memory locations 500 to 5FF (hex) to 0 (Darshan Ch 6 slide 16)</div>
+<pre>        ORG 100        /origin of program is HEX 100
+        LDA ADS        /load first address (500)
+        STA PTR        /store in pointer
+        LDA NBR        /load minus 256
+        STA CTR        /store in counter
+        CLA            /AC = 0, and it stays 0 in the loop
+LOP,    STA PTR I      /store 0 in the location PTR points to
+        ISZ PTR        /increment pointer
+        ISZ CTR        /increment counter
+        BUN LOP        /repeat loop again
+        HLT            /halt
+ADS,    HEX 500        /first address to clear
+PTR,    HEX 0          /this location reserved for a pointer
+NBR,    DEC -256       /500 to 5FF is 100 hex = 256 locations
+CTR,    HEX 0          /this location reserved for a counter
+        END            /end of symbolic program</pre>
+<p>Same loop as above, with STA instead of ADD: STA, ISZ and BUN do not change AC, so every location gets 0.</p></div>
+<div class="box warn"><div class="box-t">Two mistakes on the Darshan slide</div>
+<p>The slide writes <code>STA PTR</code> (direct), which would only clear PTR itself; it must be <b>indirect</b>, <code>STA PTR I</code>. It also
+loads <code>DEC -255</code>, which clears only 500–5FE; 500 to 5FF is <b>256</b> locations, so the counter must start at −256. The version above is
+corrected.</p></div>
 
 <h3 id="s12-4">12.4 Programming arithmetic and logic operations</h3>
+<p>An operation can be implemented in two ways:</p>
 <ul>
-<li><b>Subtraction:</b> CMA, INC, ADD (as in 12.1).</li>
-<li><b>Multiplication</b> of two positive numbers (Mano Table 6-14): shift-and-add. CIR moves the next multiplier bit into E; if it is 1, add the
-multiplicand to the partial product P; then shift the multiplicand left with CIL. A counter set to −8 runs the loop 8 times (for 8-bit numbers).</li>
-<li><b>Double-precision addition:</b> add the low halves (the carry goes into E), then CLA, CIL (puts E into AC(0)), and add both high halves.</li>
-<li><b>Logic:</b> OR is not an instruction; use De Morgan: x + y = (x′y′)′, so LDA A, CMA, STA TMP, LDA B, CMA, AND TMP, CMA.</li>
-<li><b>Shifts:</b> logical shift right = CLE, CIR. Arithmetic shift right: CLE, SPA, CME (E = sign bit), CIR.</li>
+<li><b>Hardware implementation:</b> the operation is a single machine instruction, done by circuits (e.g. ADD).</li>
+<li><b>Software implementation:</b> the operation is done by a program (a sequence of machine instructions). This is used when the operation is not
+in the instruction set, e.g. subtraction, multiplication, OR and shifts in the basic computer.</li>
 </ul>
+<p><b>Subtraction:</b> CMA, INC, ADD (the subtract example in 12.1).</p>
+
+<h4>Multiplication of two positive numbers (Mano Fig. 6-3, Table 6-14 · Ch5–6 slides 56–58)</h4>
+<p>For simplicity the numbers are unsigned (positive) and 8 bits each, so the product fits in 16 bits (one word). The method is the paper-and-pencil
+<b>shift-and-add</b> method: look at the multiplier bits one at a time from the right; for every 1 bit add the multiplicand to the partial product;
+shift the multiplicand one place left before the next bit.</p>
+<ul>
+<li><b>X</b> holds the multiplicand, <b>Y</b> the multiplier, <b>P</b> the product, <b>CTR</b> the counter (−8, for 8 bits).</li>
+<li><code>CLE</code>, <code>LDA Y</code>, <code>CIR</code>: circulating E and AC right moves the lowest multiplier bit into E. Y is stored back,
+shifted, so the next pass sees the next bit.</li>
+<li><code>SZE</code>: if E = 0 skip to <code>BUN ZRO</code>; if E = 1 go to ONE and add X to P.</li>
+<li><code>CLE</code> at the end of ONE: the addition may leave a carry in E; it must be 0 before CIL so that a 0 enters X from the right.</li>
+<li>ZRO: <code>LDA X</code>, <code>CIL</code>, <code>STA X</code> shifts the multiplicand one place left (× 2).</li>
+<li><code>ISZ CTR</code>, <code>BUN LOP</code>: repeat 8 times.</li>
+</ul>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 560 720" style="max-width:560px" role="img" aria-label="Flowchart for the program to multiply two positive numbers"><defs><marker id="m68-ink" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-ink"/></marker><marker id="m68-bad" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-bad"/></marker><marker id="m68-acc" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-acc"/></marker><marker id="m68-good" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-good"/></marker><marker id="m68-mut" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-mut"/></marker><marker id="m68-warn" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-warn"/></marker><marker id="m68-pur" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-pur"/></marker></defs><rect x="135.0" y="10.0" width="150" height="28" rx="4" class="fx"/><text x="210" y="28.0" text-anchor="middle" class="t tm">CTR ← −8</text><rect x="135.0" y="54.0" width="150" height="28" rx="4" class="fx"/><text x="210" y="72.0" text-anchor="middle" class="t tm">P ← 0</text><polyline class="wire" points="210,38 210,54" marker-end="url(#m68-ink)"/><rect x="135.0" y="98.0" width="150" height="28" rx="4" class="fx fx-acc"/><text x="210" y="116.0" text-anchor="middle" class="t tm">E ← 0</text><polyline class="wire" points="210,82 210,98" marker-end="url(#m68-ink)"/><rect x="135.0" y="142.0" width="150" height="28" rx="4" class="fx"/><text x="210" y="160.0" text-anchor="middle" class="t tm">AC ← Y</text><polyline class="wire" points="210,126 210,142" marker-end="url(#m68-ink)"/><rect x="135.0" y="186.0" width="150" height="28" rx="4" class="fx"/><text x="210" y="204.0" text-anchor="middle" class="t tm">cir EAC</text><polyline class="wire" points="210,170 210,186" marker-end="url(#m68-ink)"/><rect x="135.0" y="230.0" width="150" height="28" rx="4" class="fx"/><text x="210" y="248.0" text-anchor="middle" class="t tm">Y ← AC</text><polyline class="wire" points="210,214 210,230" marker-end="url(#m68-ink)"/><polyline class="wire" points="210,258 210,272" marker-end="url(#m68-ink)"/><polygon points="210,273.0 255.0,296 210,319.0 165.0,296" class="fx fx-dec"/><text x="210" y="300.0" text-anchor="middle" class="t tm">E ?</text><polyline class="wire" points="255,296 400,296 400,326" marker-end="url(#m68-ink)"/><text x="330" y="290" text-anchor="middle" class="tx">= 1</text><rect x="335.0" y="326.0" width="130" height="28" rx="4" class="fx"/><text x="400" y="344.0" text-anchor="middle" class="t tm">P ← P + X</text><polyline class="wire" points="400,354 400,380" marker-end="url(#m68-ink)"/><rect x="335.0" y="380.0" width="130" height="28" rx="4" class="fx"/><text x="400" y="398.0" text-anchor="middle" class="t tm">E ← 0</text><polyline class="wire" points="400,408 400,420 210,420"/><polyline class="wire" points="210,319 210,448" marker-end="url(#m68-ink)"/><text x="218" y="340" text-anchor="start" class="tx">= 0</text><rect x="135.0" y="448.0" width="150" height="28" rx="4" class="fx"/><text x="210" y="466.0" text-anchor="middle" class="t tm">AC ← X</text><rect x="135.0" y="492.0" width="150" height="28" rx="4" class="fx"/><text x="210" y="510.0" text-anchor="middle" class="t tm">cil EAC</text><polyline class="wire" points="210,476 210,492" marker-end="url(#m68-ink)"/><rect x="135.0" y="536.0" width="150" height="28" rx="4" class="fx"/><text x="210" y="554.0" text-anchor="middle" class="t tm">X ← AC</text><polyline class="wire" points="210,520 210,536" marker-end="url(#m68-ink)"/><rect x="135.0" y="580.0" width="150" height="28" rx="4" class="fx"/><text x="210" y="598.0" text-anchor="middle" class="t tm">CTR ← CTR + 1</text><polyline class="wire" points="210,564 210,580" marker-end="url(#m68-ink)"/><polyline class="wire" points="210,608 210,624" marker-end="url(#m68-ink)"/><polygon points="210,625.0 260.0,648 210,671.0 160.0,648" class="fx fx-dec"/><text x="210" y="652.0" text-anchor="middle" class="t tm">CTR ?</text><polyline class="wire" points="210,671 210,686" marker-end="url(#m68-ink)"/><text x="218" y="682" text-anchor="start" class="tx">= 0</text><rect x="165.0" y="689.0" width="90" height="26" rx="13.0" class="fx fx-term"/><text x="210" y="706.0" text-anchor="middle" class="t tm">Stop</text><polyline class="wire" points="160,648 40,648 40,112 135,112" marker-end="url(#m68-ink)"/><text x="70" y="640" text-anchor="middle" class="tx">≠ 0</text><text x="340" y="40" text-anchor="start" class="tx tsm">X holds the multiplicand</text><text x="340" y="60" text-anchor="start" class="tx tsm">Y holds the multiplier</text><text x="340" y="80" text-anchor="start" class="tx tsm">P holds the product</text><text x="340" y="470" text-anchor="start" class="tx tsm">shift X left</text><text x="340" y="184" text-anchor="start" class="tx tsm">next multiplier</text><text x="340" y="202" text-anchor="start" class="tx tsm">bit goes into E</text></svg><figcaption>Fig. 12.3 — Flowchart of the multiplication program: CIR moves the next bit of the multiplier Y into E; if it is 1, X is added to P; X is shifted left with CIL; CTR counts 8 passes.<span class="src">Source: Mano Fig. 6-3 · Ch5–6 slide 57</span></figcaption></figure><div class="memo"><div class="memo-h"><span>How to remember this diagram</span><button type="button" class="memo-btn">Hide diagram (test yourself)</button></div><div class="memo-row"><span class="memo-k">Shape</span><span>One long spine: set-up, “cir” the multiplier, test E, “cil” the multiplicand, count; one side branch (add) and one loop back.</span></div><div class="memo-row"><span class="memo-k">Draw in this order</span><ol><li>CTR ← −8, P ← 0 at the top.</li><li>E ← 0 (the loop starts here) → AC ← Y → cir EAC → Y ← AC.</li><li>Diamond E? : = 1 → P ← P + X → E ← 0 on the right; = 0 straight down.</li><li>AC ← X → cil EAC → X ← AC → CTR ← CTR + 1.</li><li>Diamond CTR? : = 0 → Stop; ≠ 0 → back up to E ← 0.</li></ol></div><div class="memo-row"><span class="memo-k">Remember</span><span><b>“Right the multiplier, left the multiplicand”</b>: CIR tests the next bit of Y, CIL doubles X. Add X to P only when the bit is 1.</span></div></div>
+<div class="box ex"><div class="box-t">Program to multiply two positive numbers (Mano Table 6-14 · Ch5–6 slide 58)</div>
+<pre>        ORG 100
+LOP,    CLE            /clear E
+        LDA Y          /load multiplier
+        CIR            /transfer multiplier bit to E
+        STA Y          /store shifted multiplier
+        SZE            /check if bit is zero
+        BUN ONE        /bit is one; go to ONE
+        BUN ZRO        /bit is zero; go to ZRO
+ONE,    LDA X          /load multiplicand
+        ADD P          /add to partial product
+        STA P          /store partial product
+        CLE            /clear E
+ZRO,    LDA X          /load multiplicand
+        CIL            /shift left
+        STA X          /store shifted multiplicand
+        ISZ CTR        /increment counter
+        BUN LOP        /counter not zero; repeat loop
+        HLT            /counter is zero; halt
+CTR,    DEC -8         /this location serves as a counter
+X,      HEX 000F       /multiplicand stored here
+Y,      HEX 000B       /multiplier stored here
+P,      HEX 0          /product formed here
+        END</pre>
+<p><b>Worked example</b> (X = 0000 1111 = 15, Y = 0000 1011 = 11; only the first four passes matter, the remaining multiplier bits are 0):</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>Pass</th><th>Multiplier bit (E)</th><th>X at this pass</th><th>Added to P</th><th>P after the pass</th></tr>
+<tr><td>start</td><td>—</td><td>0000 1111</td><td>—</td><td>0000 0000</td></tr>
+<tr><td>1</td><td>1</td><td>0000 1111</td><td>0000 1111</td><td>0000 1111</td></tr>
+<tr><td>2</td><td>1</td><td>0001 1110</td><td>0001 1110</td><td>0010 1101</td></tr>
+<tr><td>3</td><td>0</td><td>0011 1100</td><td>0000 0000</td><td>0010 1101</td></tr>
+<tr class="hl"><td>4</td><td>1</td><td>0111 1000</td><td>0111 1000</td><td>1010 0101</td></tr>
+</table></div>
+<p>P = 1010 0101 = 165 = 15 × 11. Passes 5–8 see multiplier bits 0 and add nothing.</p></div>
+
+<h4>Double-precision addition (Mano Table 6-15 · Ch5–6 slide 59)</h4>
+<p>A <b>double-precision</b> number takes two words (32 bits). A = AH AL and B = BH BL (high and low halves); the sum goes to C = CH CL. Add the low
+halves first: the carry goes into E. Then bring that carry into AC and add both high halves.</p>
+<div class="box ex"><div class="box-t">Program to add two double-precision numbers</div>
+<pre>        LDA AL         /load A low
+        ADD BL         /add B low, carry in E
+        STA CL         /store in C low
+        CLA            /clear AC
+        CIL            /circulate to bring carry into AC(0)
+        ADD AH         /add A high and carry
+        ADD BH         /add B high
+        STA CH         /store in C high
+        HLT
+AL,     —              /operand locations
+AH,     —
+BL,     —
+BH,     —
+CL,     —
+CH,     —</pre>
+<p>After <code>CLA</code>, AC = 0, so <code>CIL</code> shifts E into the lowest bit of AC: AC = 0001 if there was a carry, 0000 if not. This
+carry is then added to the high halves. (The slide calls this bit “AC(16)”, numbering the bits 1–16 from the left.)</p></div>
+
+<h4>Logic operations (Ch5–6 slide 60)</h4>
+<p>The basic computer has only three logic instructions: <b>AND, CMA, CLA</b>. All other logic operations are built from them. OR uses De Morgan's
+law, x + y = (x′ · y′)′:</p>
+<div class="box ex"><div class="box-t">Program for the OR operation</div>
+<pre>        LDA A          /load first operand
+        CMA            /complement to get A′
+        STA TMP        /store in a temporary location
+        LDA B          /load second operand B
+        CMA            /complement to get B′
+        AND TMP        /AND with A′ to get A′ AND B′
+        CMA            /complement again to get A OR B</pre></div>
+
+<h4>Shift operations (Ch5–6 slide 60)</h4>
+<p>The basic computer has only <b>circular</b> shifts (CIR, CIL, through E). The other shifts are made by first setting E to the bit that must
+enter:</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Shift</th><th class="l">Program</th><th class="l">Why it works</th></tr>
+<tr><td>Logical shift right</td><td class="l"><code>CLE</code>, <code>CIR</code></td><td class="l">E = 0 enters the leftmost bit</td></tr>
+<tr><td>Logical shift left</td><td class="l"><code>CLE</code>, <code>CIL</code></td><td class="l">E = 0 enters the rightmost bit</td></tr>
+<tr><td>Arithmetic shift right</td><td class="l"><pre>CLE  /clear E to 0
+SPA  /skip if AC is positive
+CME  /AC is negative: E = 1
+CIR  /circulate E and AC</pre></td><td class="l">E is made equal to the sign bit, so the sign is copied into
+the leftmost bit and the sign is kept</td></tr>
+<tr><td>Arithmetic shift left</td><td class="l"><code>CLE</code>, <code>CIL</code></td><td class="l">A 0 must enter on the right, as in the logical shift. The old sign
+bit goes into E: compare it with the new sign bit; if they differ, the number was too large and an <b>overflow</b> occurred</td></tr>
+</table></div>
 
 <h3 id="s12-5">12.5 Subroutines</h3>
-<p>A <b>subroutine</b> is a set of instructions that can be used many times from different places in a program. It is called with <b>BSA</b>, which
-saves the return address in the first word of the subroutine, and it returns with an <b>indirect BUN</b> through that word.</p>
-<div class="box ex"><div class="box-t">Example — shift a number left four times (Mano Table 6-16)</div>
+<p>A <b>subroutine</b> is a self-contained set of common instructions that does one task and can be used many times from different places in a
+program. Each time it is used, the main program branches to its beginning; when it finishes, it branches back to the main program.
+<b>Subroutine linkage</b> is the procedure for branching to a subroutine and returning from it. In the basic computer it is called with <b>BSA</b>,
+which saves the return address in the first word of the subroutine and jumps to the next word, and it returns with an <b>indirect BUN</b> through
+that first word.</p>
+<div class="box ex"><div class="box-t">Example — shift a number left four times (Mano Table 6-16 · Ch5–6 slide 61)</div>
 <pre>        ORG 100        /main program
 100     LDA X          /load X
 101     BSA SH4        /branch to subroutine
 102     STA X          /store shifted number
 103     LDA Y          /load Y
 104     BSA SH4        /branch to subroutine again
-105     STA Y
+105     STA Y          /store shifted number
 106     HLT
 107  X, HEX 1234
 108  Y, HEX 4321
@@ -1444,21 +1643,94 @@ saves the return address in the first word of the subroutine, and it returns wit
 10F     BUN SH4 I      /return to main program
 110 MSK, HEX FFF0      /mask operand
         END</pre>
-<p>BSA SH4 at 101 stores 102 in SH4 (109) and jumps to 10A. BUN SH4 I jumps to the address in 109, which is 102. The second call stores 105.</p></div>
-<p><b>Parameter linkage:</b> data can be passed in AC, or placed in the words right after the BSA; the subroutine reaches them through the return
-address (with indirect addressing and ISZ on the return address to step over them).</p>
+<p>BSA SH4 at 101 stores 102 in SH4 (109) and jumps to 10A. BUN SH4 I jumps to the address in 109, which is 102. The second call stores 105. The AND
+with FFF0 clears the four low bits, which after four CILs hold bits that came round from E and the top of AC; so the result is a <b>logical</b>
+shift left by 4. X becomes 2340 and Y becomes 3210.</p></div>
+
+<h4>Subroutine parameters and data linkage (Ch5–6 slides 62–63)</h4>
+<p>The main program must pass the subroutine its data (<b>parameters</b>) and receive the results. This can be done:</p>
+<ul>
+<li><b>through registers</b>: e.g. one operand in AC (as in SH4), and the result back in AC;</li>
+<li><b>through memory locations</b>: the parameters are placed in the words right after the BSA. The subroutine reaches them through its first word
+(which holds their address) with indirect addressing, and steps over each one with <code>ISZ</code> on that word, so it finally returns past
+them.</li>
+</ul>
+<div class="box ex"><div class="box-t">Subroutine for the logical OR of two operands (Mano Table 6-17 · Ch5–6 slide 62)</div>
+<pre>        ORG 200
+200     LDA X          /load first operand into AC
+201     BSA OR         /branch to subroutine OR
+202     HEX 3AF6       /second operand stored here
+203     STA Y          /subroutine returns here
+204     HLT
+205  X, HEX 7B95       /first operand stored here
+206  Y, HEX 0          /result stored here
+207 OR, HEX 0          /subroutine OR
+208     CMA            /complement first operand
+209     STA TMP        /store in temporary location
+20A     LDA OR I       /load second operand
+20B     CMA            /complement second operand
+20C     AND TMP        /AND complemented first operand
+20D     CMA            /complement again to get OR
+20E     ISZ OR         /increment return address
+20F     BUN OR I       /return to main program
+210 TMP, HEX 0         /temporary storage
+        END</pre>
+<p><b>Trace:</b> the first operand goes in AC, the second in the word after BSA. BSA OR stores 202 in OR (207) and jumps to 208. <code>LDA OR I</code>
+reads M[202] = 3AF6. <code>ISZ OR</code> changes the return address to 203, so <code>BUN OR I</code> returns to 203 (not to the data word), where the
+result is stored. 7B95 OR 3AF6 = <b>7BF7</b>.</p></div>
+
+<div class="box ex"><div class="box-t">Subroutine to move a block of data (Mano Table 6-18 · Ch5–6 slide 63)</div>
+<pre>        /main program
+        BSA MVE        /branch to subroutine
+        HEX 100        /first address of source data
+        HEX 200        /first address of destination
+        DEC -16        /number of items to move
+        HLT
+MVE,    HEX 0          /subroutine MVE
+        LDA MVE I      /bring address of source
+        STA PT1        /store in first pointer
+        ISZ MVE        /increment return address
+        LDA MVE I      /bring address of destination
+        STA PT2        /store in second pointer
+        ISZ MVE        /increment return address
+        LDA MVE I      /bring number of items
+        STA CTR        /store in counter
+        ISZ MVE        /increment return address
+LOP,    LDA PT1 I      /load source item
+        STA PT2 I      /store in destination
+        ISZ PT1        /increment source pointer
+        ISZ PT2        /increment destination pointer
+        ISZ CTR        /increment counter
+        BUN LOP        /repeat 16 times
+        BUN MVE I      /return to main program
+PT1,    —
+PT2,    —
+CTR,    —</pre>
+<p><b>The same subroutine in Fortran:</b></p>
+<pre>   SUBROUTINE MVE (SOURCE, DEST, N)
+   DIMENSION SOURCE(N), DEST(N)
+   DO 20 I = 1, N
+20 DEST(I) = SOURCE(I)
+   RETURN
+   END</pre>
+<p><b>How it works:</b> three parameters follow the BSA: source address, destination address and the count (−16). Each <code>LDA MVE I</code> reads
+one parameter, and each <code>ISZ MVE</code> moves the return address past it; after three, MVE points to the HLT. The loop copies one word from the
+location PT1 points to into the location PT2 points to, increments both pointers and the counter, and stops after 16 words. <code>BUN MVE I</code>
+then returns to the HLT.</p></div>
 
 <h3 id="s12-6">12.6 Input-output programming</h3>
+<p>Users write programs with symbols (characters). A character is 8 bits; the input register INPR and output register OUTR each hold one, and they
+move to and from AC(0–7). The programs below check the flag in a loop (programmed I/O).</p>
 <div class="grid2">
-<div class="box ex"><div class="box-t">Input one character (programmed I/O)</div>
+<div class="box ex"><div class="box-t">Input one character (Mano Table 6-19 · Ch5–6 slide 64)</div>
 <pre>CIF, SKI       /check input flag
      BUN CIF   /flag = 0, check again
      INP       /flag = 1, input character
-     OUT       /echo (print) it
+     OUT       /echo (print) it, to check
      STA CHR   /store character
      HLT
 CHR, —         /character stored here</pre></div>
-<div class="box ex"><div class="box-t">Output one character</div>
+<div class="box ex"><div class="box-t">Output one character (Mano Table 6-19 · Ch5–6 slide 64)</div>
 <pre>     LDA CHR   /load character into AC
 COF, SKO       /check output flag
      BUN COF   /flag = 0, check again
@@ -1466,9 +1738,77 @@ COF, SKO       /check output flag
      HLT
 CHR, HEX 0057  /character is “W”</pre></div>
 </div>
-<p>These programs wait in a two-instruction loop until the flag is set, which wastes time. With <b>interrupts</b> (section <a href="#s10-3">10.3</a>),
-location 0 receives the return address, location 1 holds <code>BUN SRV</code>, and the service routine SRV: (1) saves AC and E, (2) checks each flag,
-(3) services the device whose flag is set, (4) restores E and AC, (5) turns interrupts on (ION), and (6) returns with <code>BUN ZRO I</code>.</p>
+<p><b>How it works:</b> SKI skips the next instruction when the input flag FGI = 1 (a character is ready). While FGI = 0 the program goes round the
+two-instruction loop. INP moves the character from INPR into AC(0–7) and clears FGI. Output works the same way with SKO, FGO and OUT.</p>
+
+<h4>Character manipulation: pack two characters into one word (Mano Table 6-20 · Ch5–6 slide 65)</h4>
+<p>A 16-bit word can hold two 8-bit characters. This subroutine reads two characters and packs them into AC:</p>
+<div class="box ex"><div class="box-t">Subroutine to input two characters and pack them into one word</div>
+<pre>IN2,  —            /subroutine entry (return address)
+FST,  SKI
+      BUN FST
+      INP          /input first character
+      OUT
+      BSA SH4      /logical shift left 4 bits
+      BSA SH4      /4 more bits
+SCD,  SKI
+      BUN SCD
+      INP          /input second character
+      OUT
+      BUN IN2 I    /return</pre>
+<p>The first character enters AC(0–7). Two calls of SH4 (the subroutine in 12.5) shift it left 8 bits into AC(8–15) and leave AC(0–7) = 0. The
+second INP then puts the second character into AC(0–7), so AC holds both.</p></div>
+
+<h4>Program interrupt (Ch5–6 slides 66–67)</h4>
+<p>The programs above wait in a loop until the flag is set, which wastes processor time. With <b>interrupts</b> (section <a href="#s10-3">10.3</a>)
+the computer runs another program, and when a flag is set it saves the return address in location 0 and jumps to location 1. The <b>interrupt
+service routine</b> must:</p>
+<ol>
+<li><b>save the status of the CPU</b>: the contents of the processor registers and flags (AC and E);</li>
+<li><b>identify the source of the interrupt</b>: check which flag is set;</li>
+<li><b>service the device whose flag is set</b> (an input-output subroutine);</li>
+<li><b>restore</b> the contents of the processor registers and flags;</li>
+<li><b>turn the interrupt facility on</b> (ION);</li>
+<li><b>return to the running program</b>: load PC with the return address of the interrupted program.</li>
+</ol>
+<div class="box ex"><div class="box-t">Interrupt service routine (Mano Table 6-23 · Ch5–6 slide 67)</div>
+<pre>Loc.
+  0   ZRO,  —            /return address stored here
+  1         BUN SRV      /branch to service routine
+100         CLA          /portion of running program
+101         ION          /turn on interrupt facility
+102         LDA X
+103         ADD Y        /interrupt occurs here
+104         STA Z        /program returns here after interrupt
+                         /interrupt service routine
+200   SRV,  STA SAC      /store content of AC
+            CIR          /move E into AC(15)
+            STA SE       /store content of E
+            SKI          /check input flag
+            BUN NXT      /flag is off, check next flag
+            INP          /flag is on, input character
+            OUT          /print character
+            STA PT1 I    /store it in input buffer
+            ISZ PT1      /increment input pointer
+      NXT,  SKO          /check output flag
+            BUN EXT      /flag is off, exit
+            LDA PT2 I    /load character from output buffer
+            OUT          /output character
+            ISZ PT2      /increment output pointer
+      EXT,  LDA SE       /restore value of AC(15)
+            CIL          /shift it to E
+            LDA SAC      /restore content of AC
+            ION          /turn interrupt on
+            BUN ZRO I    /return to running program
+      SAC,  —            /AC is stored here
+      SE,   —            /E is stored here
+      PT1,  —            /pointer of input buffer
+      PT2,  —            /pointer of output buffer</pre>
+<p><b>Trace:</b> the interrupt happens while ADD Y at 103 is executing. At the end of that instruction the hardware stores 104 in location 0, clears
+IEN and jumps to location 1, which branches to SRV. SRV saves AC in SAC; CIR moves E into the leftmost bit AC(15), which is saved in SE. It then tests
+the input flag (and reads a character into the buffer at PT1) and the output flag (and sends the next character from the buffer at PT2). At EXT,
+LDA SE and CIL put the saved bit back into E, LDA SAC restores AC, ION turns interrupts back on, and <code>BUN ZRO I</code> returns to 104. The
+running program continues as if nothing had happened. (The slide numbers the bits 1–16 from the left and calls this bit AC(1).)</p></div>
 
 <h2 id="s13"><span class="num">13</span>How to answer each question type</h2>
 <p>Unit-1 answers are marked on the <b>diagram</b> and on <b>exact RTL statements</b> with their control conditions. Use these skeletons; for a 2-mark
@@ -1607,6 +1947,11 @@ adders, which compute all carries in parallel from generate (G = AB) and propaga
 <li>Loop = pointer (ADD PTR I, ISZ PTR) + negative counter (ISZ CTR, BUN LOP).</li>
 <li>Subroutine: BSA SUB; SUB, HEX 0; …; BUN SUB I.</li>
 <li>Subtract: CMA, INC, ADD. OR: De Morgan with CMA and AND.</li>
+<li>Multiply: CIR multiplier bit → E; E = 1 → P ← P + X; CIL multiplicand; CTR = −8.</li>
+<li>Double precision: add lows (carry → E), CLA, CIL, add both highs.</li>
+<li>Shifts: logical = CLE + CIR/CIL; arithmetic right = CLE, SPA, CME, CIR.</li>
+<li>Parameters after BSA: read with LDA SUB I, step over with ISZ SUB (OR, MVE).</li>
+<li>ISR: save AC, E → check flags → service → restore → ION → BUN ZRO I.</li>
 </ul></div>
 </div>
 
@@ -2338,28 +2683,11 @@ bits) is used to assemble it, then moved to AR.</p>
 <div class="pyq-q"><p>Write a symbolic program to add 100 numbers.</p></div>
 <details><summary>Show answer</summary><div class="ans">
 <p>Symbolic program (Mano Table 6-13):</p>
-<pre>        ORG 100        /origin of program is HEX 100
-        LDA ADS        /load first address of operands
-        STA PTR        /store in pointer
-        LDA NBR        /load minus 100
-        STA CTR        /store in counter
-        CLA            /clear accumulator
-LOP,    ADD PTR I      /add an operand to AC
-        ISZ PTR        /increment pointer
-        ISZ CTR        /increment counter
-        BUN LOP        /repeat loop again
-        STA SUM        /store sum
-        HLT            /halt
-ADS,    HEX 150        /first address of operands
-PTR,    HEX 0          /this location reserved for a pointer
-NBR,    DEC -100       /constant to initialize counter
-CTR,    HEX 0          /this location reserved for a counter
-SUM,    HEX 0          /sum is stored here
-        ORG 150        /origin of operands is HEX 150
-        DEC 75         /first operand
-        ⋮
-        DEC 23         /last operand
-        END            /end of symbolic program</pre>
+<pre>    DIMENSION A(100)
+    INTEGER SUM, A
+    SUM = 0
+    DO 3 J = 1, 100
+3   SUM = SUM + A(J)</pre>
 <p>Explain: PTR is a <b>pointer</b> to the current number (used with indirect addressing), CTR is a <b>counter</b> starting at −100; ISZ increments it
 and skips BUN when it becomes 0, so the loop runs exactly 100 times.</p>
 </div></details></div>

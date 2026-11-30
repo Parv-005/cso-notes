@@ -133,4 +133,10 @@ MEMO = {
     'F35': dict(
         shape='A spine of lookups: Pseudo? → MRI? → valid non-MRI? → error; every path ends in “Increment LC” and loops back.',
         hook='<b>“P-M-N-E”</b>: Pseudo, MRI, Non-MRI, Error. An MRI word = opcode (bits 2–4) + address from the table (bits 5–16) + the I bit.'),
+    'F36': dict(
+        shape='One long spine: set-up, “cir” the multiplier, test E, “cil” the multiplicand, count; one side branch (add) and one loop back.',
+        draw=['CTR ← −8, P ← 0 at the top.', 'E ← 0 (the loop starts here) → AC ← Y → cir EAC → Y ← AC.',
+              'Diamond E? : = 1 → P ← P + X → E ← 0 on the right; = 0 straight down.',
+              'AC ← X → cil EAC → X ← AC → CTR ← CTR + 1.', 'Diamond CTR? : = 0 → Stop; ≠ 0 → back up to E ← 0.'],
+        hook='<b>“Right the multiplier, left the multiplicand”</b>: CIR tests the next bit of Y, CIL doubles X. Add X to P only when the bit is 1.'),
 }

@@ -50,5 +50,10 @@
 <li>Loop = pointer (ADD PTR I, ISZ PTR) + negative counter (ISZ CTR, BUN LOP).</li>
 <li>Subroutine: BSA SUB; SUB, HEX 0; …; BUN SUB I.</li>
 <li>Subtract: CMA, INC, ADD. OR: De Morgan with CMA and AND.</li>
+<li>Multiply: CIR multiplier bit → E; E = 1 → P ← P + X; CIL multiplicand; CTR = −8.</li>
+<li>Double precision: add lows (carry → E), CLA, CIL, add both highs.</li>
+<li>Shifts: logical = CLE + CIR/CIL; arithmetic right = CLE, SPA, CME, CIR.</li>
+<li>Parameters after BSA: read with LDA SUB I, step over with ISZ SUB (OR, MVE).</li>
+<li>ISR: save AC, E → check flags → service → restore → ION → BUN ZRO I.</li>
 </ul></div>
 </div>
