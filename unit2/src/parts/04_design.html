@@ -3,11 +3,30 @@
 how to find the next address, and an address field for branching. Grouping <b>mutually exclusive</b> control signals into a field and <b>encoding</b> it
 (k bits → 2<sup>k</sup> microoperations) makes the microinstruction shorter, but needs a <b>decoder</b> per field outside the control memory, which adds
 delay.</p>
+<div class="box tip"><div class="box-t">In plain words: two jobs, two halves of the word</div>
+<p>Every 20-bit microinstruction answers two questions: <b>what to do now</b> (F1 F2 F3) and <b>where to go next</b> (CD BR AD).</p>
+<pre>| F1 (3) | F2 (3) | F3 (3) | CD (2) | BR (2) | AD (7) |
+ └──── what to do now ───┘ └─── how to find the next address ──┘</pre>
+<ul>
+<li>The first half is handled by the <b>field decoders</b> (section 4.1); the second half by the <b>sequencer</b> (section 4.2).</li>
+<li><b>Why three fields?</b> Up to three microoperations can happen in the same clock pulse, one from each field: <code>READ, INCPC</code> uses F2 and F3.</li>
+<li><b>Why encode?</b> 3 bits give 8 choices instead of 8 separate bits. The price is a decoder per field and a little delay.</li>
+<li>Two microoperations from the <b>same</b> field can never be together: a field holds only one code. <code>DRTAC, WRITE</code> is illegal because
+both are F1 (asked in 2021).</li>
+</ul></div>
 
 <h3 id="s4-1">4.1 Decoding of the microoperation fields</h3>
 {{fig:F8|Fig. 4.1 — Decoding of microoperation fields: each 3-bit field goes to a 3 × 8 decoder, and each decoder output drives the circuit for one microoperation.|Mano Fig. 7-7 · Ch7 slides, slide 20}}
 <ul>
-<li>F1, F2 and F3 each go to a <b>3 × 8 decoder</b>; output n of decoder F1 is active when F1 = n.</li>
+<li>The fields are <b>encoded</b>: F1 = 101 does not mean “wires 1 and 3 on”, it means “microoperation number 5 of the F1 group” (DRTAR, AR ← DR).
+So F1, F2 and F3 each go to a <b>3 × 8 decoder</b>; output n of decoder F1 is active when F1 = n, and <b>each decoder output is one control
+signal</b> wired to the hardware:
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Decoder</th><th>Outputs 0–7</th></tr>
+<tr><td>F1</td><td>NOP, ADD, CLRAC, INCAC, DRTAC, DRTAR, PCTAR, WRITE</td></tr>
+<tr><td>F2</td><td>NOP, SUB, OR, AND, READ, ACTDR, INCDR, PCTDR</td></tr>
+<tr><td>F3</td><td>NOP, XOR, COM, SHL, SHR, INCPC, ARTPC, (reserved)</td></tr>
+</table></div></li>
 <li><b>Load AR:</b> F1 = 101 (DRTAR) and F1 = 110 (PCTAR) both load AR, so outputs 5 and 6 are ORed into the load input of AR. Output 5 also drives the
 <b>select</b> of AR's multiplexer: 1 → from DR(0–10), 0 → from PC.</li>
 <li><b>ALU:</b> outputs such as ADD (F1 = 001), DRTAC (F1 = 100) and AND (F2 = 011) select the operation of the arithmetic logic shift unit, and the
@@ -28,15 +47,30 @@ mapping logic.</li>
 <li>The <b>input logic</b> takes I1 I0 (the BR field) and T, and produces S1 S0 (select for MUX 1) and L (load SBR, for a call).</li>
 <li>The <b>incrementer</b> is a combinational circuit (half adders), not a counter; its output goes to MUX 1 and to SBR.</li>
 </ol>
+<div class="box tip"><div class="box-t">In plain words: the sequencer is section 2 built in hardware</div>
+<p>Section 2 said what <i>should</i> go into CAR; the sequencer is the circuit that does it. The microinstruction just read gives it three things:</p>
+<ul>
+<li><b>CD</b> tells MUX 2 <i>which</i> status bit to look at (U = always 1, I, S, Z). MUX 2's answer is <b>T</b>: “is the condition true?”</li>
+<li><b>BR</b> tells the input logic <i>what kind</i> of move this is: JMP, CALL, RET or MAP.</li>
+<li><b>AD</b> is the branch address, waiting at MUX 1 input 1 in case it is needed.</li>
+</ul>
+<p>The input logic combines BR and T into S1 S0 (“take input 0, 1, 2 or 3 of MUX 1”) and L (“save CAR + 1 in SBR”).</p></div>
+<p><b>Deriving the input logic</b> (no need to memorise the equations): for each BR, ask which MUX 1 input you want.</p>
 <div class="tbl-wrap"><table class="tbl small center">
-<tr><th>BR</th><th>I1</th><th>I0</th><th>T</th><th>S1</th><th>S0</th><th>L</th><th>Operation</th></tr>
-<tr><td rowspan="2">00</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>JMP, condition false: CAR ← CAR + 1</td></tr>
-<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>JMP, condition true: CAR ← AD</td></tr>
-<tr><td rowspan="2">01</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>CALL, false: CAR ← CAR + 1</td></tr>
-<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>CALL, true: CAR ← AD, SBR ← CAR + 1</td></tr>
-<tr><td>10</td><td>1</td><td>0</td><td>×</td><td>1</td><td>0</td><td>0</td><td>RET: CAR ← SBR</td></tr>
-<tr><td>11</td><td>1</td><td>1</td><td>×</td><td>1</td><td>1</td><td>0</td><td>MAP: CAR ← mapped opcode</td></tr>
+<tr><th>BR</th><th>I1</th><th>I0</th><th>T</th><th>Want</th><th>S1</th><th>S0</th><th>L</th><th>Operation</th></tr>
+<tr><td rowspan="2">00</td><td>0</td><td>0</td><td>0</td><td>CAR + 1 (input 0)</td><td>0</td><td>0</td><td>0</td><td>JMP, condition false: CAR ← CAR + 1</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>AD (input 1)</td><td>0</td><td>1</td><td>0</td><td>JMP, condition true: CAR ← AD</td></tr>
+<tr><td rowspan="2">01</td><td>0</td><td>1</td><td>0</td><td>CAR + 1 (input 0)</td><td>0</td><td>0</td><td>0</td><td>CALL, false: CAR ← CAR + 1</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>AD (input 1) + save</td><td>0</td><td>1</td><td>1</td><td>CALL, true: CAR ← AD, SBR ← CAR + 1</td></tr>
+<tr><td>10</td><td>1</td><td>0</td><td>×</td><td>SBR (input 2)</td><td>1</td><td>0</td><td>0</td><td>RET: CAR ← SBR</td></tr>
+<tr><td>11</td><td>1</td><td>1</td><td>×</td><td>MAP (input 3)</td><td>1</td><td>1</td><td>0</td><td>MAP: CAR ← mapped opcode</td></tr>
 </table></div>
+<p>Now read the equations off the table:</p>
+<ul>
+<li>S1 is 1 only for RET and MAP, i.e. exactly when I1 = 1 → <b>S1 = I1</b>.</li>
+<li>S0 is 1 for MAP (I1I0) or for JMP/CALL when the condition is true (I1′T) → <b>S0 = I1I0 + I1′T</b>.</li>
+<li>L is 1 only for a CALL whose condition is true → <b>L = I1′I0T</b>.</li>
+</ul>
 <p class="center"><b>S1 = I1 &nbsp;&nbsp; S0 = I1I0 + I1′T &nbsp;&nbsp; L = I1′I0T</b></p>
 <p>This needs three AND gates, one OR gate and an inverter.</p>
 <div class="box warn"><div class="box-t">The class slides label this differently (Ch7 slide 19)</div>
@@ -53,3 +87,60 @@ with the names swapped. In the exam, use one version consistently and state your
 </ul>
 <p>Functions: fetch the instruction, decode it (map), compute the effective address, generate the control signals for every microoperation in the
 correct order, test status conditions, and return to fetch.</p></div>
+
+<h3 id="s4-3">4.3 Putting it together: tracing <code>ADD I 500</code> through the control unit</h3>
+<p>This trace uses everything in sections 2–4 at once: <b>if you can redo this table on paper, you understand the chapter</b>, and the diagrams are just
+pictures of it. The routines used (from Table 7-2):</p>
+<pre>        ORG 0
+ADD:    NOP          I  CALL INDRCT     ; 0
+        READ         U  JMP  NEXT       ; 1
+        ADD          U  JMP  FETCH      ; 2
+
+        ORG 64
+FETCH:  PCTAR        U  JMP  NEXT       ; 64
+        READ, INCPC  U  JMP  NEXT       ; 65
+        DRTAR        U  MAP             ; 66
+INDRCT: READ         U  JMP  NEXT       ; 67
+        DRTAR        U  RET             ; 68</pre>
+<p>For each step: what the F fields do now, what CD makes MUX 2 answer (T), what BR is, and therefore what the input logic selects.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>CAR</th><th class="l">Microoperation (F fields)</th><th>CD → T</th><th>BR</th><th>S1 S0</th><th>L</th><th>Next CAR</th><th class="l">Why</th></tr>
+<tr><td>64</td><td class="l">AR ← PC</td><td>U → 1</td><td>JMP</td><td>01</td><td>0</td><td>65</td><td class="l">AD = 65</td></tr>
+<tr><td>65</td><td class="l">DR ← M[AR], PC ← PC + 1</td><td>U → 1</td><td>JMP</td><td>01</td><td>0</td><td>66</td><td class="l">instr. in DR</td></tr>
+<tr><td>66</td><td class="l">AR ← DR(0–10)</td><td>—</td><td>MAP</td><td>11</td><td>0</td><td>0</td><td class="l">0000 → 0</td></tr>
+<tr class="hl"><td>0</td><td class="l">(none)</td><td>I → <b>1</b></td><td>CALL</td><td>01</td><td><b>1</b></td><td>67</td><td class="l">SBR ← <b>1</b></td></tr>
+<tr><td>67</td><td class="l">DR ← M[AR] (holds the EA)</td><td>U → 1</td><td>JMP</td><td>01</td><td>0</td><td>68</td><td class="l"></td></tr>
+<tr class="hl"><td>68</td><td class="l">AR ← DR (= EA)</td><td>—</td><td>RET</td><td>10</td><td>0</td><td>1</td><td class="l">CAR ← SBR</td></tr>
+<tr><td>1</td><td class="l">DR ← M[AR] (the operand)</td><td>U → 1</td><td>JMP</td><td>01</td><td>0</td><td>2</td><td class="l"></td></tr>
+<tr><td>2</td><td class="l">AC ← AC + DR</td><td>U → 1</td><td>JMP</td><td>01</td><td>0</td><td>64</td><td class="l">to FETCH</td></tr>
+</table></div>
+<ul>
+<li><b>If the instruction were direct (I = 0):</b> at CAR = 0, T = 0, so the CALL fails: S1 S0 = 00, L = 0, CAR ← 0 + 1 = 1, and the operand is read
+straight away.</li>
+<li><code>JMP NEXT</code> goes to the next word through the <b>branch address</b> (MUX input 1, AD = next address), not through the incrementer; the
+incrementer (input 0) is used when a condition is false.</li>
+<li>All four sequencing capabilities appear: increment (failed CALL), conditional branch (CALL on I), mapping (66), subroutine call and return (0, 68),
+plus an unconditional jump back to FETCH (2).</li>
+</ul>
+<div class="box key"><div class="box-t">The whole control unit in one paragraph</div>
+<p>The control memory stores one routine per instruction. CAR points to the current microinstruction. Its F fields go through decoders to switch on
+this clock pulse's microoperations. Its CD, BR and AD fields tell the sequencer where to go next: CD makes MUX 2 test a status bit (T), and the input
+logic uses BR and T to make MUX 1 load CAR with <b>CAR + 1, AD, SBR or the mapped opcode address</b>, saving CAR + 1 in SBR on a successful CALL. Fetch
+always ends with MAP into the instruction's routine, and every routine ends with a jump back to FETCH.</p></div>
+
+<div class="pyq">
+<div class="pyq-h"><span class="chip acc">Try it yourself</span></div>
+<div class="pyq-q"><p>Trace <code>STORE 500</code> with I = 0 through the control unit (STORE's opcode is 0010). Give CAR, the microoperation, T, BR, S1 S0, L and the
+next CAR for every step after fetch.</p></div>
+<details><summary>Show answer</summary><div class="ans">
+<p>Fetch (64, 65, 66) is the same as above; MAP gives 0 0010 00 = <b>8</b>. The STORE routine is <code>NOP I CALL INDRCT</code>,
+<code>ACTDR U JMP NEXT</code>, <code>WRITE U JMP FETCH</code>.</p>
+<div class="tbl-wrap"><table class="tbl reg small">
+<tr><th>CAR</th><th class="l">Microoperation</th><th>CD → T</th><th>BR</th><th>S1 S0</th><th>L</th><th>Next CAR</th></tr>
+<tr><td>66</td><td class="l">AR ← DR(0–10)</td><td>—</td><td>MAP</td><td>11</td><td>0</td><td>8</td></tr>
+<tr><td>8</td><td class="l">(none)</td><td>I → 0</td><td>CALL</td><td>00</td><td>0</td><td>9</td></tr>
+<tr><td>9</td><td class="l">DR ← AC</td><td>U → 1</td><td>JMP</td><td>01</td><td>0</td><td>10</td></tr>
+<tr><td>10</td><td class="l">M[AR] ← DR</td><td>U → 1</td><td>JMP</td><td>01</td><td>0</td><td>64</td></tr>
+</table></div>
+<p class="answer-line">The CALL fails because I = 0, so CAR is incremented; AC is stored at M[500] and control returns to FETCH.</p>
+</div></details></div>

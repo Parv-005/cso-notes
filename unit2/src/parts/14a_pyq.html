@@ -48,7 +48,7 @@ flip-flops, decoders and a sequence counter: fast but hard to change) or <b>micr
 by one: slower but easy to change and design). Describe the microprogrammed design:</p>
 <ul>
 <li>Draw <b>Fig. 4.2</b> (sequencer with control memory). <b>Key components:</b>
-{{inc:ul:s4-2}}</li>
+{{inc:ul:s4-2:3}}</li>
 <li><b>Microinstruction format</b> (Fig. 3.2b): F1 F2 F3 encoded fields, each decoded by a 3 × 8 decoder into control signals (Fig. 4.1); CD and BR
 choose the next address.</li>
 <li><b>Functions / how it executes an instruction:</b> fetch routine brings the instruction (AR ← PC, DR ← M[AR], PC ← PC + 1); MAP jumps to the

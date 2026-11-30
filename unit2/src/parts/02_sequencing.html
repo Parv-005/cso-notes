@@ -1,6 +1,17 @@
 <h2 id="s2"><span class="num">2</span>Address sequencing</h2>
 <p>Microinstructions are stored in control memory in groups; each group is a <b>routine</b>. Each computer instruction has its own routine. The
 hardware that chooses the address of the next microinstruction must be able to step through a routine and to branch from one routine to another.</p>
+<div class="box tip"><div class="box-t">In plain words: the only question here is “what goes into CAR next?”</div>
+<p>Think of everything someone following a recipe ever needs to do:</p>
+<div class="tbl-wrap"><table class="tbl small">
+<tr><th>Situation</th><th>What CAR does</th><th>Name</th></tr>
+<tr><td>Go on to the next line</td><td>CAR ← CAR + 1</td><td><b>Increment</b></td></tr>
+<tr><td>“If this bit is 1, go to line X”</td><td>CAR ← X if the bit is 1, else CAR + 1</td><td><b>Conditional branch</b></td></tr>
+<tr><td>“Now go to the recipe for <i>this</i> instruction”</td><td>CAR ← an address made from the opcode</td><td><b>Mapping</b></td></tr>
+<tr><td>“Do the shared sub-recipe, then come back”</td><td>save the return address, CAR ← X; later CAR ← saved address</td><td><b>Subroutine call / return</b></td></tr>
+</table></div>
+<p>These are exactly the four capabilities below. In hardware they become <b>four inputs of a multiplexer that feeds CAR</b> (Fig. 2.1); every clock
+pulse the multiplexer picks one of them.</p></div>
 <p><b>Steps the control goes through for one instruction</b> (Mano §7-2):</p>
 <ol>
 <li>At power-on an <b>initial address</b> is loaded into CAR: the first microinstruction of the <b>fetch routine</b>. The fetch routine runs by
@@ -34,18 +45,23 @@ instruction, and I/O status. The <b>branch logic</b> tests one of them and decid
 if 0, CAR is incremented. An <b>unconditional branch</b> is made by fixing one MUX input at 1 and selecting it.</p>
 
 <h3 id="s2-2">2.2 Mapping of instructions</h3>
-<p>Mapping is a special branch to the first word of an instruction's routine; the “status bits” for this branch are the opcode bits. Example: a 4-bit
-opcode (16 instructions) and a 128-word control memory (7-bit addresses):</p>
+<p>Mapping is a special branch to the first word of an instruction's routine; the “status bits” for this branch are the opcode bits.</p>
+<p><b>Why it is needed:</b> after the fetch routine has read an instruction, control must jump to <i>that</i> instruction's routine. ADD's routine is in
+one place, STORE's in another, and the fetch microinstruction cannot have the address written in it, because it does not know which instruction was
+fetched. So the address is <b>built from the opcode bits themselves</b>. Example: a 4-bit opcode (16 instructions) and a 128-word control memory
+(7-bit addresses):</p>
 {{fig:F4|Fig. 2.2 — Simple mapping: a 0 in the most significant bit, the four opcode bits, then two 0s. Each routine gets four words.|Mano Fig. 7-3 · Ch7 slides, slide 8}}
 <ul>
-<li>Address = 0 xxxx 00: each routine starts at a multiple of 4 (opcode × 4), so it has <b>four microinstructions</b>. A longer routine continues in
+<li>Mano's four instructions: ADD 0000 → 0 0000 00 = <b>0</b>; BRANCH 0001 → <b>4</b>; STORE 0010 → <b>8</b>; EXCHANGE 0011 → <b>12</b>.</li>
+<li>Address = 0 xxxx 00: each routine starts at a multiple of 4 (opcode × 4), so it has <b>four microinstructions</b>; the 00 at the end leaves the gaps. A longer routine continues in
 addresses 1000000–1111111 (64–127).</li>
 <li>More general mapping uses a <b>mapping ROM</b> (or a PLD): the opcode is the ROM address and the ROM output is the control-memory address. Any routine
 can then be placed anywhere, and new instructions are easy to add.</li>
 </ul>
 
 <h3 id="s2-3">2.3 Subroutines</h3>
-<p>Many routines share the same sequence (for example, the effective-address computation is common to all memory-reference instructions). That sequence
+<p>Many routines share the same sequence (for example, every memory-reference routine must first check “is it indirect? then fetch the real
+address”). That sequence
 is written once as a <b>subroutine</b>. A call stores the incremented CAR in the subroutine register SBR and branches; a return loads CAR from SBR. Return
 addresses cannot be stored in the ROM (it cannot be written), so an external register is needed; a <b>LIFO register stack</b> allows nested calls.</p>
 
