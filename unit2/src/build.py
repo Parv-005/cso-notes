@@ -11,6 +11,10 @@ import re, os, sys
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 import figures
+try:
+    import memo
+except ImportError:
+    memo = None
 sys.path.insert(0, os.path.dirname(os.path.dirname(BASE)))  # cso-notes/ for units.py
 import units
 
@@ -23,7 +27,17 @@ def fig(arg):
     name, cap, src = (arg.split('|') + ['', ''])[:3]
     svg = figures.FIGS[name.strip()]()
     s = f'<span class="src">Source: {src.strip()}</span>' if src.strip() else ''
-    return f'<figure class="fig">{svg}<figcaption>{cap.strip()}{s}</figcaption></figure>'
+    out = f'<figure class="fig">{svg}<figcaption>{cap.strip()}{s}</figcaption></figure>'
+    m = memo.MEMO.get(name.strip()) if memo else None
+    if m:
+        rows = f'<div class="memo-row"><span class="memo-k">Shape</span><span>{m["shape"]}</span></div>'
+        if m.get('draw'):
+            li = ''.join(f'<li>{x}</li>' for x in m['draw'])
+            rows += f'<div class="memo-row"><span class="memo-k">Draw in this order</span><ol>{li}</ol></div>'
+        rows += f'<div class="memo-row"><span class="memo-k">Remember</span><span>{m["hook"]}</span></div>'
+        out += ('<div class="memo"><div class="memo-h"><span>How to remember this diagram</span>'
+                '<button type="button" class="memo-btn">Hide diagram (test yourself)</button></div>' + rows + '</div>')
+    return out
 
 
 def expand(text):
@@ -82,6 +96,7 @@ def main():
     <div class="side-tools">
       <button id="themeBtn" title="Toggle light / dark">◐ Theme</button>
       <button id="expandBtn" title="Show / hide all answers">▾ Answers</button>
+      <button id="drillBtn" title="Hide every diagram that has a memory aid, to practise drawing them">◧ Drill</button>
     </div>
   </div>
   <nav>{toc(body)}</nav>

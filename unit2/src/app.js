@@ -16,6 +16,23 @@
     document.querySelectorAll('.pyq details, .mcq details').forEach(function (d) { d.open = allOpen; });
     this.textContent = allOpen ? '▴ Answers' : '▾ Answers';
   });
+  // diagram self-test
+  function setHidden(fig, btn, hide) {
+    fig.classList.toggle('hid', hide);
+    if (btn) btn.textContent = hide ? 'Show diagram' : 'Hide diagram (test yourself)';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.memo-btn') : null;
+    if (!b) return;
+    var fig = b.closest('.memo').previousElementSibling;
+    if (fig) setHidden(fig, b, !fig.classList.contains('hid'));
+  });
+  var drill = false, db = document.getElementById('drillBtn');
+  if (db) db.addEventListener('click', function () {
+    drill = !drill;
+    document.querySelectorAll('.memo').forEach(function (m) { var f = m.previousElementSibling; if (f) setHidden(f, m.querySelector('.memo-btn'), drill); });
+    this.textContent = drill ? '◨ Show all' : '◧ Drill';
+  });
   var sb = document.getElementById('sidebar');
   document.getElementById('menuBtn').addEventListener('click', function () { sb.classList.toggle('open'); });
   sb.addEventListener('click', function (e) { if (e.target.tagName === 'A' && window.innerWidth <= 1000) sb.classList.remove('open'); });

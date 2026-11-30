@@ -374,3 +374,18 @@ table.pr td.hit{color:var(--good)}
 .fx-hl{fill:var(--good-bg);stroke:var(--good)}
 .fx-dash{fill:none;stroke:var(--faint);stroke-dasharray:5 4}
 .ring{fill:none;stroke:var(--ink);stroke-width:1.2}
+
+/* memory aids under diagrams */
+.memo{margin:-4px auto 22px;max-width:860px;border:1px solid var(--border);border-left:4px solid var(--pur);border-radius:10px;background:var(--pur-bg);padding:10px 14px;font-size:.9rem}
+.memo-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-weight:700;color:var(--pur);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+.memo-btn{font:inherit;text-transform:none;letter-spacing:0;font-weight:600;font-size:.78rem;padding:3px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
+.memo-btn:hover{border-color:var(--pur)}
+.memo-row{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:4px 0;border-top:1px dashed var(--border)}
+.memo-row:first-of-type{border-top:0}
+.memo-k{font-weight:650;color:var(--muted);font-size:.82rem}
+.memo-row ol{margin:0;padding-left:20px}
+.memo-row li{margin:1px 0}
+.fig.hid .fig-svg{visibility:hidden}
+.fig.hid{background:repeating-linear-gradient(45deg,transparent 0 10px,var(--surface2) 10px 20px);border-radius:10px}
+@media (max-width:640px){.memo-row{grid-template-columns:1fr;gap:2px}}
+@media print{.memo-btn{display:none}}
